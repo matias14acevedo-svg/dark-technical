@@ -1,0 +1,47 @@
+{
+  "name": "dark-technical",
+  "version": "1.6.0",
+  "private": false,
+  "description": "A dependency-free dark technical design system: SVG components, 160+ icons, shapes, tables, windows and terminals, statistical charts, a JSON diagram generator, an interactive HTML export with slides and a reference diagram editor.",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "design-system",
+    "svg",
+    "diagrams",
+    "icons",
+    "charts",
+    "org-chart",
+    "flowchart",
+    "architecture",
+    "technical-documentation",
+    "interactive",
+    "presentation",
+    "diagram-editor",
+    "zero-dependencies"
+  ],
+  "homepage": "https://matias14acevedo-svg.github.io/dark-technical/gallery/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/matias14acevedo-svg/dark-technical.git"
+  },
+  "bugs": {
+    "url": "https://github.com/matias14acevedo-svg/dark-technical/issues"
+  },
+  "scripts": {
+    "generate": "node tools/dt-generate.js",
+    "gallery": "node tools/serve-gallery.js",
+    "test": "node --test",
+    "validate": "node tools/validate-examples.js",
+    "build": "node tools/build-icons.js && node tools/build-showcase.js",
+    "build:icons": "node tools/build-icons.js",
+    "build:showcase": "node tools/build-showcase.js",
+    "sync:skills": "node tools/sync-skills.js",
+    "fonts:preview": "node tools/font-preview.js",
+    "check": "npm test && npm run validate && node tools/build-icons.js --check && node tools/build-showcase.js --check && node tools/sync-skills.js --check",
+    "editor": "node tools/serve-gallery.js"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,342 @@
+{
+  "$schema": "../schema/diagram.schema.json",
+  "title": "Technology organization, interactive",
+  "description": "Illustrative organization chart with hover details and a six-slide walkthrough. Replace every role and fact with verified information.",
+  "width": 1280,
+  "height": 720,
+  "motion": "build",
+  "presentation": {
+    "progressive": true
+  },
+  "nodes": [
+    {
+      "id": "cto",
+      "label": "Chief Technology Officer",
+      "subtitle": "Technology office",
+      "icon": "crown",
+      "width": 288,
+      "height": 88,
+      "info": "Sets the technology strategy and leads the three departments below.",
+      "details": [
+        [
+          "Reports to",
+          "Chief Executive"
+        ],
+        [
+          "Direct reports",
+          "3 departments"
+        ],
+        [
+          "Scope",
+          "Engineering, data and platform"
+        ]
+      ],
+      "accent": true,
+      "x": 496,
+      "y": 88
+    },
+    {
+      "id": "eng",
+      "label": "Engineering",
+      "subtitle": "Product delivery",
+      "icon": "code",
+      "width": 176,
+      "height": 88,
+      "info": "Builds and ships the product. Owns the delivery roadmap and the release process.",
+      "details": [
+        [
+          "Teams",
+          "2"
+        ],
+        [
+          "Works with",
+          "Data & AI on product analytics"
+        ]
+      ],
+      "x": 152,
+      "y": 272
+    },
+    {
+      "id": "data",
+      "label": "Data & AI",
+      "subtitle": "Insight and models",
+      "icon": "brain",
+      "width": 176,
+      "height": 88,
+      "info": "Turns product data into decisions and maintains the models the product uses.",
+      "details": [
+        [
+          "Teams",
+          "2"
+        ],
+        [
+          "Works with",
+          "Platform & Ops on the data pipeline"
+        ]
+      ],
+      "x": 552,
+      "y": 272
+    },
+    {
+      "id": "ops",
+      "label": "Platform & Ops",
+      "subtitle": "Reliability",
+      "icon": "server",
+      "width": 176,
+      "height": 88,
+      "info": "Runs the infrastructure the other departments deploy to, and keeps it secure.",
+      "details": [
+        [
+          "Teams",
+          "2"
+        ],
+        [
+          "On call",
+          "Yes"
+        ]
+      ],
+      "x": 952,
+      "y": 272
+    },
+    {
+      "id": "fe",
+      "label": "Product teams",
+      "subtitle": "Web · Mobile",
+      "icon": "browser",
+      "width": 176,
+      "height": 88,
+      "info": "Cross-functional teams that own one area of the product each.",
+      "details": [
+        [
+          "Platforms",
+          "Web and mobile"
+        ]
+      ],
+      "x": 52,
+      "y": 456
+    },
+    {
+      "id": "qa",
+      "label": "Quality engineering",
+      "subtitle": "Test and release",
+      "icon": "check-circle",
+      "width": 176,
+      "height": 88,
+      "info": "Owns the test strategy, the automated suites and the release gate.",
+      "details": [
+        [
+          "Gate",
+          "Every release"
+        ]
+      ],
+      "x": 252,
+      "y": 456
+    },
+    {
+      "id": "an",
+      "label": "Analytics",
+      "subtitle": "Reporting",
+      "icon": "chart-bar",
+      "width": 176,
+      "height": 88,
+      "info": "Defines the metrics, builds the dashboards and answers ad-hoc questions.",
+      "details": [
+        [
+          "Output",
+          "Dashboards and reports"
+        ]
+      ],
+      "x": 452,
+      "y": 456
+    },
+    {
+      "id": "ml",
+      "label": "ML engineering",
+      "subtitle": "Models in production",
+      "icon": "neural",
+      "width": 176,
+      "height": 88,
+      "info": "Trains, evaluates and serves the models behind product features.",
+      "details": [
+        [
+          "Output",
+          "Model services"
+        ]
+      ],
+      "x": 652,
+      "y": 456
+    },
+    {
+      "id": "infra",
+      "label": "Infrastructure",
+      "subtitle": "Cloud and network",
+      "icon": "cloud",
+      "width": 176,
+      "height": 88,
+      "info": "Provisions and operates the environments, the network and the deployment pipeline.",
+      "details": [
+        [
+          "Scope",
+          "All environments"
+        ]
+      ],
+      "x": 852,
+      "y": 456
+    },
+    {
+      "id": "sec",
+      "label": "Security",
+      "subtitle": "Risk and access",
+      "icon": "shield",
+      "width": 176,
+      "height": 88,
+      "info": "Reviews changes, manages access and responds to security incidents.",
+      "details": [
+        [
+          "Reviews",
+          "Changes from every department"
+        ]
+      ],
+      "x": 1052,
+      "y": 456
+    }
+  ],
+  "edges": [
+    {
+      "from": "cto",
+      "to": "eng",
+      "arrow": false,
+      "info": "Reporting line.",
+      "fromPort": "bottom",
+      "toPort": "top"
+    },
+    {
+      "from": "cto",
+      "to": "data",
+      "arrow": false,
+      "info": "Reporting line.",
+      "fromPort": "bottom",
+      "toPort": "top"
+    },
+    {
+      "from": "cto",
+      "to": "ops",
+      "arrow": false,
+      "info": "Reporting line.",
+      "fromPort": "bottom",
+      "toPort": "top"
+    },
+    {
+      "from": "eng",
+      "to": "fe",
+      "arrow": false,
+      "info": "Reporting line.",
+      "fromPort": "bottom",
+      "toPort": "top"
+    },
+    {
+      "from": "eng",
+      "to": "qa",
+      "arrow": false,
+      "info": "Reporting line.",
+      "fromPort": "bottom",
+      "toPort": "top"
+    },
+    {
+      "from": "data",
+      "to": "an",
+      "arrow": false,
+      "info": "Reporting line.",
+      "fromPort": "bottom",
+      "toPort": "top"
+    },
+    {
+      "from": "data",
+      "to": "ml",
+      "arrow": false,
+      "info": "Reporting line.",
+      "fromPort": "bottom",
+      "toPort": "top"
+    },
+    {
+      "from": "ops",
+      "to": "infra",
+      "arrow": false,
+      "info": "Reporting line.",
+      "fromPort": "bottom",
+      "toPort": "top"
+    },
+    {
+      "from": "ops",
+      "to": "sec",
+      "arrow": false,
+      "info": "Reporting line.",
+      "fromPort": "bottom",
+      "toPort": "top"
+    }
+  ],
+  "slides": [
+    {
+      "title": "Leadership",
+      "notes": "The Chief Technology Officer sets the technology strategy.",
+      "focus": [
+        "cto"
+      ]
+    },
+    {
+      "title": "Three departments",
+      "notes": "Engineering, Data & AI and Platform & Ops report to the technology office.",
+      "focus": [
+        "cto",
+        "eng",
+        "data",
+        "ops"
+      ]
+    },
+    {
+      "title": "Engineering",
+      "notes": "Product teams build features; quality engineering owns the release gate.",
+      "focus": [
+        "eng",
+        "fe",
+        "qa"
+      ]
+    },
+    {
+      "title": "Data & AI",
+      "notes": "Analytics reports on the product; ML engineering runs its models.",
+      "focus": [
+        "data",
+        "an",
+        "ml"
+      ]
+    },
+    {
+      "title": "Platform & Ops",
+      "notes": "Infrastructure operates the environments; security reviews every change.",
+      "focus": [
+        "ops",
+        "infra",
+        "sec"
+      ]
+    },
+    {
+      "title": "The whole organization",
+      "notes": "Ten units in three levels. Hover a card for its details, or click it to pin them.",
+      "focus": []
+    }
+  ],
+  "annotations": [
+    {
+      "text": "ILLUSTRATIVE STRUCTURE",
+      "x": 48,
+      "y": 672
+    },
+    {
+      "text": "HOVER A CARD · CLICK TO PIN · P TO PRESENT",
+      "x": 1232,
+      "y": 672,
+      "anchor": "end"
+    }
+  ]
+}

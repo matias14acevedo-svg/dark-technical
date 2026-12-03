@@ -1,0 +1,10 @@
+node_modules/
+.DS_Store
+Thumbs.db
+dist/
+coverage/
+*.log
+
+# Local-only fonts: licences that do not allow redistribution.
+assets/fonts/local/*
+!assets/fonts/local/README.md

@@ -1,0 +1,179 @@
+# Changelog
+
+## 1.6.0
+
+### Added
+
+- **Interactive HTML export**: `npm run generate -- <spec>.json --interactive` and `renderInteractive(spec)` write one self-contained page. Hovering a node, connection or group shows a card with its text and facts and lights its direct connections; clicking pins a details panel with incoming and outgoing links. The page has search, pan and zoom (drag, wheel, pinch, keyboard), a replay button, deep links (`#node=`, `#slide=`), a shortcut sheet, a print stylesheet, and English or Spanish controls. It loads nothing from the network.
+- **Presentation mode**: slides frame their `focus` nodes with an animated camera, dim or progressively reveal the rest, and show a title, notes and progress bar. Arrow keys, Space, number keys, Home and End navigate; `F` toggles full screen. Optional autoplay and loop.
+- **Exports from the page**: clean SVG with its animations, PNG at up to 3×, image to the clipboard, the JSON specification, print to PDF and a link to the current view.
+- **Specification fields**: `info` on nodes, edges and groups; `details` and `href` on nodes; top-level `slides` and `presentation`. The validator and the JSON Schema check them. Static SVG and HTML output ignore them.
+- **`renderDiagram(spec, { interactive: true })`** wraps nodes, edges and groups in `data-node`, `data-edge` and `data-group` groups. Default output is unchanged.
+- **Tree layout**: `layoutTree(spec)` in `src/generator/layout.js` arranges a hierarchy as a centred top-down tree, sets reporting-line ports and grows the canvas when needed. It is opt-in; the generator still places nodes where the specification says.
+- **Diagram editor** in `editor/`, served at `/editor/` by `npm run gallery`: shape library drawn by the renderer, select, move, resize and connect on an 8 px grid, properties for nodes, connections and the diagram, slides, “add a direct report”, “tidy”, undo and redo, live validation, browser storage, and export to JSON, SVG, PNG and interactive HTML.
+- **Editor model**: `src/editor/model.js` holds every editing operation as a pure function and a linear undo history. No DOM, no dependencies.
+- **Two new skills**: `dark-technical-interactive` (hover text, slides, presentation rules, an interactive org chart template) and `dark-technical-editor` (architecture, interaction rules, interface kit, an editor screen template). `tools/sync-skills.js` now mirrors every skill under `.agents/skills/`.
+- **Example**: `org-chart-interactive.json`, a ten-unit organization with hover details and a six-slide walkthrough.
+- **Docs**: `docs/interactive.md` and `docs/editor.md`.
+- **Tests**: 17 new tests in `tests/interactive.test.js`. 69 tests in total.
+
+### Changed
+
+- The gallery navigation links to the editor, and its spacing tightens below 1200 px so the extra link fits. Nothing else in the gallery changed.
+- `tools/serve-gallery.js` prints the editor address next to the gallery address; `npm run editor` is an alias of `npm run gallery`.
+- `motionStyles` and the generator `VERSION` are exported for the interactive export.
+
+### Notes
+
+- The existing gallery, components, icons, colours and generated showcases are unchanged apart from the version number and the editor link. The interactive page and the editor use the existing tokens and registry icons and add none.
+- Hover preview, pinned selection, camera framing, slide navigation and the export menu follow interaction patterns studied in [Archify](https://github.com/tt-a1i/archify) (Apache-2.0). No code from that project is included.
+
+## 1.5.0
+
+### Added
+
+- **Shape catalogue**: twenty shapes in `src/svg/shapes.js` with fixed meanings — `parallelogram`, `trapezoid`, `manual-input`, `document`, `multi-document`, `subprocess`, `stadium`, `delay`, `off-page`, `merge`, `octagon`, `step`, `block-arrow`, `cloud`, `queue`, `card`, `note`, `callout`, `bracket` and `actor`. `shape(id, …)` draws any of them; `shapeCatalog` lists them by family.
+- **Eleven new arrowheads**, eighteen in total, grouped in three families. Direction: `double`, `harpoon`, `cross`. Structure: `diamond-open`, `triangle-open`, `circle-open`, `square`. Cardinality: the compound heads `one-only`, `zero-one`, `one-many` and `zero-many`, which state both limits of an entity relationship in one head.
+- **Tables** in `src/svg/tables.js`: `matrixTable` (comparison with check, dash and partial cells), `raciMatrix` (with an optional legend), `keyValueTable` and `rosterTable` for the people behind an org chart.
+- **Windows and terminals** in `src/svg/windows.js`: `windowFrame` draws macOS or Windows chrome around any content, and `terminal` fills it with prompt lines, output tones and banners.
+- **Typing terminals**: `typing: true` types each command once, character by character, with a moving caret; output follows each command. `terminalDuration()` chains terminals. It is CSS inside the SVG, and static renderers and reduced-motion viewers show the finished screen.
+- **40 new icons**, 162 in total: more directions, flowchart symbols, people and contact icons for org charts (`crown`, `vacancy`, `user-plus`, `headset`, `mail`, `phone`, …), table structure, windows, and status marks.
+- **Tech typeface**: Lazenby Computer by Andrew Young (CC BY-SA 4.0) in two cuts, Smooth and Liquid, self-hosted in `assets/fonts/lazenby-computer/`. `heading(…, { face: "tech" })`, `--dt-font-tech` and `font.tech` in the tokens.
+- **Font catalogue**: `src/svg/fonts.js` records each face with its role, licence and character coverage. `svg(content, { fonts })` and `"fonts"` in a JSON spec choose a face per role. `src/generator/fonts.js` embeds them as data URIs.
+- **Local-only fonts**: `assets/fonts/local/` is ignored by git. Terminator Real NFI, Tourner and Futuristic Armour are registered as local-only; the CLI embeds them in your own output when the files are present and warns about redistribution. `npm run fonts:preview` writes `dist/typography-local.html`.
+- **Named main palette**: `palette` exports the eight colours — Carbon Black, Graphite, Dark Steel, Technical Grey, Silver, Technical White, Electric Lime and Lime Dark — and `paletteDistribution` the 65/20/8/7 shares.
+- **Generator node types**: every shape id, plus `window`, `terminal` and `table`, with the fields `rows`, `lines`, `os`, `typing`, `speed`, `prompt`, `direction` and `side`. Edges end on the outline of slanted and curved shapes.
+- **Showcases**: `library-shapes.svg`, `library-tables.svg`, `library-windows.svg`, `library-typography.svg` and `library-palette.svg`, with gallery cards.
+- **Examples**: `flowchart-shapes.json` and `terminal-windows.json`.
+- **Skill**: references for shapes and tables and for windows and terminals, a terminal-window template, the arrowhead families, the named palette and the font licensing rules.
+- **Tests**: 17 new tests in `tests/catalog.test.js`. 52 tests in total.
+
+### Changed
+
+- New components use only the eight colours of the main palette. `textMuted`, `lineSubtle` and the status colours remain for the existing components and are documented as extras outside the palette.
+- The brand board shows the eight named swatches.
+- The arrowhead poster groups the heads by family, and the icon poster grew to hold 162 icons.
+- `tools/dt-generate.js` embeds the fonts a specification asks for and prints licence and coverage warnings.
+
+### Notes
+
+- Window buttons are grey with one lime detail. Red, yellow and green buttons are not in the palette and are not drawn.
+- Lazenby Computer has no lowercase: lowercase letters render as capitals.
+- The three local-only faces have no ñ or accented vowels. Their licences do not grant redistribution, so their files are not in the repository and no committed file embeds them.
+- A file that embeds Lazenby Computer must credit its author under CC BY-SA 4.0. The licence covers the font, not the diagram.
+
+## 1.4.0
+
+### Added
+
+- **Entity relationship diagrams**: `entity()` renders a table card with a header, typed field rows and key badges such as `PK` and `FK`. Rows that do not fit collapse into a `+N more` line.
+- **`entity` generator node type** with a `fields` array of names or `{ name, type, key }` objects.
+- **Spec validation**: `validateSpec()` in `src/generator/validate.js` checks a JSON specification without dependencies and returns one error per problem, each with its path.
+- **JSON Schema**: `schema/diagram.schema.json` (draft 2020-12) for editor completion and inline errors. Every bundled example references it.
+- **ER showcase**: `examples/library-er.svg`, the `examples/er-diagram.json` specification and a gallery card.
+- **AI platform example**: `examples/ai-platform.json` with service, database, person and metric nodes, icons and explicit ports.
+- **Skill**: an entity relationship template, an ER section in the diagram-type reference, and validation guidance in the generator reference.
+- **Node entrance motion**: `reveal()` wraps any fragment in a one-shot fade and rise, with `delay`, `order` and `step` to sequence siblings.
+- **Connector timing**: `connector()` accepts `duration` and `delay` in seconds for every motion.
+- **Animated hierarchy connectors**: `hierarchyConnector()` accepts `animate`, `duration` and `delay`. `"draw"` grows the tree from the parent; `"flow"` and `"travel"` send one signal that splits at the bus; `"pulse"`, `"dash"` and `"node"` are also supported.
+- **`"motion": "build"`** for JSON specs: nodes reveal level by level and each edge draws after its source. Nodes also accept `animate: "reveal"` and `delay`; edges accept `delay` and `duration`.
+- **Animated org chart showcase**: `examples/library-organigram-motion.svg`, the `examples/org-chart-animated.json` specification and a gallery card with a replay control.
+- **Skill motion guidance**: a Motion section in the skill, timing, hierarchy and choreography rules in the connector reference, an animated org chart recipe, and a motion audit in the quality checklist.
+- **Tests**: 13 new tests covering entity rendering, overflow and escaping, cardinality edges and head placement, specification validation, schema and validator parity, every bundled example and template, node entrances, connector timing, animated hierarchies and the build sequence. 35 tests in total.
+
+### Changed
+
+- The CLI validates a specification before rendering. An invalid spec prints its problems and exits with status 1 without writing a file.
+- `npm run validate` uses `validateSpec()` and also rejects rendered output containing `NaN` or `undefined`.
+- A connector drawn with `animate: "draw"` now reveals its label when the stroke arrives, like its arrowheads, and stays hidden during a `delay`.
+
+### Fixed
+
+- `bar` and `circle` arrowheads now sit just outside the connector endpoint. They were drawn on the endpoint itself, so a node covering the connector end hid the “one” bar and half of the “optional” circle.
+- The CLI no longer renders a specification with duplicate IDs, unknown icons or edges to unknown nodes.
+- `org-chart-advanced.json` (example and template) had overlapping cards, a node outside the canvas and reporting lines leaving from the side of the parent. It now uses a trunk-and-branch layout with top and bottom ports and no arrowheads.
+
+### Notes
+
+- `renderDiagram()` and `renderHtml()` remain lenient and do not throw on an incomplete spec; call `validateSpec()` first when the input is untrusted.
+
+## 1.3.0
+
+### Added
+
+- **Connector arrowhead catalogue**: `triangle`, `open`, `chevron`, `bar`, `circle`, `diamond` and `crowfoot`, with `start`, `end` and `both` placement. `arrow` now accepts a shape string, `{ shape, at }`, or `{ start, end }`; `true` and `false` remain compatible.
+- **New connector motions**: `pulse` for active paths and `travel` for a packet or signal moving along a route. Existing `flow`, `draw`, `dash` and `node` motion work with every arrowhead.
+- **On-demand marker generation**: `svg()` emits only the markers a document references, including start markers and the `warning` and `info` tones.
+- **20 new icons**: `server-rack`, `server-tower`, `container`, `cluster`, `load-balancer`, `database-replica`, `bucket`, `cache`, `queue`, `router`, `switch`, `api`, `gateway`, `cdn`, `firewall`, `logs`, `monitoring`, `browser`, `tablet` and `sensor`.
+- **Networking and Devices categories**, bringing the set to 122 icons across 13 categories.
+- **Arrowhead showcase**: `examples/library-arrowheads.svg` plus a gallery catalog section.
+- **Documentation**: connector API, icon catalogue, skill references and README updated for the expanded grammar.
+
+### Changed
+
+- `monitor`, `laptop` and `smartphone` moved from Infrastructure to Devices.
+- `legendItem()` accepts the same arrowhead forms as `connector()`.
+- The legacy `arrow: "accent" | "muted" | "danger"` tone shortcut still works and now also supports `warning` and `info`.
+
+### Fixed
+
+- Arrowheads now match `warning` and `info` connector colours instead of falling back to the default silver marker.
+
+## 1.2.0
+
+### Added
+
+- **Icon system**: 102 outline icons on a 24 × 24 grid, 1.6 px strokes, rounded caps, and one lime detail per icon. 11 categories, accent and mono tones, inline fragments, HTML-safe `iconInline()` icons, tiles, badges, standalone SVGs, a sprite, and `assets/icons/index.json`.
+- **Statistical charts**: line, area, bar, histogram, normal distribution with sigma bands, donut, progress bar, legend, and data table primitives.
+- **Brand assets**: geometric N mark, monochrome mark, lockup, favicon, social preview, and brand board.
+- **Embedded display type**: showcase and brand SVGs embed the Chakra Petch 600 Latin cut as a data URI, so display headings survive `<img>` and standalone use. `svg()` accepts a `fontFace` option for the same pattern.
+- **Generator upgrades**: icons on nodes, service/person/metric node types, orthogonal routing from node borders, explicit ports and points, text wrapping, scoped SVG IDs, and better accessibility.
+- **Animated connector grammar**: directional flow, structural draw-in, marching dashes and sequential node pulses, with an animated board in the gallery. `connector()` gains opt-in `animate` and `nodes` options; motion CSS is included by `svg()` and stops under `prefers-reduced-motion`.
+- **Gallery**: rebuilt overview with showcases, type specimen, palette, quick start, and an interactive icon explorer with search, categories, size control, copy, and download.
+- **Agent skill**: expanded canonical skill with 10 references and 9 templates, including charts, dashboards, data stories, timelines, and network maps.
+- **Publishing scaffold**: CI, GitHub Pages workflow, issue and PR templates, contribution guide, code of conduct, security policy, editor config, git attributes, `.nvmrc`, `.nojekyll`, and `llms.txt`.
+- **Documentation**: installation, usage, component library, icons, generator, quality, agent compatibility, and publishing guides.
+- **Tests**: 19 tests covering icons, charts, connector motion, embedded font faces, unique IDs, marker scoping, edge routing, escaping, domain modules, and HTML output.
+
+### Changed
+
+- `barChart` moved to `src/svg/charts.js`; `dashboard.js` re-exports it for v1.1 compatibility.
+- SVG documents now define tokens on the `svg` element instead of `:root`, avoiding global CSS leakage when inlined.
+- Marker IDs are scoped per document, so multiple inline diagrams can share a page.
+- `svg()` now emits `--dt-surface-raised`, `--dt-font-display`, and status tokens that were missing in v1.1.
+- Connectors route between node borders rather than into node centres.
+- Typography now uses **Chakra Petch** as the self-hosted display face (OFL 1.1, weights 500/600/700), with Space Grotesk and Arial fallbacks. Neurona is not bundled.
+- Gallery is offline-friendly with system fallbacks, while optionally loading web fonts.
+- README and skill now document icons, charts, branding, publishing, and licensing.
+
+### Fixed
+
+- Missing CSS variables in generated SVGs.
+- Duplicate fixed SVG IDs (`dt-title`, `dt-desc`, `dt-arrow`) across inline diagrams.
+- Connector auto-routing entering node interiors.
+- Escaping gaps in chart labels and domain wrappers.
+- Outdated gallery and example documentation.
+- Mojibake in the organization example.
+- Gallery contrast and heading hierarchy; both gallery pages now score 100 for Lighthouse accessibility, best practices, and SEO.
+
+## 1.1.1
+
+- Expanded SVG library with domain-specific organizational chart, flowchart, software architecture, and technical dashboard modules.
+- Added KPI cards, status badges, sparklines, bar charts, service nodes, team/person cards, swimlanes, and boundaries.
+- Added unified SVG exports and component library documentation.
+- Added automated tests for all domain modules.
+
+## 1.1.0
+
+- Added reusable, dependency-free SVG primitives.
+- Added JSON design tokens and expanded CSS custom properties.
+- Added advanced organizational, workflow, and architecture templates.
+- Added JSON-to-HTML/CSS/SVG generator and command-line interface.
+- Added automated tests and example validation.
+- Added responsive gallery.
+- Added documented project-level skill locations for Claude Code, Codex, and OpenCode.
+- Added AGENTS.md repository guidance.
+
+## 1.0.0
+
+- Initial Dark Technical visual guide, references, templates, and SVG examples.

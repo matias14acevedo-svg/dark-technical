@@ -1,0 +1,123 @@
+:root {
+  color-scheme: dark;
+  --dt-canvas: #101214;
+  --dt-surface: #171A1C;
+  --dt-surface-raised: #252A2D;
+  --dt-line-subtle: #303639;
+  --dt-line: #62696D;
+  --dt-line-strong: #C7CCCE;
+  --dt-text: #F3F5F5;
+  --dt-text-muted: #92999D;
+  --dt-accent: #B9F21D;
+  --dt-accent-secondary: #8DBB18;
+  --dt-danger: #FF6B6B;
+  --dt-warning: #F4C95D;
+  --dt-info: #75B9E7;
+
+  --dt-font-display: "Chakra Petch", "Space Grotesk", Arial, sans-serif;
+  --dt-font-tech: "Lazenby Computer Smooth", "Chakra Petch", "Space Grotesk", Arial, sans-serif;
+  --dt-font-sans: "Space Grotesk", Inter, Arial, sans-serif;
+  --dt-font-body: Inter, Arial, sans-serif;
+  --dt-font-mono: "IBM Plex Mono", Consolas, monospace;
+
+  --dt-font-size-eyebrow: 10px;
+  --dt-font-size-caption: 11px;
+  --dt-font-size-body: 14px;
+  --dt-font-size-title: 20px;
+  --dt-font-size-display: 36px;
+
+  --dt-icon-grid: 24;
+  --dt-icon-stroke: 1.6px;
+
+  --dt-radius-sm: 6px;
+  --dt-radius-md: 10px;
+  --dt-radius-lg: 16px;
+  --dt-radius-xl: 20px;
+
+  --dt-space-1: 4px;
+  --dt-space-2: 8px;
+  --dt-space-3: 12px;
+  --dt-space-4: 16px;
+  --dt-space-6: 24px;
+  --dt-space-8: 32px;
+  --dt-space-12: 48px;
+
+  --dt-stroke-thin: 1px;
+  --dt-stroke: 1.5px;
+  --dt-stroke-strong: 2px;
+}
+
+/*
+ * Lazenby Computer is the tech face: a caps-only computer face by Andrew Young
+ * (disasterfonts.co.uk). Licensed under CC BY-SA 4.0; see
+ * assets/fonts/lazenby-computer/LICENSE.txt. Use it for window titles, terminal
+ * banners and HUD labels, at 13 px or larger.
+ */
+@font-face {
+  font-family: "Lazenby Computer Smooth";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/lazenby-computer/LazenbyCompSmooth.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Lazenby Computer Liquid";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/lazenby-computer/LazenbyCompLiquid.ttf") format("truetype");
+}
+
+/*
+ * Chakra Petch is the display face: an angular, technical sans by Cadson Demak.
+ * Licensed under the SIL Open Font License 1.1; see assets/fonts/chakra-petch/OFL.txt.
+ * https://fonts.google.com/specimen/Chakra+Petch
+ */
+@font-face {
+  font-family: "Chakra Petch";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/chakra-petch/chakra-petch-500-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Chakra Petch";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/chakra-petch/chakra-petch-500-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Chakra Petch";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/chakra-petch/chakra-petch-600-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Chakra Petch";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/chakra-petch/chakra-petch-600-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Chakra Petch";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/chakra-petch/chakra-petch-700-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Chakra Petch";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/chakra-petch/chakra-petch-700-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}

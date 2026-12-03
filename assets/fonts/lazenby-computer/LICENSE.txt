@@ -1,0 +1,37 @@
+Lazenby Computer — Smooth and Liquid
+====================================
+
+Typeface:   Lazenby Computer (styles: Smooth, Liquid), version 1.000, 2014
+Designer:   Andrew Young
+Source:     disasterfonts.co.uk
+Copyright:  © 2014 Andrew Young, disasterfonts.co.uk
+
+Licence
+-------
+These font files are licensed under the Creative Commons
+Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0).
+
+  https://creativecommons.org/licenses/by-sa/4.0/
+  https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+The licence statement is taken from the fonts' own `name` table:
+"This font is licenced under Creative Commons Attribution-ShareAlike 4.0
+International License".
+
+Files
+-----
+  LazenbyCompSmooth.ttf   unmodified
+  LazenbyCompLiquid.ttf   unmodified
+
+Scope
+-----
+This licence covers the two font files in this directory only. The rest of the
+Dark Technical repository is MIT licensed (see /LICENSE).
+
+If you redistribute these files, or an SVG or HTML document that embeds them:
+  1. credit "Lazenby Computer by Andrew Young (disasterfonts.co.uk)",
+  2. link to the licence above, and
+  3. say whether you changed the font.
+A modified version of the font must be shared under the same licence.
+
+Dark Technical embeds these fonts unmodified. Keep this file next to them.

@@ -1,0 +1,207 @@
+{
+  "$schema": "../schema/diagram.schema.json",
+  "title": "AI platform",
+  "description": "An illustrative AI platform with clients, an orchestrator, a model service, data stores and an availability metric.",
+  "lang": "en",
+  "width": 1280,
+  "height": 740,
+  "groups": [
+    { "x": 60, "y": 130, "width": 1160, "height": 140, "label": "EXPERIENCE" },
+    { "x": 60, "y": 310, "width": 1160, "height": 130, "label": "APPLICATION", "accent": true },
+    { "x": 60, "y": 500, "width": 1160, "height": 160, "label": "DATA & MODELS" }
+  ],
+  "nodes": [
+    {
+      "id": "web",
+      "type": "service",
+      "label": "Web console",
+      "technology": "React · SSR",
+      "icon": "globe",
+      "kind": "service",
+      "x": 90,
+      "y": 150,
+      "width": 230,
+      "height": 78,
+      "status": "active"
+    },
+    {
+      "id": "admin",
+      "type": "service",
+      "label": "Admin console",
+      "technology": "Internal",
+      "icon": "monitor",
+      "kind": "service",
+      "x": 360,
+      "y": 150,
+      "width": 230,
+      "height": 78
+    },
+    {
+      "id": "gateway",
+      "type": "service",
+      "label": "API gateway",
+      "technology": "HTTPS · REST",
+      "icon": "network",
+      "kind": "gateway",
+      "x": 760,
+      "y": 150,
+      "width": 240,
+      "height": 82,
+      "accent": true
+    },
+    {
+      "id": "orchestrator",
+      "type": "service",
+      "label": "Orchestrator",
+      "technology": "Node.js · queues",
+      "icon": "workflow",
+      "kind": "worker",
+      "x": 90,
+      "y": 330,
+      "width": 250,
+      "height": 82,
+      "accent": true
+    },
+    {
+      "id": "model",
+      "type": "service",
+      "label": "Model service",
+      "technology": "Inference · LLM",
+      "icon": "brain",
+      "kind": "service",
+      "x": 410,
+      "y": 330,
+      "width": 250,
+      "height": 82
+    },
+    {
+      "id": "reviewer",
+      "type": "person",
+      "label": "ML engineer",
+      "subtitle": "Model review",
+      "icon": "user",
+      "x": 930,
+      "y": 330,
+      "width": 240,
+      "height": 84,
+      "accent": true
+    },
+    {
+      "id": "vectors",
+      "type": "database",
+      "label": "Vector store",
+      "subtitle": "Embeddings",
+      "x": 90,
+      "y": 530,
+      "width": 250,
+      "height": 86
+    },
+    {
+      "id": "warehouse",
+      "type": "database",
+      "label": "Warehouse",
+      "subtitle": "Analytics",
+      "x": 410,
+      "y": 530,
+      "width": 250,
+      "height": 86
+    },
+    {
+      "id": "events",
+      "type": "database",
+      "label": "Event log",
+      "subtitle": "Traces",
+      "x": 730,
+      "y": 530,
+      "width": 250,
+      "height": 86
+    },
+    {
+      "id": "availability",
+      "type": "metric",
+      "label": "99.95",
+      "subtitle": "Availability",
+      "icon": "shield",
+      "x": 1030,
+      "y": 520,
+      "width": 190,
+      "height": 110,
+      "accent": true
+    }
+  ],
+  "edges": [
+    {
+      "from": "web",
+      "to": "gateway",
+      "points": [[205, 150], [205, 108], [880, 108], [880, 150]],
+      "label": "HTTPS",
+      "accent": true,
+      "labelPosition": { "x": 542, "y": 100, "anchor": "middle" }
+    },
+    {
+      "from": "admin",
+      "to": "gateway",
+      "label": "ADMIN",
+      "accent": true
+    },
+    {
+      "from": "gateway",
+      "to": "orchestrator",
+      "points": [[880, 232], [880, 276], [215, 276], [215, 330]],
+      "label": "ROUTE",
+      "accent": true,
+      "labelPosition": { "x": 548, "y": 268, "anchor": "middle" }
+    },
+    {
+      "from": "orchestrator",
+      "to": "model",
+      "label": "PROMPT",
+      "accent": true
+    },
+    {
+      "from": "orchestrator",
+      "to": "vectors",
+      "label": "EMBED"
+    },
+    {
+      "from": "orchestrator",
+      "to": "warehouse",
+      "points": [[215, 412], [215, 466], [535, 466], [535, 530]],
+      "label": "SQL",
+      "labelPosition": { "x": 375, "y": 458, "anchor": "middle" }
+    },
+    {
+      "from": "model",
+      "to": "events",
+      "points": [[535, 412], [535, 482], [855, 482], [855, 530]],
+      "label": "TRACE",
+      "dashed": true,
+      "labelPosition": { "x": 695, "y": 474, "anchor": "middle" }
+    },
+    {
+      "from": "reviewer",
+      "to": "model",
+      "label": "REVIEW"
+    }
+  ],
+  "legend": {
+    "x": 72,
+    "y": 706,
+    "direction": "horizontal",
+    "items": [
+      { "label": "ACTIVE PATH", "color": "var(--dt-accent)" },
+      { "label": "SUPPORTING", "color": "var(--dt-line-strong)" },
+      { "label": "ASYNC / TRACE", "color": "var(--dt-line)", "dash": "5 5" }
+    ]
+  },
+  "annotations": [
+    {
+      "x": 1208,
+      "y": 706,
+      "text": "ILLUSTRATIVE ARCHITECTURE · SAMPLE METRIC",
+      "size": 9,
+      "anchor": "end",
+      "mono": true
+    }
+  ]
+}

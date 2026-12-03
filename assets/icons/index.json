@@ -1,0 +1,1858 @@
+{
+  "name": "Dark Technical icons",
+  "version": "1.6.0",
+  "grid": 24,
+  "strokeWidth": 1.6,
+  "count": 162,
+  "categories": [
+    {
+      "id": "navigation",
+      "label": "Navigation",
+      "description": "Direction, movement and links between views."
+    },
+    {
+      "id": "actions",
+      "label": "Actions",
+      "description": "Common interface and editing actions."
+    },
+    {
+      "id": "files",
+      "label": "Files",
+      "description": "Documents, folders, archives and records."
+    },
+    {
+      "id": "data",
+      "label": "Data",
+      "description": "Databases, tables, queues and quantitative charts."
+    },
+    {
+      "id": "infrastructure",
+      "label": "Infrastructure",
+      "description": "Compute, servers, containers and clusters."
+    },
+    {
+      "id": "networking",
+      "label": "Networking",
+      "description": "Routers, switches, gateways, APIs and delivery networks."
+    },
+    {
+      "id": "connectivity",
+      "label": "Security & connectivity",
+      "description": "Cloud, identity, protection and observability."
+    },
+    {
+      "id": "development",
+      "label": "Development",
+      "description": "Code, version control and delivery."
+    },
+    {
+      "id": "ai",
+      "label": "AI & models",
+      "description": "Models, agents, prompts, vectors and signals."
+    },
+    {
+      "id": "people",
+      "label": "People & organization",
+      "description": "People, teams, roles and org structures."
+    },
+    {
+      "id": "flow",
+      "label": "Flow",
+      "description": "Processes, decisions, branches and milestones."
+    },
+    {
+      "id": "status",
+      "label": "Status",
+      "description": "States, alerts, time and targets."
+    },
+    {
+      "id": "devices",
+      "label": "Devices",
+      "description": "Browsers, mobile devices, desktops and sensors."
+    }
+  ],
+  "icons": [
+    {
+      "name": "arrow-right",
+      "label": "Arrow right",
+      "category": "navigation",
+      "keywords": [
+        "next",
+        "forward",
+        "east"
+      ],
+      "file": "assets/icons/arrow-right.svg"
+    },
+    {
+      "name": "arrow-up-right",
+      "label": "Arrow up right",
+      "category": "navigation",
+      "keywords": [
+        "diagonal",
+        "open",
+        "external"
+      ],
+      "file": "assets/icons/arrow-up-right.svg"
+    },
+    {
+      "name": "arrow-down",
+      "label": "Arrow down",
+      "category": "navigation",
+      "keywords": [
+        "south",
+        "next",
+        "descend"
+      ],
+      "file": "assets/icons/arrow-down.svg"
+    },
+    {
+      "name": "chevron-right",
+      "label": "Chevron right",
+      "category": "navigation",
+      "keywords": [
+        "next",
+        "expand"
+      ],
+      "file": "assets/icons/chevron-right.svg"
+    },
+    {
+      "name": "corner-down-right",
+      "label": "Corner down right",
+      "category": "navigation",
+      "keywords": [
+        "return",
+        "branch"
+      ],
+      "file": "assets/icons/corner-down-right.svg"
+    },
+    {
+      "name": "external-link",
+      "label": "External link",
+      "category": "navigation",
+      "keywords": [
+        "open",
+        "new",
+        "outbound"
+      ],
+      "file": "assets/icons/external-link.svg"
+    },
+    {
+      "name": "expand",
+      "label": "Expand",
+      "category": "navigation",
+      "keywords": [
+        "fullscreen",
+        "maximize"
+      ],
+      "file": "assets/icons/expand.svg"
+    },
+    {
+      "name": "refresh",
+      "label": "Refresh",
+      "category": "navigation",
+      "keywords": [
+        "reload",
+        "sync",
+        "retry"
+      ],
+      "file": "assets/icons/refresh.svg"
+    },
+    {
+      "name": "plus",
+      "label": "Plus",
+      "category": "actions",
+      "keywords": [
+        "add",
+        "create",
+        "new"
+      ],
+      "file": "assets/icons/plus.svg"
+    },
+    {
+      "name": "minus",
+      "label": "Minus",
+      "category": "actions",
+      "keywords": [
+        "remove",
+        "subtract",
+        "collapse"
+      ],
+      "file": "assets/icons/minus.svg"
+    },
+    {
+      "name": "check",
+      "label": "Check",
+      "category": "actions",
+      "keywords": [
+        "done",
+        "success",
+        "approve"
+      ],
+      "file": "assets/icons/check.svg"
+    },
+    {
+      "name": "x",
+      "label": "Close",
+      "category": "actions",
+      "keywords": [
+        "cancel",
+        "dismiss",
+        "error"
+      ],
+      "file": "assets/icons/x.svg"
+    },
+    {
+      "name": "search",
+      "label": "Search",
+      "category": "actions",
+      "keywords": [
+        "find",
+        "lookup",
+        "query"
+      ],
+      "file": "assets/icons/search.svg"
+    },
+    {
+      "name": "filter",
+      "label": "Filter",
+      "category": "actions",
+      "keywords": [
+        "funnel",
+        "segment",
+        "refine"
+      ],
+      "file": "assets/icons/filter.svg"
+    },
+    {
+      "name": "settings",
+      "label": "Settings",
+      "category": "actions",
+      "keywords": [
+        "gear",
+        "configuration",
+        "preferences"
+      ],
+      "file": "assets/icons/settings.svg"
+    },
+    {
+      "name": "sliders",
+      "label": "Sliders",
+      "category": "actions",
+      "keywords": [
+        "controls",
+        "tune",
+        "adjust"
+      ],
+      "file": "assets/icons/sliders.svg"
+    },
+    {
+      "name": "copy",
+      "label": "Copy",
+      "category": "actions",
+      "keywords": [
+        "duplicate",
+        "clone"
+      ],
+      "file": "assets/icons/copy.svg"
+    },
+    {
+      "name": "trash",
+      "label": "Trash",
+      "category": "actions",
+      "keywords": [
+        "delete",
+        "remove",
+        "discard"
+      ],
+      "file": "assets/icons/trash.svg"
+    },
+    {
+      "name": "download",
+      "label": "Download",
+      "category": "actions",
+      "keywords": [
+        "save",
+        "import",
+        "export"
+      ],
+      "file": "assets/icons/download.svg"
+    },
+    {
+      "name": "upload",
+      "label": "Upload",
+      "category": "actions",
+      "keywords": [
+        "publish",
+        "export",
+        "share"
+      ],
+      "file": "assets/icons/upload.svg"
+    },
+    {
+      "name": "file",
+      "label": "File",
+      "category": "files",
+      "keywords": [
+        "document",
+        "page"
+      ],
+      "file": "assets/icons/file.svg"
+    },
+    {
+      "name": "files",
+      "label": "Files",
+      "category": "files",
+      "keywords": [
+        "documents",
+        "pages",
+        "stack"
+      ],
+      "file": "assets/icons/files.svg"
+    },
+    {
+      "name": "file-text",
+      "label": "Text file",
+      "category": "files",
+      "keywords": [
+        "document",
+        "content",
+        "report"
+      ],
+      "file": "assets/icons/file-text.svg"
+    },
+    {
+      "name": "file-check",
+      "label": "Validated file",
+      "category": "files",
+      "keywords": [
+        "document",
+        "approved",
+        "success"
+      ],
+      "file": "assets/icons/file-check.svg"
+    },
+    {
+      "name": "file-x",
+      "label": "Rejected file",
+      "category": "files",
+      "keywords": [
+        "document",
+        "invalid",
+        "error"
+      ],
+      "file": "assets/icons/file-x.svg"
+    },
+    {
+      "name": "folder",
+      "label": "Folder",
+      "category": "files",
+      "keywords": [
+        "directory",
+        "group"
+      ],
+      "file": "assets/icons/folder.svg"
+    },
+    {
+      "name": "folder-open",
+      "label": "Open folder",
+      "category": "files",
+      "keywords": [
+        "directory",
+        "expanded"
+      ],
+      "file": "assets/icons/folder-open.svg"
+    },
+    {
+      "name": "clipboard",
+      "label": "Clipboard",
+      "category": "files",
+      "keywords": [
+        "tasks",
+        "checklist",
+        "plan"
+      ],
+      "file": "assets/icons/clipboard.svg"
+    },
+    {
+      "name": "book",
+      "label": "Book",
+      "category": "files",
+      "keywords": [
+        "reference",
+        "documentation",
+        "guide"
+      ],
+      "file": "assets/icons/book.svg"
+    },
+    {
+      "name": "archive",
+      "label": "Archive",
+      "category": "files",
+      "keywords": [
+        "box",
+        "storage",
+        "backup"
+      ],
+      "file": "assets/icons/archive.svg"
+    },
+    {
+      "name": "database",
+      "label": "Database",
+      "category": "data",
+      "keywords": [
+        "storage",
+        "records",
+        "sql"
+      ],
+      "file": "assets/icons/database.svg"
+    },
+    {
+      "name": "database-replica",
+      "label": "Replicated database",
+      "category": "data",
+      "keywords": [
+        "replica",
+        "read replica",
+        "sync",
+        "failover"
+      ],
+      "file": "assets/icons/database-replica.svg"
+    },
+    {
+      "name": "bucket",
+      "label": "Bucket",
+      "category": "data",
+      "keywords": [
+        "object storage",
+        "s3",
+        "files",
+        "cloud storage"
+      ],
+      "file": "assets/icons/bucket.svg"
+    },
+    {
+      "name": "cache",
+      "label": "Cache",
+      "category": "data",
+      "keywords": [
+        "memory cache",
+        "redis",
+        "temporary",
+        "fast"
+      ],
+      "file": "assets/icons/cache.svg"
+    },
+    {
+      "name": "queue",
+      "label": "Message queue",
+      "category": "data",
+      "keywords": [
+        "messages",
+        "events",
+        "stream",
+        "broker"
+      ],
+      "file": "assets/icons/queue.svg"
+    },
+    {
+      "name": "table",
+      "label": "Table",
+      "category": "data",
+      "keywords": [
+        "grid",
+        "dataset",
+        "rows"
+      ],
+      "file": "assets/icons/table.svg"
+    },
+    {
+      "name": "chart-bar",
+      "label": "Bar chart",
+      "category": "data",
+      "keywords": [
+        "bars",
+        "compare",
+        "category"
+      ],
+      "file": "assets/icons/chart-bar.svg"
+    },
+    {
+      "name": "chart-line",
+      "label": "Line chart",
+      "category": "data",
+      "keywords": [
+        "trend",
+        "series",
+        "time"
+      ],
+      "file": "assets/icons/chart-line.svg"
+    },
+    {
+      "name": "chart-pie",
+      "label": "Pie chart",
+      "category": "data",
+      "keywords": [
+        "share",
+        "proportion",
+        "distribution"
+      ],
+      "file": "assets/icons/chart-pie.svg"
+    },
+    {
+      "name": "chart-scatter",
+      "label": "Scatter plot",
+      "category": "data",
+      "keywords": [
+        "correlation",
+        "points",
+        "outliers"
+      ],
+      "file": "assets/icons/chart-scatter.svg"
+    },
+    {
+      "name": "histogram",
+      "label": "Histogram",
+      "category": "data",
+      "keywords": [
+        "distribution",
+        "frequency",
+        "bins"
+      ],
+      "file": "assets/icons/histogram.svg"
+    },
+    {
+      "name": "sigma",
+      "label": "Sigma",
+      "category": "data",
+      "keywords": [
+        "statistics",
+        "sum",
+        "variance"
+      ],
+      "file": "assets/icons/sigma.svg"
+    },
+    {
+      "name": "gauge",
+      "label": "Gauge",
+      "category": "data",
+      "keywords": [
+        "performance",
+        "speed",
+        "threshold"
+      ],
+      "file": "assets/icons/gauge.svg"
+    },
+    {
+      "name": "layers",
+      "label": "Layers",
+      "category": "data",
+      "keywords": [
+        "stack",
+        "levels",
+        "groups"
+      ],
+      "file": "assets/icons/layers.svg"
+    },
+    {
+      "name": "activity",
+      "label": "Activity",
+      "category": "data",
+      "keywords": [
+        "pulse",
+        "health",
+        "signal"
+      ],
+      "file": "assets/icons/activity.svg"
+    },
+    {
+      "name": "trend-up",
+      "label": "Trend up",
+      "category": "data",
+      "keywords": [
+        "growth",
+        "increase",
+        "positive"
+      ],
+      "file": "assets/icons/trend-up.svg"
+    },
+    {
+      "name": "trend-down",
+      "label": "Trend down",
+      "category": "data",
+      "keywords": [
+        "decline",
+        "decrease",
+        "negative"
+      ],
+      "file": "assets/icons/trend-down.svg"
+    },
+    {
+      "name": "cpu",
+      "label": "CPU",
+      "category": "infrastructure",
+      "keywords": [
+        "processor",
+        "compute",
+        "chip"
+      ],
+      "file": "assets/icons/cpu.svg"
+    },
+    {
+      "name": "gpu",
+      "label": "GPU",
+      "category": "infrastructure",
+      "keywords": [
+        "graphics",
+        "accelerator",
+        "fan"
+      ],
+      "file": "assets/icons/gpu.svg"
+    },
+    {
+      "name": "memory",
+      "label": "Memory",
+      "category": "infrastructure",
+      "keywords": [
+        "ram",
+        "ddr",
+        "modules"
+      ],
+      "file": "assets/icons/memory.svg"
+    },
+    {
+      "name": "server",
+      "label": "Server",
+      "category": "infrastructure",
+      "keywords": [
+        "host",
+        "runtime",
+        "rack"
+      ],
+      "file": "assets/icons/server.svg"
+    },
+    {
+      "name": "server-rack",
+      "label": "Server rack",
+      "category": "infrastructure",
+      "keywords": [
+        "cabinet",
+        "rack",
+        "host",
+        "led"
+      ],
+      "file": "assets/icons/server-rack.svg"
+    },
+    {
+      "name": "server-tower",
+      "label": "Server tower",
+      "category": "infrastructure",
+      "keywords": [
+        "tower",
+        "host",
+        "workstation"
+      ],
+      "file": "assets/icons/server-tower.svg"
+    },
+    {
+      "name": "container",
+      "label": "Container",
+      "category": "infrastructure",
+      "keywords": [
+        "docker",
+        "box",
+        "virtual",
+        "service"
+      ],
+      "file": "assets/icons/container.svg"
+    },
+    {
+      "name": "cluster",
+      "label": "Cluster",
+      "category": "infrastructure",
+      "keywords": [
+        "servers",
+        "high availability",
+        "nodes"
+      ],
+      "file": "assets/icons/cluster.svg"
+    },
+    {
+      "name": "hard-drive",
+      "label": "Hard drive",
+      "category": "infrastructure",
+      "keywords": [
+        "disk",
+        "storage",
+        "local"
+      ],
+      "file": "assets/icons/hard-drive.svg"
+    },
+    {
+      "name": "network",
+      "label": "Network",
+      "category": "infrastructure",
+      "keywords": [
+        "nodes",
+        "topology",
+        "mesh"
+      ],
+      "file": "assets/icons/network.svg"
+    },
+    {
+      "name": "cloud",
+      "label": "Cloud",
+      "category": "infrastructure",
+      "keywords": [
+        "hosted",
+        "internet",
+        "service"
+      ],
+      "file": "assets/icons/cloud.svg"
+    },
+    {
+      "name": "load-balancer",
+      "label": "Load balancer",
+      "category": "networking",
+      "keywords": [
+        "traffic",
+        "split",
+        "proxy"
+      ],
+      "file": "assets/icons/load-balancer.svg"
+    },
+    {
+      "name": "router",
+      "label": "Router",
+      "category": "networking",
+      "keywords": [
+        "routing",
+        "gateway",
+        "network"
+      ],
+      "file": "assets/icons/router.svg"
+    },
+    {
+      "name": "switch",
+      "label": "Switch",
+      "category": "networking",
+      "keywords": [
+        "conmutador",
+        "ports",
+        "lan"
+      ],
+      "file": "assets/icons/switch.svg"
+    },
+    {
+      "name": "api",
+      "label": "API",
+      "category": "networking",
+      "keywords": [
+        "microservice",
+        "hexagon",
+        "interface"
+      ],
+      "file": "assets/icons/api.svg"
+    },
+    {
+      "name": "gateway",
+      "label": "Gateway",
+      "category": "networking",
+      "keywords": [
+        "door",
+        "entry",
+        "proxy"
+      ],
+      "file": "assets/icons/gateway.svg"
+    },
+    {
+      "name": "cdn",
+      "label": "CDN",
+      "category": "networking",
+      "keywords": [
+        "edge",
+        "globe",
+        "distribution"
+      ],
+      "file": "assets/icons/cdn.svg"
+    },
+    {
+      "name": "globe",
+      "label": "Globe",
+      "category": "connectivity",
+      "keywords": [
+        "web",
+        "world",
+        "network"
+      ],
+      "file": "assets/icons/globe.svg"
+    },
+    {
+      "name": "shield",
+      "label": "Shield",
+      "category": "connectivity",
+      "keywords": [
+        "security",
+        "protection",
+        "trust"
+      ],
+      "file": "assets/icons/shield.svg"
+    },
+    {
+      "name": "lock",
+      "label": "Lock",
+      "category": "connectivity",
+      "keywords": [
+        "secure",
+        "private",
+        "access"
+      ],
+      "file": "assets/icons/lock.svg"
+    },
+    {
+      "name": "key",
+      "label": "Key",
+      "category": "connectivity",
+      "keywords": [
+        "access",
+        "credential",
+        "token"
+      ],
+      "file": "assets/icons/key.svg"
+    },
+    {
+      "name": "wifi",
+      "label": "Wi-Fi",
+      "category": "connectivity",
+      "keywords": [
+        "wireless",
+        "signal",
+        "connection"
+      ],
+      "file": "assets/icons/wifi.svg"
+    },
+    {
+      "name": "cloud-upload",
+      "label": "Cloud upload",
+      "category": "connectivity",
+      "keywords": [
+        "deploy",
+        "sync",
+        "publish"
+      ],
+      "file": "assets/icons/cloud-upload.svg"
+    },
+    {
+      "name": "link",
+      "label": "Link",
+      "category": "connectivity",
+      "keywords": [
+        "connect",
+        "relationship",
+        "url"
+      ],
+      "file": "assets/icons/link.svg"
+    },
+    {
+      "name": "unlink",
+      "label": "Unlink",
+      "category": "connectivity",
+      "keywords": [
+        "disconnect",
+        "broken",
+        "detach"
+      ],
+      "file": "assets/icons/unlink.svg"
+    },
+    {
+      "name": "firewall",
+      "label": "Firewall",
+      "category": "connectivity",
+      "keywords": [
+        "wall",
+        "bricks",
+        "flame",
+        "security"
+      ],
+      "file": "assets/icons/firewall.svg"
+    },
+    {
+      "name": "logs",
+      "label": "Logs",
+      "category": "connectivity",
+      "keywords": [
+        "records",
+        "observability",
+        "pulse"
+      ],
+      "file": "assets/icons/logs.svg"
+    },
+    {
+      "name": "monitoring",
+      "label": "Monitoring",
+      "category": "connectivity",
+      "keywords": [
+        "observability",
+        "pulse",
+        "search"
+      ],
+      "file": "assets/icons/monitoring.svg"
+    },
+    {
+      "name": "monitor",
+      "label": "Monitor",
+      "category": "devices",
+      "keywords": [
+        "display",
+        "screen",
+        "desktop"
+      ],
+      "file": "assets/icons/monitor.svg"
+    },
+    {
+      "name": "laptop",
+      "label": "Laptop",
+      "category": "devices",
+      "keywords": [
+        "computer",
+        "device",
+        "workstation"
+      ],
+      "file": "assets/icons/laptop.svg"
+    },
+    {
+      "name": "smartphone",
+      "label": "Smartphone",
+      "category": "devices",
+      "keywords": [
+        "mobile",
+        "device",
+        "app"
+      ],
+      "file": "assets/icons/smartphone.svg"
+    },
+    {
+      "name": "browser",
+      "label": "Browser",
+      "category": "devices",
+      "keywords": [
+        "web",
+        "client",
+        "address bar"
+      ],
+      "file": "assets/icons/browser.svg"
+    },
+    {
+      "name": "tablet",
+      "label": "Tablet",
+      "category": "devices",
+      "keywords": [
+        "mobile",
+        "device",
+        "screen"
+      ],
+      "file": "assets/icons/tablet.svg"
+    },
+    {
+      "name": "sensor",
+      "label": "Sensor",
+      "category": "devices",
+      "keywords": [
+        "iot",
+        "wireless",
+        "telemetry"
+      ],
+      "file": "assets/icons/sensor.svg"
+    },
+    {
+      "name": "code",
+      "label": "Code",
+      "category": "development",
+      "keywords": [
+        "source",
+        "development",
+        "brackets"
+      ],
+      "file": "assets/icons/code.svg"
+    },
+    {
+      "name": "terminal",
+      "label": "Terminal",
+      "category": "development",
+      "keywords": [
+        "console",
+        "shell",
+        "command"
+      ],
+      "file": "assets/icons/terminal.svg"
+    },
+    {
+      "name": "git-branch",
+      "label": "Git branch",
+      "category": "development",
+      "keywords": [
+        "version",
+        "branch",
+        "repository"
+      ],
+      "file": "assets/icons/git-branch.svg"
+    },
+    {
+      "name": "git-merge",
+      "label": "Git merge",
+      "category": "development",
+      "keywords": [
+        "merge",
+        "version",
+        "integrate"
+      ],
+      "file": "assets/icons/git-merge.svg"
+    },
+    {
+      "name": "git-commit",
+      "label": "Git commit",
+      "category": "development",
+      "keywords": [
+        "commit",
+        "version",
+        "checkpoint"
+      ],
+      "file": "assets/icons/git-commit.svg"
+    },
+    {
+      "name": "bug",
+      "label": "Bug",
+      "category": "development",
+      "keywords": [
+        "defect",
+        "issue",
+        "error"
+      ],
+      "file": "assets/icons/bug.svg"
+    },
+    {
+      "name": "package",
+      "label": "Package",
+      "category": "development",
+      "keywords": [
+        "module",
+        "dependency",
+        "library"
+      ],
+      "file": "assets/icons/package.svg"
+    },
+    {
+      "name": "rocket",
+      "label": "Rocket",
+      "category": "development",
+      "keywords": [
+        "deploy",
+        "launch",
+        "release"
+      ],
+      "file": "assets/icons/rocket.svg"
+    },
+    {
+      "name": "box",
+      "label": "Box",
+      "category": "development",
+      "keywords": [
+        "container",
+        "artifact",
+        "build"
+      ],
+      "file": "assets/icons/box.svg"
+    },
+    {
+      "name": "sparkles",
+      "label": "Sparkles",
+      "category": "ai",
+      "keywords": [
+        "ai",
+        "magic",
+        "generate"
+      ],
+      "file": "assets/icons/sparkles.svg"
+    },
+    {
+      "name": "brain",
+      "label": "Brain",
+      "category": "ai",
+      "keywords": [
+        "intelligence",
+        "reasoning",
+        "model"
+      ],
+      "file": "assets/icons/brain.svg"
+    },
+    {
+      "name": "neural",
+      "label": "Neural network",
+      "category": "ai",
+      "keywords": [
+        "model",
+        "nodes",
+        "inference"
+      ],
+      "file": "assets/icons/neural.svg"
+    },
+    {
+      "name": "robot",
+      "label": "Robot",
+      "category": "ai",
+      "keywords": [
+        "agent",
+        "automation",
+        "assistant"
+      ],
+      "file": "assets/icons/robot.svg"
+    },
+    {
+      "name": "prompt",
+      "label": "Prompt",
+      "category": "ai",
+      "keywords": [
+        "chat",
+        "input",
+        "message"
+      ],
+      "file": "assets/icons/prompt.svg"
+    },
+    {
+      "name": "vector",
+      "label": "Vector",
+      "category": "ai",
+      "keywords": [
+        "embedding",
+        "path",
+        "geometry"
+      ],
+      "file": "assets/icons/vector.svg"
+    },
+    {
+      "name": "scan",
+      "label": "Scan",
+      "category": "ai",
+      "keywords": [
+        "vision",
+        "barcode",
+        "capture"
+      ],
+      "file": "assets/icons/scan.svg"
+    },
+    {
+      "name": "waveform",
+      "label": "Waveform",
+      "category": "ai",
+      "keywords": [
+        "audio",
+        "signal",
+        "speech"
+      ],
+      "file": "assets/icons/waveform.svg"
+    },
+    {
+      "name": "model",
+      "label": "Model",
+      "category": "ai",
+      "keywords": [
+        "cube",
+        "weights",
+        "system"
+      ],
+      "file": "assets/icons/model.svg"
+    },
+    {
+      "name": "user",
+      "label": "User",
+      "category": "people",
+      "keywords": [
+        "person",
+        "profile",
+        "account"
+      ],
+      "file": "assets/icons/user.svg"
+    },
+    {
+      "name": "users",
+      "label": "Users",
+      "category": "people",
+      "keywords": [
+        "people",
+        "group",
+        "audience"
+      ],
+      "file": "assets/icons/users.svg"
+    },
+    {
+      "name": "user-check",
+      "label": "User check",
+      "category": "people",
+      "keywords": [
+        "person",
+        "approved",
+        "verified"
+      ],
+      "file": "assets/icons/user-check.svg"
+    },
+    {
+      "name": "team",
+      "label": "Team",
+      "category": "people",
+      "keywords": [
+        "group",
+        "squad",
+        "organization"
+      ],
+      "file": "assets/icons/team.svg"
+    },
+    {
+      "name": "briefcase",
+      "label": "Briefcase",
+      "category": "people",
+      "keywords": [
+        "role",
+        "work",
+        "department"
+      ],
+      "file": "assets/icons/briefcase.svg"
+    },
+    {
+      "name": "building",
+      "label": "Building",
+      "category": "people",
+      "keywords": [
+        "company",
+        "office",
+        "organization"
+      ],
+      "file": "assets/icons/building.svg"
+    },
+    {
+      "name": "org-chart",
+      "label": "Org chart",
+      "category": "people",
+      "keywords": [
+        "hierarchy",
+        "structure",
+        "reporting"
+      ],
+      "file": "assets/icons/org-chart.svg"
+    },
+    {
+      "name": "id-badge",
+      "label": "ID badge",
+      "category": "people",
+      "keywords": [
+        "identity",
+        "employee",
+        "access"
+      ],
+      "file": "assets/icons/id-badge.svg"
+    },
+    {
+      "name": "workflow",
+      "label": "Workflow",
+      "category": "flow",
+      "keywords": [
+        "process",
+        "automation",
+        "steps"
+      ],
+      "file": "assets/icons/workflow.svg"
+    },
+    {
+      "name": "decision",
+      "label": "Decision",
+      "category": "flow",
+      "keywords": [
+        "branch",
+        "condition",
+        "choice"
+      ],
+      "file": "assets/icons/decision.svg"
+    },
+    {
+      "name": "start",
+      "label": "Start",
+      "category": "flow",
+      "keywords": [
+        "begin",
+        "play",
+        "event"
+      ],
+      "file": "assets/icons/start.svg"
+    },
+    {
+      "name": "split",
+      "label": "Split",
+      "category": "flow",
+      "keywords": [
+        "branch",
+        "parallel",
+        "diverge"
+      ],
+      "file": "assets/icons/split.svg"
+    },
+    {
+      "name": "merge",
+      "label": "Merge",
+      "category": "flow",
+      "keywords": [
+        "join",
+        "converge",
+        "combine"
+      ],
+      "file": "assets/icons/merge.svg"
+    },
+    {
+      "name": "loop",
+      "label": "Loop",
+      "category": "flow",
+      "keywords": [
+        "repeat",
+        "iterate",
+        "cycle"
+      ],
+      "file": "assets/icons/loop.svg"
+    },
+    {
+      "name": "flag",
+      "label": "Flag",
+      "category": "flow",
+      "keywords": [
+        "milestone",
+        "marker",
+        "goal"
+      ],
+      "file": "assets/icons/flag.svg"
+    },
+    {
+      "name": "milestone",
+      "label": "Milestone",
+      "category": "flow",
+      "keywords": [
+        "checkpoint",
+        "phase",
+        "delivery"
+      ],
+      "file": "assets/icons/milestone.svg"
+    },
+    {
+      "name": "alert-triangle",
+      "label": "Alert",
+      "category": "status",
+      "keywords": [
+        "warning",
+        "risk",
+        "attention"
+      ],
+      "file": "assets/icons/alert-triangle.svg"
+    },
+    {
+      "name": "info",
+      "label": "Info",
+      "category": "status",
+      "keywords": [
+        "information",
+        "help",
+        "note"
+      ],
+      "file": "assets/icons/info.svg"
+    },
+    {
+      "name": "clock",
+      "label": "Clock",
+      "category": "status",
+      "keywords": [
+        "time",
+        "latency",
+        "duration"
+      ],
+      "file": "assets/icons/clock.svg"
+    },
+    {
+      "name": "calendar",
+      "label": "Calendar",
+      "category": "status",
+      "keywords": [
+        "date",
+        "schedule",
+        "planning"
+      ],
+      "file": "assets/icons/calendar.svg"
+    },
+    {
+      "name": "eye",
+      "label": "Eye",
+      "category": "status",
+      "keywords": [
+        "view",
+        "observe",
+        "visible"
+      ],
+      "file": "assets/icons/eye.svg"
+    },
+    {
+      "name": "target",
+      "label": "Target",
+      "category": "status",
+      "keywords": [
+        "goal",
+        "objective",
+        "focus"
+      ],
+      "file": "assets/icons/target.svg"
+    },
+    {
+      "name": "lightning",
+      "label": "Lightning",
+      "category": "status",
+      "keywords": [
+        "fast",
+        "power",
+        "event"
+      ],
+      "file": "assets/icons/lightning.svg"
+    },
+    {
+      "name": "arrow-left",
+      "label": "Arrow left",
+      "category": "navigation",
+      "keywords": [
+        "back",
+        "previous",
+        "west"
+      ],
+      "file": "assets/icons/arrow-left.svg"
+    },
+    {
+      "name": "arrow-up",
+      "label": "Arrow up",
+      "category": "navigation",
+      "keywords": [
+        "north",
+        "ascend",
+        "escalate"
+      ],
+      "file": "assets/icons/arrow-up.svg"
+    },
+    {
+      "name": "arrows-horizontal",
+      "label": "Arrows horizontal",
+      "category": "navigation",
+      "keywords": [
+        "bidirectional",
+        "exchange",
+        "both"
+      ],
+      "file": "assets/icons/arrows-horizontal.svg"
+    },
+    {
+      "name": "chevrons-right",
+      "label": "Chevrons right",
+      "category": "navigation",
+      "keywords": [
+        "fast",
+        "skip",
+        "forward"
+      ],
+      "file": "assets/icons/chevrons-right.svg"
+    },
+    {
+      "name": "move",
+      "label": "Move",
+      "category": "navigation",
+      "keywords": [
+        "drag",
+        "pan",
+        "reposition"
+      ],
+      "file": "assets/icons/move.svg"
+    },
+    {
+      "name": "process",
+      "label": "Process",
+      "category": "flow",
+      "keywords": [
+        "step",
+        "task",
+        "activity"
+      ],
+      "file": "assets/icons/process.svg"
+    },
+    {
+      "name": "subprocess",
+      "label": "Subprocess",
+      "category": "flow",
+      "keywords": [
+        "predefined",
+        "routine",
+        "nested"
+      ],
+      "file": "assets/icons/subprocess.svg"
+    },
+    {
+      "name": "input-output",
+      "label": "Input / output",
+      "category": "flow",
+      "keywords": [
+        "data",
+        "parallelogram",
+        "io"
+      ],
+      "file": "assets/icons/input-output.svg"
+    },
+    {
+      "name": "connector",
+      "label": "Connector",
+      "category": "flow",
+      "keywords": [
+        "link",
+        "edge",
+        "relationship"
+      ],
+      "file": "assets/icons/connector.svg"
+    },
+    {
+      "name": "parallel",
+      "label": "Parallel",
+      "category": "flow",
+      "keywords": [
+        "fork",
+        "join",
+        "concurrent"
+      ],
+      "file": "assets/icons/parallel.svg"
+    },
+    {
+      "name": "timer",
+      "label": "Timer",
+      "category": "flow",
+      "keywords": [
+        "hourglass",
+        "wait",
+        "delay"
+      ],
+      "file": "assets/icons/timer.svg"
+    },
+    {
+      "name": "stop",
+      "label": "Stop",
+      "category": "flow",
+      "keywords": [
+        "octagon",
+        "halt",
+        "gate"
+      ],
+      "file": "assets/icons/stop.svg"
+    },
+    {
+      "name": "swimlanes",
+      "label": "Swimlanes",
+      "category": "flow",
+      "keywords": [
+        "lanes",
+        "roles",
+        "responsibility"
+      ],
+      "file": "assets/icons/swimlanes.svg"
+    },
+    {
+      "name": "end-event",
+      "label": "End event",
+      "category": "flow",
+      "keywords": [
+        "finish",
+        "terminate",
+        "done"
+      ],
+      "file": "assets/icons/end-event.svg"
+    },
+    {
+      "name": "user-plus",
+      "label": "Add person",
+      "category": "people",
+      "keywords": [
+        "hire",
+        "invite",
+        "onboard"
+      ],
+      "file": "assets/icons/user-plus.svg"
+    },
+    {
+      "name": "user-x",
+      "label": "Remove person",
+      "category": "people",
+      "keywords": [
+        "offboard",
+        "leave",
+        "revoke"
+      ],
+      "file": "assets/icons/user-x.svg"
+    },
+    {
+      "name": "user-cog",
+      "label": "Administrator",
+      "category": "people",
+      "keywords": [
+        "admin",
+        "operator",
+        "manage"
+      ],
+      "file": "assets/icons/user-cog.svg"
+    },
+    {
+      "name": "crown",
+      "label": "Leadership",
+      "category": "people",
+      "keywords": [
+        "executive",
+        "director",
+        "head"
+      ],
+      "file": "assets/icons/crown.svg"
+    },
+    {
+      "name": "headset",
+      "label": "Help desk",
+      "category": "people",
+      "keywords": [
+        "support",
+        "service",
+        "agent"
+      ],
+      "file": "assets/icons/headset.svg"
+    },
+    {
+      "name": "award",
+      "label": "Award",
+      "category": "people",
+      "keywords": [
+        "recognition",
+        "seniority",
+        "certified"
+      ],
+      "file": "assets/icons/award.svg"
+    },
+    {
+      "name": "vacancy",
+      "label": "Vacancy",
+      "category": "people",
+      "keywords": [
+        "open",
+        "position",
+        "hiring"
+      ],
+      "file": "assets/icons/vacancy.svg"
+    },
+    {
+      "name": "mail",
+      "label": "Mail",
+      "category": "people",
+      "keywords": [
+        "email",
+        "message",
+        "contact"
+      ],
+      "file": "assets/icons/mail.svg"
+    },
+    {
+      "name": "phone",
+      "label": "Phone",
+      "category": "people",
+      "keywords": [
+        "call",
+        "extension",
+        "contact"
+      ],
+      "file": "assets/icons/phone.svg"
+    },
+    {
+      "name": "chat",
+      "label": "Chat",
+      "category": "people",
+      "keywords": [
+        "comment",
+        "discussion",
+        "message"
+      ],
+      "file": "assets/icons/chat.svg"
+    },
+    {
+      "name": "location",
+      "label": "Location",
+      "category": "people",
+      "keywords": [
+        "site",
+        "office",
+        "pin"
+      ],
+      "file": "assets/icons/location.svg"
+    },
+    {
+      "name": "table-rows",
+      "label": "Table rows",
+      "category": "data",
+      "keywords": [
+        "records",
+        "list",
+        "rows"
+      ],
+      "file": "assets/icons/table-rows.svg"
+    },
+    {
+      "name": "table-columns",
+      "label": "Table columns",
+      "category": "data",
+      "keywords": [
+        "fields",
+        "attributes",
+        "columns"
+      ],
+      "file": "assets/icons/table-columns.svg"
+    },
+    {
+      "name": "grid",
+      "label": "Matrix",
+      "category": "data",
+      "keywords": [
+        "grid",
+        "raci",
+        "comparison"
+      ],
+      "file": "assets/icons/grid.svg"
+    },
+    {
+      "name": "list",
+      "label": "List",
+      "category": "data",
+      "keywords": [
+        "items",
+        "bullets",
+        "index"
+      ],
+      "file": "assets/icons/list.svg"
+    },
+    {
+      "name": "checklist",
+      "label": "Checklist",
+      "category": "data",
+      "keywords": [
+        "tasks",
+        "todo",
+        "audit"
+      ],
+      "file": "assets/icons/checklist.svg"
+    },
+    {
+      "name": "window",
+      "label": "Window",
+      "category": "devices",
+      "keywords": [
+        "application",
+        "dialog",
+        "frame"
+      ],
+      "file": "assets/icons/window.svg"
+    },
+    {
+      "name": "window-stack",
+      "label": "Windows",
+      "category": "devices",
+      "keywords": [
+        "multiple",
+        "desktop",
+        "apps"
+      ],
+      "file": "assets/icons/window-stack.svg"
+    },
+    {
+      "name": "keyboard",
+      "label": "Keyboard",
+      "category": "devices",
+      "keywords": [
+        "type",
+        "input",
+        "keys"
+      ],
+      "file": "assets/icons/keyboard.svg"
+    },
+    {
+      "name": "printer",
+      "label": "Printer",
+      "category": "devices",
+      "keywords": [
+        "print",
+        "paper",
+        "output"
+      ],
+      "file": "assets/icons/printer.svg"
+    },
+    {
+      "name": "check-circle",
+      "label": "Approved",
+      "category": "status",
+      "keywords": [
+        "success",
+        "done",
+        "passed"
+      ],
+      "file": "assets/icons/check-circle.svg"
+    },
+    {
+      "name": "x-circle",
+      "label": "Rejected",
+      "category": "status",
+      "keywords": [
+        "failed",
+        "denied",
+        "error"
+      ],
+      "file": "assets/icons/x-circle.svg"
+    },
+    {
+      "name": "help-circle",
+      "label": "Help",
+      "category": "status",
+      "keywords": [
+        "question",
+        "unknown",
+        "support"
+      ],
+      "file": "assets/icons/help-circle.svg"
+    },
+    {
+      "name": "bell",
+      "label": "Notification",
+      "category": "status",
+      "keywords": [
+        "alert",
+        "reminder",
+        "notice"
+      ],
+      "file": "assets/icons/bell.svg"
+    },
+    {
+      "name": "star",
+      "label": "Star",
+      "category": "status",
+      "keywords": [
+        "favorite",
+        "priority",
+        "featured"
+      ],
+      "file": "assets/icons/star.svg"
+    },
+    {
+      "name": "ban",
+      "label": "Blocked",
+      "category": "status",
+      "keywords": [
+        "forbidden",
+        "disabled",
+        "not allowed"
+      ],
+      "file": "assets/icons/ban.svg"
+    }
+  ]
+}

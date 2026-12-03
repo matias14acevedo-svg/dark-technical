@@ -1,0 +1,22 @@
+# Repository instructions
+
+When generating or editing diagrams with this repository:
+
+1. Read the canonical skill at `.agents/skills/dark-technical/SKILL.md`. For an interactive page read `.agents/skills/dark-technical-interactive/SKILL.md` as well; for an editor-style interface, `.agents/skills/dark-technical-editor/SKILL.md`.
+2. Use the design tokens in `assets/tokens/tokens.json` and `assets/css/tokens.css`.
+3. Prefer reusable components from `src/svg/index.js`; use `icons.js` for the 162-icon set, `shapes.js` for flowchart shapes, `tables.js` for matrices and rosters, `windows.js` for windows and terminals, and `charts.js` for statistical charts.
+4. Use the skill templates in `.agents/skills/dark-technical/templates/` and the JSON templates in `templates/` as structural starting points, not rigid layouts.
+5. Keep connectors orthogonal and attach them to node borders.
+6. Keep labels editable, escaped, and readable; never invent facts, metrics, or reporting lines.
+7. Run `npm run check` after changing generators, components, templates, examples, or the skill.
+8. Edit skills only under `.agents/skills/`, then run `npm run sync:skills`. The `.claude` and `.opencode` copies are mirrors.
+9. Do not add npm dependencies.
+10. Chakra Petch is the display face and is bundled under the SIL Open Font License 1.1. Keep `assets/fonts/chakra-petch/OFL.txt` with the font files; do not add commercial fonts such as Neurona.
+11. Lazenby Computer is the tech face and is bundled under CC BY-SA 4.0. Keep `assets/fonts/lazenby-computer/LICENSE.txt` with the font files and credit the author where the font is embedded.
+12. A font without a clear redistribution licence is local-only: it lives in `assets/fonts/local/` (ignored by git), is registered in `src/svg/fonts.js` with `bundled: false`, and is never committed or embedded in a file under `examples/`, `assets/` or `gallery/`.
+13. Use only the eight colours of the main palette in new components: `canvas`, `surface`, `surfaceRaised`, `line`, `lineStrong`, `text`, `accent`, `accentSecondary`. Status colours are for real states only.
+14. Terminal text is evidence. Show only commands and output that are real, or mark the diagram as illustrative.
+15. Hover text, facts, links and slide notes are content: write only what the user or the sources provide. Never hand-edit a generated interactive page; change the specification and run `npm run generate -- <spec>.json --interactive`.
+16. The interactive runtime in `src/interactive/runtime.js` is one self-contained function that is inlined into the page: no imports, no network calls, no markup built from data.
+17. In the editor, every change to a document is a pure function in `src/editor/model.js` with a test. The interface never draws nodes itself and never stores view state in the specification.
+18. Do not restyle or restructure the existing gallery pages when adding a tool. A new tool is a new folder that reuses the tokens and the registry icons.

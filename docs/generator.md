@@ -1,0 +1,395 @@
+# Generator
+
+The generator renders a JSON specification to a standalone SVG or HTML page. It is a renderer, not a layout engine: you choose coordinates, and it handles shapes, icons, orthogonal routing, text wrapping, and accessibility.
+
+## CLI
+
+```bash
+npm run generate -- examples/flowchart-advanced.json
+npm run generate -- examples/architecture-advanced.json --svg --out dist/architecture.svg
+```
+
+| Flag | Meaning |
+|---|---|
+| positional path | JSON specification (required) |
+| `--svg` | output SVG instead of HTML |
+| `--interactive` | output one interactive HTML page: hover details, search, zoom, slides and exports |
+| `--out <path>` | explicit output path |
+
+Defaults: HTML output, `dist/<name>.html`. With `--interactive`, `dist/<name>.interactive.html`.
+
+The CLI validates the specification before rendering. An invalid spec prints one line per problem, with its path (`nodes[2].icon: unknown icon "databse"`), and exits with status 1 without writing a file.
+
+## Specification
+
+```json
+{
+  "title": "Incident response",
+  "description": "Alert to resolution with escalation.",
+  "lang": "en",
+  "width": 1100,
+  "height": 620,
+  "motion": "build",
+  "groups": [],
+  "nodes": [],
+  "edges": [],
+  "annotations": [],
+  "legend": {}
+}
+```
+
+| Field | Required | Notes |
+|---|---|---|
+| `title` | yes | used in `<title>` and HTML `<h1>` |
+| `description` | recommended | accessible description |
+| `lang` | no | HTML language, default `en` |
+| `width` / `height` | no | default 1100 × 680 |
+| `motion` | no | `"build"` or `{ preset, step, start }`; animates the whole diagram |
+| `fonts` | no | `{ display, tech, sans, body, mono }` with font ids; see [Typography](#typography) |
+| `nodes` | yes | array of node objects |
+| `edges` | no | array of edge objects |
+| `groups` | no | dashed boundaries |
+| `annotations` | no | free text labels |
+| `legend` | no | connector legend |
+
+## Nodes
+
+```json
+{
+  "id": "core",
+  "label": "Core API",
+  "subtitle": "Node.js",
+  "type": "service",
+  "x": 440,
+  "y": 305,
+  "width": 220,
+  "height": 80,
+  "accent": true,
+  "icon": "box",
+  "kind": "service",
+  "technology": "Node.js",
+  "status": "active",
+  "tag": "v2"
+}
+```
+
+| Field | Default | Notes |
+|---|---|---|
+| `id` | — | required, unique |
+| `label` | — | required, escaped |
+| `subtitle` | null | secondary line |
+| `type` | `rect` | `rect`, `decision`, `event`, `database`, `hexagon`, `service`, `person`, `metric`, `entity`, a shape id, `window`, `terminal`, `table` |
+| `x` / `y` | 0 | top-left corner |
+| `width` / `height` | 180 / 64 | minimum 24 |
+| `accent` | false | lime border + inset bar |
+| `icon` | null | must exist in `src/svg/icons.js` |
+| `kind` | `service` | service icon default: `api`, `worker`, `gateway`, `queue`, `auth`, `cache`, `database`, `monitoring`, `service` |
+| `technology` | null | service card metadata |
+| `status` | null | `active`, `warning`, `error` |
+| `tag` | null | small top-right label |
+| `fields` | `[]` | `entity` rows: a name string or `{ name, type, key }` |
+| `rows` | `[]` | `table` rows: `[key, value]` or `{ key, value, accent }` |
+| `os` | `macos` | `window` and `terminal` chrome: `macos` or `windows` |
+| `lines` | `[]` | `terminal` lines: a string, `{ text, tone }`, `{ command, prompt }` or `{ banner }` |
+| `typing` | false | `terminal`: type each command once |
+| `speed` | 22 | `terminal`: characters per second |
+| `prompt` | `$` or `>` | `terminal`: default prompt text |
+| `direction` | `right` | `block-arrow`: `right`, `left`, `up`, `down`, `both` |
+| `side` | `left` | `bracket`: `left` or `right` |
+| `animate` | null | `reveal` for a one-shot entrance |
+| `delay` | 0 | seconds before the entrance; overrides the build sequence |
+
+### Types
+
+- **rect** — rounded rectangle. The default for modules, steps, and generic entities.
+- **decision** — diamond. Label wraps inside the diamond.
+- **event** — circle. Use for start/end/milestones.
+- **database** — cylinder. Use for persistent state.
+- **hexagon** — specialized or external system.
+- **service** — card with an icon tile, name, technology, optional status dot.
+- **person** — avatar or icon tile, name, role, optional status.
+- **metric** — KPI card with value, unit, delta.
+- **entity** — table card with a header and one row per field. Use for entity relationship diagrams.
+- **shapes** — `parallelogram`, `trapezoid`, `manual-input`, `document`, `multi-document`, `subprocess`, `stadium`, `delay`, `off-page`, `merge`, `octagon`, `step`, `block-arrow`, `cloud`, `queue`, `card`, `note`, `callout`, `bracket` and `actor`. Each has one meaning; see the [component library](svg-component-library.md#shapes--shapesjs). Edges end on the outline of slanted and curved shapes.
+- **window** — a macOS or Windows frame. `label` is the title and `subtitle` a centred caption. List it before the nodes drawn inside it.
+- **terminal** — a window with prompt lines. `label` is the title.
+- **table** — a key-value sheet. `label` is the title; size it as `height ≈ 34 + 28 × rows`.
+
+### Windows and terminals
+
+```json
+{
+  "id": "build",
+  "type": "terminal",
+  "os": "macos",
+  "label": "zsh — project",
+  "typing": true,
+  "x": 60, "y": 120, "width": 520, "height": 230,
+  "lines": [
+    { "banner": "BUILD" },
+    { "command": "npm run build" },
+    { "text": "✓ built 24 assets", "tone": "accent" }
+  ]
+}
+```
+
+Tones are `output`, `strong`, `muted` and `accent`. With `"typing": true` each command types once and its output follows; with `"motion": "build"` the typing starts 0.4 s after the node is revealed. A terminal that has more lines than rows keeps the latest ones. See `examples/terminal-windows.json` and `examples/flowchart-shapes.json`.
+
+### Entity relationship diagrams
+
+An `entity` node lists its `fields` under a header. Each field is a name, or an object with an optional `type` and a `key` badge such as `PK` or `FK`:
+
+```json
+{
+  "id": "order",
+  "type": "entity",
+  "label": "ORDER",
+  "x": 480,
+  "y": 170,
+  "width": 300,
+  "height": 250,
+  "accent": true,
+  "fields": [
+    { "name": "id", "type": "uuid", "key": "PK" },
+    { "name": "customer_id", "type": "uuid", "key": "FK" },
+    "status"
+  ]
+}
+```
+
+Each row is 18 px tall under a 34 px header. Fields that do not fit are replaced by a `+N more` line, so size the node for the rows it must show: `height ≈ 46 + 18 × fields`.
+
+Express cardinality with arrowheads on the edge, read from the “one” side to the “many” side:
+
+```json
+{ "from": "customer", "to": "order", "label": "places", "arrow": { "start": "bar", "end": "crowfoot" } }
+```
+
+`bar` is one, `crowfoot` is many, `circle` is zero or optional, and `diamond` is composition. See `examples/er-diagram.json` and `examples/library-er.svg`.
+
+## Edges
+
+```json
+{
+  "from": "core",
+  "to": "db",
+  "label": "SQL",
+  "fromPort": "bottom",
+  "toPort": "top",
+  "accent": false,
+  "dashed": false,
+  "arrow": { "start": "circle", "end": "crowfoot" },
+  "animate": "flow"
+}
+```
+
+| Field | Default | Notes |
+|---|---|---|
+| `from` / `to` | — | must reference node IDs |
+| `label` | null | placed on the longest segment |
+| `fromPort` / `toPort` | `auto` | `top`, `right`, `bottom`, `left` |
+| `accent` | false | lime, 2 px |
+| `dashed` | false | `5 5` |
+| `arrow` | true | `false`, a shape string, `{ shape, at }`, or `{ start, end }` |
+| `animate` | null | `flow`, `draw`, `dash`, `node`, `pulse` or `travel`; `false` keeps the edge static in a build |
+| `delay` / `duration` | null | seconds, for an animated edge |
+| `color` | token | explicit colour |
+| `points` | null | explicit polyline, bypasses routing |
+| `labelPosition` | null | `{ x, y, anchor }` |
+
+### Routing
+
+1. Compute node centres.
+2. Choose the dominant delta axis (horizontal or vertical).
+3. Select the corresponding port on each node.
+4. Build a Z-route through the midpoint.
+5. Render before nodes so lines sit behind cards.
+
+The route starts and ends on node borders, never inside a node. Explicit ports are useful when the automatic choice conflicts with reading order. Explicit `points` are useful for loops, buses, and shared trunks.
+
+## Motion
+
+Diagrams are static by default. Set `motion` to animate the whole diagram with one switch:
+
+```json
+{ "motion": "build" }
+{ "motion": { "preset": "build", "step": 0.5, "start": 0.2 } }
+```
+
+The `build` preset is a choreography, not a layout:
+
+1. Nodes with no incoming edges are level 0; every other node takes the level of its shortest path from one of them.
+2. Each node reveals at `start + level × step` seconds.
+3. Each edge draws 0.2 s after its source appears, over `0.8 × step` seconds, and shows its label and arrowheads when the stroke arrives.
+
+| Field | Default | Notes |
+|---|---|---|
+| `preset` | — | `build` |
+| `step` | 0.5 | seconds between levels, minimum 0.1 |
+| `start` | 0.2 | seconds before the first level |
+
+Overrides: an edge with its own `animate` keeps that motion, `"animate": false` keeps an edge static, and a node `delay` replaces its computed time. Without `motion`, a single node can still opt in with `"animate": "reveal"`.
+
+Every animation plays once and holds, and all motion stops under `prefers-reduced-motion`, so the output is always the complete diagram. See `examples/org-chart-animated.json`.
+
+## Groups
+
+```json
+{
+  "x": 60,
+  "y": 190,
+  "width": 1160,
+  "height": 150,
+  "label": "APPLICATION SERVICES",
+  "accent": true
+}
+```
+
+Groups render as dashed boundaries with a label tab. They sit behind edges and nodes. Do not nest them more than one level.
+
+## Annotations
+
+```json
+{
+  "x": 72,
+  "y": 760,
+  "text": "Values are illustrative.",
+  "size": 10,
+  "mono": true,
+  "accent": false,
+  "anchor": "start"
+}
+```
+
+Annotations are escaped text, not HTML.
+
+## Legend
+
+```json
+{
+  "x": 72,
+  "y": 760,
+  "direction": "horizontal",
+  "items": [
+    { "label": "PRIMARY PATH", "color": "var(--dt-accent)" },
+    { "label": "SUPPORTING", "color": "var(--dt-line-strong)" },
+    { "label": "ASYNC", "color": "var(--dt-line)", "dash": "5 5" }
+  ]
+}
+```
+
+## Programmatic API
+
+```js
+import { renderDiagram, renderHtml, routeEdge } from "../src/generator/render.js";
+
+import { validateSpec } from "../src/generator/validate.js";
+
+const { ok, errors } = validateSpec(spec);
+if (!ok) throw new Error(errors.join("; "));
+
+const svg = renderDiagram(spec);
+const html = renderHtml(spec);
+const points = routeEdge(fromNode, toNode, { fromPort: "right", toPort: "left" });
+```
+
+`routeEdge` accepts node boxes `{ x, y, width, height }` and optional `points`. It returns an array of `[x, y]` coordinates.
+
+### Interactive export and tree layout
+
+```js
+import { renderInteractive } from "../src/generator/interactive.js";
+import { layoutTree } from "../src/generator/layout.js";
+
+const placed = layoutTree(spec, { gapX: 40, gapY: 96 }); // opt-in, hierarchies only
+const page = renderInteractive(placed);                   // standalone interactive HTML
+```
+
+The interactive page reads these optional fields, which the static outputs ignore:
+
+| Field | On | Meaning |
+|---|---|---|
+| `info` | node, edge, group | text shown on hover and in the details panel |
+| `details` | node | facts as `[key, value]` pairs or `{ key, value }` objects |
+| `href` | node | link in the panel; `http:`, `https:`, `mailto:` or `#` |
+| `slides` | diagram | `{ title, notes, focus }`; `focus` lists node ids |
+| `presentation` | diagram | `{ progressive, loop, autoplay }` |
+
+`renderDiagram(spec, { interactive: true })` adds `data-node`, `data-edge` and `data-group` wrappers for tools that bring their own behaviour. See [interactive export](interactive.md) and [editor](editor.md).
+
+`renderDiagram` and `renderHtml` are lenient: they skip edges with unknown nodes and ignore unknown icons instead of throwing. Call `validateSpec` first when the spec comes from a person or another tool.
+
+## Typography
+
+The CLI embeds the Chakra Petch 600 Latin cut as a data URI, so standalone SVG and HTML output keeps its display headings. Library calls accept `{ fontFace }` to opt in; omit it for a smaller document that uses the installed font or system fallbacks.
+
+`fonts` chooses a face per role from the catalogue in `src/svg/fonts.js`:
+
+```json
+{ "title": "PLATFORM OVERVIEW", "fonts": { "display": "lazenby-computer-smooth" }, "nodes": [] }
+```
+
+| Id | Licence | In the repository | ñ á é |
+|---|---|---|---|
+| `chakra-petch` | OFL 1.1 | yes | yes |
+| `lazenby-computer-smooth`, `lazenby-computer-liquid` | CC BY-SA 4.0 | yes | yes |
+| `terminator-real-nfi` | freeware, no redistribution grant | no | no |
+| `tourner` | all rights reserved | no | no |
+| `futuristic-armour` | all rights reserved | no | no |
+
+The CLI embeds every face the spec asks for, and Lazenby Computer when the diagram contains a terminal banner or a tech heading. The last three are local-only: the CLI looks for their files in `assets/fonts/local/`, which git ignores. When one is embedded, the CLI warns that the output contains a font you may not be allowed to redistribute; when the file is missing, it warns and the heading falls back to Chakra Petch. It also warns when the title has accented characters the chosen face lacks. An output that embeds Lazenby Computer must credit its author; see `assets/fonts/lazenby-computer/LICENSE.txt`.
+
+## Accessibility
+
+- SVG documents include `role="img"`, `aria-labelledby`, `<title>`, and `<desc>`.
+- IDs are scoped with a per-document prefix (`uniquePrefix`), so multiple rendered diagrams can share a page.
+- HTML output includes a semantic `<main>`, `<header>`, `<h1>`, and labelled diagram section.
+- Labels are escaped.
+
+## Validation
+
+`validateSpec(spec)` in `src/generator/validate.js` is the runtime check. It returns `{ ok, errors }`, where every error names the path of the problem. It requires:
+
+- a non-empty `title` and a non-empty `nodes[]`;
+- a unique `id` and a `label` on every node;
+- known values for `type`, `kind`, `status`, `os`, `direction`, `side`, ports, anchors and `animate`;
+- known font ids and roles in `fonts`;
+- icon names that exist in the registry;
+- edges whose `from` and `to` reference known nodes;
+- a valid `arrow` form and `points` of at least two `[x, y]` pairs;
+- well-formed `fields`, `rows`, `lines`, `groups`, `annotations` and `legend`.
+
+The CLI runs it before rendering. `npm run validate` runs it on every `examples/*.json`, renders each spec, requires `<svg>` and `role="img"` in the output, and checks that every showcase exists and is valid SVG.
+
+### Editor support
+
+`schema/diagram.schema.json` is a JSON Schema (draft 2020-12) that mirrors the runtime rules. Reference it from a spec to get completion and inline errors in editors that support JSON Schema:
+
+```json
+{
+  "$schema": "../schema/diagram.schema.json",
+  "title": "Sales schema",
+  "nodes": []
+}
+```
+
+The schema cannot express cross-references, so duplicate IDs, unknown edge targets and unknown icon names are caught only by `validateSpec`. A test keeps the schema enums and the validator in step.
+
+## Limitations
+
+- No automatic layout or collision detection.
+- Text wrapping uses a character budget, not font metrics. Verify long labels.
+- Icons must exist in the registry; the validator rejects unknown names and the renderer ignores them.
+- No external font or image requests; the CLI embeds fonts as data URIs.
+- Matrix, RACI and roster tables are library components, not node types. Compose them in a script.
+- A window does not clip or move the nodes inside it; position them yourself.
+- Generated diagrams are static by default. Set `motion` on the spec, or `animate` on a node or edge, to opt in.
+
+## Extending
+
+1. Add a renderer branch in `nodeMarkup` (`src/generator/render.js`).
+2. Reuse primitives from `src/svg/`.
+3. Add the type to `nodeTypes` in `src/generator/validate.js` and to `schema/diagram.schema.json`.
+4. Add a test in `tests/components.test.js` or `tests/catalog.test.js`.
+5. Document the type in this file and in the skill's `references/generator.md`.
+6. Run `npm run check`.

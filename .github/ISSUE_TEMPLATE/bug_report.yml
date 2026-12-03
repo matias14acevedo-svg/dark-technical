@@ -1,0 +1,75 @@
+name: Bug report
+description: Report a rendering, generator, icon, or documentation bug.
+title: "[Bug]: "
+labels: ["bug", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Please remove private data and include a minimal reproduction.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What happened, and what did you expect?
+      placeholder: The connector enters the node centre when...
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Include the command, JSON spec, or component call.
+      placeholder: |
+        1. Run `npm run generate -- examples/flowchart-advanced.json --svg`
+        2. Open the output...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Core SVG components
+        - Icons
+        - Charts
+        - Generator
+        - Gallery
+        - Documentation
+        - Agent skill
+        - Build or CI
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: 1.2.0
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Node version
+      placeholder: v22.14.0
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Screenshots, console output, or links. Do not paste secrets.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Pre-flight
+      options:
+        - label: I ran `npm run check`.
+          required: false
+        - label: I searched existing issues.
+          required: true
+        - label: This report contains no private data.
+          required: true

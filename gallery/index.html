@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Dark Technical — Design system for technical clarity</title>
+  <meta name="description" content="A dark technical design system: 100+ icons, SVG components, organization charts, flowcharts, architecture maps, statistical charts and a JSON generator. Zero dependencies.">
+  <link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar__inner">
+      <a class="brand" href="index.html" aria-label="Dark Technical home">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M10 22V10h12M42 10h12v12M54 42v12H42M22 54H10V42" stroke="#62696D" stroke-width="1.4"/>
+          <path d="M22 44V20l20 24" stroke="#F3F5F5" stroke-width="2.4"/>
+          <path d="M42 44V20" stroke="#B9F21D" stroke-width="2.4"/>
+        </svg>
+        <span class="brand__word">DARK <em>TECHNICAL</em></span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="index.html" aria-current="page">Overview</a>
+        <a href="icons.html">Icons</a>
+        <a href="../editor/index.html">Editor</a>
+        <a href="#charts">Charts</a>
+        <a href="#connectors">Connectors</a>
+        <a href="#motion">Motion</a>
+        <a href="#arrows">Arrows</a>
+        <a href="#catalog">Catalog</a>
+        <a href="#system">System</a>
+        <a href="../docs/usage.md">Docs</a>
+        <a class="nav__cta" href="https://github.com/matias14acevedo-svg/dark-technical" target="_blank" rel="noreferrer">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero shell">
+      <div class="hero__grid">
+        <div>
+          <span class="eyebrow">Dark Technical / v1.6.0</span>
+          <h1 class="display">Technical<br>clarity,<span class="ghost">rendered.</span></h1>
+          <p class="hero__lede">A precise visual system for architecture maps, workflows, organizations, dashboards and statistical charts. Built as portable SVG, a JSON generator and 160+ line icons — with zero runtime dependencies.</p>
+          <div class="hero__actions">
+            <a class="btn btn--accent" href="icons.html">Explore the icon set
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+            </a>
+            <a class="btn" href="#showcases">See the showcases</a>
+          </div>
+          <div class="hero__stats" aria-label="Project statistics">
+            <div class="stat"><strong>162</strong><span>line icons</span></div>
+            <div class="stat"><strong>10</strong><span>component modules</span></div>
+            <div class="stat"><strong>0</strong><span>runtime dependencies</span></div>
+          </div>
+        </div>
+        <figure class="hero__visual">
+          <img src="../examples/library-charts.svg" alt="Preview of Dark Technical statistical chart components" width="1600" height="1040">
+          <figcaption class="hero__caption">
+            <span>Fig. 01 / Statistical charts</span>
+            <b>SVG · editable</b>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section section--tight shell" id="system">
+      <h2 class="visually-hidden">System foundations</h2>
+      <div class="pillar-grid">
+        <article class="pillar">
+          <span class="pillar__num">01</span>
+          <div class="pillar__icon" data-icon-slot="database"></div>
+          <h3>Design tokens</h3>
+          <p>One near-black canvas, silver linework and an electric lime accent. JSON source of truth plus CSS custom properties.</p>
+        </article>
+        <article class="pillar">
+          <span class="pillar__num">02</span>
+          <div class="pillar__icon" data-icon-slot="workflow"></div>
+          <h3>SVG components</h3>
+          <p>Nodes, shapes, connectors, tables, swimlanes, windows and terminals that compose into diagrams without a framework.</p>
+        </article>
+        <article class="pillar">
+          <span class="pillar__num">03</span>
+          <div class="pillar__icon" data-icon-slot="chart-line"></div>
+          <h3>Statistical charts</h3>
+          <p>Line, area, bar, histogram, normal distribution, donut and progress primitives with honest scales.</p>
+        </article>
+        <article class="pillar">
+          <span class="pillar__num">04</span>
+          <div class="pillar__icon" data-icon-slot="code"></div>
+          <h3>JSON generator</h3>
+          <p>Describe nodes and edges once; render accessible SVG or a standalone HTML page with orthogonal routing.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section shell" id="connectors">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Connector grammar</span>
+          <h2>Official connectors.</h2>
+        </div>
+        <p>Line behaviour carries meaning. Motion is slow and functional: direction, permanence, optionality and hand-off here, with pulse and travel in the catalog below. Every animation stops under reduced-motion preferences.</p>
+      </div>
+
+      <div class="connector-board">
+        <article class="connector-item">
+          <div class="connector-stage" aria-hidden="true">
+            <svg class="connector-svg" width="100%" height="88" focusable="false">
+              <defs>
+                <marker id="conn-arrow-directional" markerWidth="22" markerHeight="20" refX="2" refY="10" orient="auto" markerUnits="userSpaceOnUse">
+                  <path d="M2 2 16 10 2 18" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </marker>
+              </defs>
+              <line x1="4%" y1="44" x2="93.5%" y2="44" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" marker-end="url(#conn-arrow-directional)"/>
+              <line class="dt-anim-flow" x1="4%" y1="44" x2="93.5%" y2="44" pathLength="100" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" stroke-dasharray="10 90" opacity="0.24"/>
+            </svg>
+          </div>
+          <h3><span>01.</span> Directional connector</h3>
+          <p>Processes, sequences and information flow.</p>
+        </article>
+
+        <article class="connector-item">
+          <div class="connector-stage" aria-hidden="true">
+            <svg class="connector-svg" width="100%" height="88" focusable="false">
+              <line class="dt-anim-draw" x1="4%" y1="44" x2="96%" y2="44" pathLength="100" stroke="var(--line-strong)" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3><span>02.</span> Structural connector</h3>
+          <p>Hierarchical relationships and permanent connections.</p>
+        </article>
+
+        <article class="connector-item">
+          <div class="connector-stage" aria-hidden="true">
+            <svg class="connector-svg" width="100%" height="88" focusable="false">
+              <line class="dt-anim-dash" x1="4%" y1="44" x2="96%" y2="44" stroke="var(--muted)" stroke-width="2" stroke-dasharray="9 9" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3><span>03.</span> Discontinuous connector</h3>
+          <p>Optional relationships, indirect dependencies or references.</p>
+        </article>
+
+        <article class="connector-item">
+          <div class="connector-stage" aria-hidden="true">
+            <svg class="connector-svg" width="100%" height="88" focusable="false">
+              <line x1="4%" y1="44" x2="96%" y2="44" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+              <circle class="dt-anim-node" cx="16%" cy="44" r="5" fill="var(--accent)"/>
+              <circle class="dt-anim-node" cx="50%" cy="44" r="5" fill="var(--accent)" style="animation-delay:0.35s"/>
+              <circle class="dt-anim-node" cx="84%" cy="44" r="5" fill="var(--accent)" style="animation-delay:0.7s"/>
+            </svg>
+          </div>
+          <h3><span>04.</span> Connector with nodes</h3>
+          <p>Transfers, events and checkpoints.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section shell" id="motion">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Motion</span>
+          <h2>Structure that<br>builds itself.</h2>
+        </div>
+        <p>Cards reveal in reading order and reporting lines draw from the parent. The build plays once and holds, so the final frame is always the complete diagram. It is CSS inside the SVG: no script, and it stops under reduced-motion preferences.</p>
+      </div>
+      <div class="showcase-grid">
+        <article class="card card--wide">
+          <div class="card__head"><h3>Animated organization</h3><span>MOTION / REVEAL + DRAW</span></div>
+          <div class="card__body"><img id="motion-organigram" src="../examples/library-organigram-motion.svg" width="1600" height="900" alt="Three-level organization chart whose cards and reporting lines appear in order"></div>
+          <div class="card__foot"><span>reveal() · hierarchyConnector draw · 3.8 s, once</span><span class="card__actions"><button class="card__replay" type="button" data-replay="motion-organigram">Replay ↻</button><a href="../examples/library-organigram-motion.svg">Open SVG ↗</a></span></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section shell" id="arrows">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Arrowhead catalog</span>
+          <h2>Eighteen heads.<br>Three families.</h2>
+        </div>
+        <p>Head shape is semantics, not decoration. Direction heads say how something moves, structure heads say how two things are related, and cardinality heads say how many. Motion is opt-in and stops under reduced-motion preferences.</p>
+      </div>
+      <div class="showcase-grid">
+        <article class="card card--wide">
+          <div class="card__head"><h3>Arrowhead &amp; motion specimen</h3><span>CATALOG / CONNECTORS</span></div>
+          <div class="card__body"><img loading="lazy" src="../examples/library-arrowheads.svg" width="1600" height="1300" alt="Catalog of eighteen arrowhead shapes, three placements and six connector motion variants"></div>
+          <div class="card__foot"><span>18 heads · 3 placements · 6 motions</span><a href="../examples/library-arrowheads.svg">Open SVG ↗</a></div>
+        </article>
+        <article class="card card--wide">
+          <div class="card__head"><h3>Entity relationships</h3><span>CATALOG / CARDINALITY</span></div>
+          <div class="card__body"><img loading="lazy" src="../examples/library-er.svg" width="1600" height="1080" alt="Entity relationship diagram with five entities, primary and foreign key badges, and one-to-many and optional cardinality"></div>
+          <div class="card__foot"><span>Entity cards · key badges · bar, crow's foot and circle</span><a href="../examples/library-er.svg">Open SVG ↗</a></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section shell" id="catalog">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Extended catalog</span>
+          <h2>Shapes, tables,<br>windows.</h2>
+        </div>
+        <p>Twenty shapes with fixed meanings, four tables for the facts a diagram cannot carry, and macOS and Windows frames with terminals that type. Everything is drawn with the eight colours of the main palette.</p>
+      </div>
+      <div class="showcase-grid">
+        <article class="card card--wide">
+          <div class="card__head"><h3>Windows &amp; terminals</h3><span>CATALOG / WINDOWS</span></div>
+          <div class="card__body"><img id="motion-windows" loading="lazy" src="../examples/library-windows.svg" width="1600" height="920" alt="A macOS terminal and a Windows terminal that type their commands in turn, above two windows with application content"></div>
+          <div class="card__foot"><span>windowFrame() · terminal() · typing, once</span><span class="card__actions"><button class="card__replay" type="button" data-replay="motion-windows">Replay ↻</button><a href="../examples/library-windows.svg">Open SVG ↗</a></span></div>
+        </article>
+        <article class="card card--wide">
+          <div class="card__head"><h3>Shape catalog</h3><span>CATALOG / SHAPES</span></div>
+          <div class="card__body"><img loading="lazy" src="../examples/library-shapes.svg" width="1600" height="1180" alt="Twenty diagram shapes grouped as flow, system, annotation and people, with block arrows and a chevron step chain"></div>
+          <div class="card__foot"><span>20 shapes · 4 families · one meaning each</span><a href="../examples/library-shapes.svg">Open SVG ↗</a></div>
+        </article>
+        <article class="card">
+          <div class="card__head"><h3>Tables</h3><span>CATALOG / TABLES</span></div>
+          <div class="card__body"><img loading="lazy" src="../examples/library-tables.svg" width="1600" height="900" alt="Comparison matrix, RACI matrix, key-value sheet and people roster"></div>
+          <div class="card__foot"><span>Matrix · RACI · key-value · roster</span><a href="../examples/library-tables.svg">Open SVG ↗</a></div>
+        </article>
+        <article class="card">
+          <div class="card__head"><h3>Typography</h3><span>CATALOG / FONTS</span></div>
+          <div class="card__body"><img loading="lazy" src="../examples/library-typography.svg" width="1600" height="1010" alt="Chakra Petch and Lazenby Computer specimens and the font catalogue with licences"></div>
+          <div class="card__foot"><span>Chakra Petch · Lazenby Computer · licences</span><a href="../examples/library-typography.svg">Open SVG ↗</a></div>
+        </article>
+        <article class="card card--wide">
+          <div class="card__head"><h3>Main palette</h3><span>CATALOG / COLOUR</span></div>
+          <div class="card__body"><img loading="lazy" src="../examples/library-palette.svg" width="1600" height="830" alt="Eight named colours from Carbon Black to Lime Dark, their distribution and the palette rules"></div>
+          <div class="card__foot"><span>8 colours · 65 / 20 / 8 / 7 · one accent</span><a href="../examples/library-palette.svg">Open SVG ↗</a></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section shell" id="showcases">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Selected work</span>
+          <h2>One system, every diagram.</h2>
+        </div>
+        <p>The same geometry, type scale and connector logic across domains. Every showcase is generated from the component library, not hand-tuned separately.</p>
+      </div>
+
+      <div class="showcase-grid">
+        <article class="card card--wide">
+          <div class="card__head"><h3>Platform architecture</h3><span>01 / SYSTEM</span></div>
+          <div class="card__body"><img loading="lazy" src="../examples/library-architecture.svg" width="1280" height="800" alt="Platform architecture diagram with boundaries, services and labelled interfaces"></div>
+          <div class="card__foot"><span>Service nodes · boundaries · routed links</span><a href="../examples/library-architecture.svg">Open SVG ↗</a></div>
+        </article>
+
+        <article class="card">
+          <div class="card__head"><h3>Request flow</h3><span>02 / FLOW</span></div>
+          <div class="card__body"><img loading="lazy" src="../examples/process-flow.svg" width="1600" height="900" alt="Request validation flow with decision diamond and correction loop"></div>
+          <div class="card__foot"><span>Swimlanes · decisions · labels</span><a href="../examples/process-flow.svg">Open SVG ↗</a></div>
+        </article>
+
+        <article class="card">
+          <div class="card__head"><h3>Organization</h3><span>03 / ORG</span></div>
+          <div class="card__body"><img loading="lazy" src="../examples/organizational-chart.svg" width="1600" height="900" alt="Organizational chart with executive and department cards"></div>
+          <div class="card__foot"><span>Person cards · teams · trunk connectors</span><a href="../examples/organizational-chart.svg">Open SVG ↗</a></div>
+        </article>
+
+        <article class="card">
+          <div class="card__head"><h3>Service health</h3><span>04 / DASHBOARD</span></div>
+          <div class="card__body"><img loading="lazy" src="../examples/library-dashboard.svg" width="1280" height="800" alt="Service health dashboard with metric cards, status badges and progress bars"></div>
+          <div class="card__foot"><span>KPIs · states · progress · legends</span><a href="../examples/library-dashboard.svg">Open SVG ↗</a></div>
+        </article>
+
+        <article class="card">
+          <div class="card__head"><h3>Statistical charts</h3><span>05 / DATA</span></div>
+          <div class="card__body"><img loading="lazy" src="../examples/library-charts.svg" width="1600" height="1040" alt="Histogram, normal distribution, bar chart and donut chart components"></div>
+          <div class="card__foot"><span>Histogram · sigma bands · donut</span><a href="../examples/library-charts.svg">Open SVG ↗</a></div>
+        </article>
+
+        <article class="card card--third">
+          <div class="card__head"><h3>Icon system</h3><span>06 / ICONS</span></div>
+          <div class="card__body"><img loading="lazy" src="../examples/library-icons.svg" width="1600" height="1880" alt="Grid of Dark Technical outline icons"></div>
+          <div class="card__foot"><span>24 × 24 · 1.6 px</span><a href="icons.html">Browse ↗</a></div>
+        </article>
+
+        <article class="card card--third">
+          <div class="card__head"><h3>Brand board</h3><span>07 / IDENTITY</span></div>
+          <div class="card__body"><img loading="lazy" src="../examples/library-brand.svg" width="1280" height="720" alt="Dark Technical brand board with mark, palette and typography"></div>
+          <div class="card__foot"><span>Mark · palette · type</span><a href="../examples/library-brand.svg">Open SVG ↗</a></div>
+        </article>
+
+        <article class="card card--third">
+          <div class="card__head"><h3>Technical dashboard</h3><span>08 / SAMPLE</span></div>
+          <div class="card__body"><img loading="lazy" src="../examples/technical-dashboard.svg" width="1600" height="900" alt="Technical operations dashboard with sample metrics and charts"></div>
+          <div class="card__foot"><span>Composed example</span><a href="../examples/technical-dashboard.svg">Open SVG ↗</a></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section shell" id="icons">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Iconography</span>
+          <h2>Rounded line icons,<br>one lime detail.</h2>
+        </div>
+        <p>162 icons on a 24 × 24 grid with 1.6 px strokes and rounded caps. Each carries a single accent stroke or fill, and every icon also works in monochrome.</p>
+      </div>
+      <div class="icon-strip" data-icon-preview aria-label="Icon preview"></div>
+      <div class="icon-cta"><a class="btn" href="icons.html">Open the icon explorer</a></div>
+    </section>
+
+    <section class="section shell" id="charts">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Typography & colour</span>
+          <h2>A technical voice.</h2>
+        </div>
+        <p>Chakra Petch is the display face: angular, technical and self-hosted. Space Grotesk, Inter and IBM Plex Mono complete the stack.</p>
+      </div>
+      <div class="specimen">
+        <div>
+          <div class="specimen__display"><small>CHAKRA PETCH / DISPLAY</small>Precise<br>by design.</div>
+          <div class="specimen__row">
+            <div><span class="specimen__label">Body / Inter</span><p class="specimen__body">Labels stay editable, relationships are explicit, and emphasis is reserved for the active path. No glow, no gradients, no decorative noise.</p></div>
+            <div><span class="specimen__label">Metadata / IBM Plex Mono</span><p class="specimen__mono">24 × 24 · STROKE 1.6 · LIME #B9F21D</p></div>
+          </div>
+        </div>
+        <div class="specimen__meta">
+          <span class="specimen__label">Core palette</span>
+          <div class="swatches">
+            <div class="swatch"><i style="background:#101214"></i><span><b>CANVAS</b><b>#101214</b></span></div>
+            <div class="swatch"><i style="background:#171A1C"></i><span><b>SURFACE</b><b>#171A1C</b></span></div>
+            <div class="swatch"><i style="background:#62696D"></i><span><b>LINE</b><b>#62696D</b></span></div>
+            <div class="swatch"><i style="background:#F3F5F5"></i><span><b>TEXT</b><b>#F3F5F5</b></span></div>
+            <div class="swatch"><i style="background:#B9F21D"></i><span><b>ACCENT</b><b>#B9F21D</b></span></div>
+            <div class="swatch"><i style="background:#252A2D"></i><span><b>RAISED</b><b>#252A2D</b></span></div>
+          </div>
+          <p class="specimen__body" style="margin-top:18px">Chakra Petch is released under the SIL Open Font License and self-hosted in the repository. The system falls back to Space Grotesk when the font is unavailable.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shell" id="build">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Quick start</span>
+          <h2>From JSON to SVG.</h2>
+        </div>
+        <p>Node.js 18+. No dependencies. Components are ES modules that return SVG fragments; the generator adds accessible document metadata and orthogonal edge routing.</p>
+      </div>
+      <div class="code">
+        <div class="code__head"><span>terminal / dark-technical</span><button class="copy" data-copy-target="quickstart">Copy</button></div>
+        <pre id="quickstart"><span class="c"># run the checks or build every asset</span>
+npm test
+npm run build
+npm run check
+
+<span class="c"># render a JSON specification</span>
+npm run generate -- examples/architecture-advanced.json --svg --out dist/architecture.svg
+
+<span class="c"># open this gallery</span>
+npm run gallery</pre>
+      </div>
+    </section>
+
+    <section class="section shell" id="resources">
+      <div class="resource-grid">
+        <a class="resource" href="../docs/installation.md"><span>01 / START</span><h3>Installation</h3><p>Requirements, local setup, project layout and the first render.</p></a>
+        <a class="resource" href="../docs/svg-component-library.md"><span>02 / BUILD</span><h3>Component library</h3><p>Every primitive and domain module with signatures and composition notes.</p></a>
+        <a class="resource" href="../docs/generator.md"><span>03 / AUTOMATE</span><h3>Generator</h3><p>The JSON schema, routing rules, accessibility and output formats.</p></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer__inner">
+      <div>
+        <a class="brand" href="index.html">
+          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M10 22V10h12M42 10h12v12M54 42v12H42M22 54H10V42" stroke="#62696D" stroke-width="1.4"/><path d="M22 44V20l20 24" stroke="#F3F5F5" stroke-width="2.4"/><path d="M42 44V20" stroke="#B9F21D" stroke-width="2.4"/></svg>
+          <span class="brand__word">DARK <em>TECHNICAL</em></span>
+        </a>
+        <p>Design system for technical clarity. MIT licensed.</p>
+      </div>
+      <div class="footer__meta">V1.6.0 · 162 ICONS · 0 DEPENDENCIES<br>CLAUDE CODE · CODEX · OPENCODE</div>
+    </div>
+  </footer>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

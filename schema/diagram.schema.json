@@ -1,0 +1,871 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dark Technical diagram specification",
+  "description": "A JSON diagram specification accepted by tools/dt-generate.js and renderDiagram().",
+  "type": "object",
+  "required": [
+    "title",
+    "nodes"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "lang": {
+      "type": "string"
+    },
+    "width": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "height": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "fonts": {
+      "$ref": "#/$defs/fonts"
+    },
+    "motion": {
+      "$ref": "#/$defs/motion"
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/edge"
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/group"
+      }
+    },
+    "annotations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/annotation"
+      }
+    },
+    "legend": {
+      "$ref": "#/$defs/legend"
+    },
+    "slides": {
+      "description": "Slides of the interactive HTML export. Without them the export builds one slide per level.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/slide"
+      }
+    },
+    "presentation": {
+      "$ref": "#/$defs/presentation"
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "motion": {
+      "description": "Choreography for the whole diagram. \"build\" reveals nodes level by level and draws each edge after its source.",
+      "oneOf": [
+        {
+          "enum": [
+            "build",
+            false,
+            null
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "preset"
+          ],
+          "properties": {
+            "preset": {
+              "enum": [
+                "build"
+              ]
+            },
+            "step": {
+              "type": "number",
+              "minimum": 0.1
+            },
+            "start": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "node": {
+      "type": "object",
+      "required": [
+        "id",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "rect",
+            "decision",
+            "event",
+            "database",
+            "hexagon",
+            "service",
+            "person",
+            "metric",
+            "entity",
+            "parallelogram",
+            "trapezoid",
+            "manual-input",
+            "document",
+            "multi-document",
+            "subprocess",
+            "stadium",
+            "delay",
+            "off-page",
+            "merge",
+            "octagon",
+            "step",
+            "block-arrow",
+            "cloud",
+            "queue",
+            "card",
+            "note",
+            "callout",
+            "bracket",
+            "actor",
+            "window",
+            "terminal",
+            "table"
+          ]
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 24
+        },
+        "height": {
+          "type": "number",
+          "minimum": 24
+        },
+        "accent": {
+          "type": "boolean"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "api",
+            "worker",
+            "gateway",
+            "queue",
+            "auth",
+            "cache",
+            "database",
+            "monitoring",
+            "service"
+          ]
+        },
+        "technology": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "active",
+            "warning",
+            "error"
+          ]
+        },
+        "tag": {
+          "type": "string"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/field"
+          }
+        },
+        "rows": {
+          "description": "Rows of a table node.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/row"
+          }
+        },
+        "lines": {
+          "description": "Lines of a terminal node.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/line"
+          }
+        },
+        "os": {
+          "description": "Window chrome for window and terminal nodes.",
+          "enum": [
+            "macos",
+            "windows"
+          ]
+        },
+        "typing": {
+          "description": "Type the commands of a terminal node once.",
+          "type": "boolean"
+        },
+        "speed": {
+          "description": "Typing speed in characters per second.",
+          "type": "number",
+          "minimum": 1
+        },
+        "prompt": {
+          "description": "Default prompt of a terminal node.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction of a block-arrow node.",
+          "enum": [
+            "right",
+            "left",
+            "up",
+            "down",
+            "both"
+          ]
+        },
+        "side": {
+          "description": "Side of a bracket node.",
+          "enum": [
+            "left",
+            "right"
+          ]
+        },
+        "animate": {
+          "enum": [
+            "reveal",
+            false,
+            null
+          ]
+        },
+        "delay": {
+          "type": "number",
+          "minimum": 0
+        },
+        "info": {
+          "description": "Plain text shown when the reader hovers or selects this node in the interactive HTML export.",
+          "type": "string"
+        },
+        "details": {
+          "description": "Facts listed under the hover text: [key, value] pairs or { key, value } objects.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/row"
+          }
+        },
+        "href": {
+          "description": "Link opened from the details panel. Must start with http:, https:, mailto: or #.",
+          "type": "string",
+          "pattern": "^([hH][tT][tT][pP][sS]?:|[mM][aA][iI][lL][tT][oO]:|#)"
+        }
+      },
+      "additionalProperties": true
+    },
+    "field": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "type": "string"
+            },
+            "key": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": true
+        }
+      ]
+    },
+    "arrowHead": {
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "enum": [
+            "triangle",
+            "open",
+            "chevron",
+            "bar",
+            "circle",
+            "diamond",
+            "crowfoot",
+            "triangle-open",
+            "circle-open",
+            "diamond-open",
+            "square",
+            "double",
+            "harpoon",
+            "cross",
+            "one-only",
+            "zero-one",
+            "one-many",
+            "zero-many",
+            "accent",
+            "muted",
+            "danger",
+            "warning",
+            "info"
+          ]
+        }
+      ]
+    },
+    "arrow": {
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "enum": [
+            "triangle",
+            "open",
+            "chevron",
+            "bar",
+            "circle",
+            "diamond",
+            "crowfoot",
+            "triangle-open",
+            "circle-open",
+            "diamond-open",
+            "square",
+            "double",
+            "harpoon",
+            "cross",
+            "one-only",
+            "zero-one",
+            "one-many",
+            "zero-many",
+            "accent",
+            "muted",
+            "danger",
+            "warning",
+            "info",
+            "both",
+            "start",
+            "end",
+            "none"
+          ]
+        },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "properties": {
+            "shape": {
+              "enum": [
+                "triangle",
+                "open",
+                "chevron",
+                "bar",
+                "circle",
+                "diamond",
+                "crowfoot",
+                "triangle-open",
+                "circle-open",
+                "diamond-open",
+                "square",
+                "double",
+                "harpoon",
+                "cross",
+                "one-only",
+                "zero-one",
+                "one-many",
+                "zero-many"
+              ]
+            },
+            "at": {
+              "enum": [
+                "start",
+                "end",
+                "both",
+                "none"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "properties": {
+            "start": {
+              "$ref": "#/$defs/arrowHead"
+            },
+            "end": {
+              "$ref": "#/$defs/arrowHead"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "edge": {
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "minLength": 1
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string"
+        },
+        "fromPort": {
+          "enum": [
+            "auto",
+            "top",
+            "right",
+            "bottom",
+            "left"
+          ]
+        },
+        "toPort": {
+          "enum": [
+            "auto",
+            "top",
+            "right",
+            "bottom",
+            "left"
+          ]
+        },
+        "accent": {
+          "type": "boolean"
+        },
+        "dashed": {
+          "type": "boolean"
+        },
+        "arrow": {
+          "$ref": "#/$defs/arrow"
+        },
+        "animate": {
+          "enum": [
+            "flow",
+            "draw",
+            "dash",
+            "node",
+            "pulse",
+            "travel",
+            false,
+            null
+          ]
+        },
+        "delay": {
+          "type": "number",
+          "minimum": 0
+        },
+        "duration": {
+          "type": "number",
+          "minimum": 0.1
+        },
+        "color": {
+          "type": "string"
+        },
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "labelPosition": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "dx": {
+              "type": "number"
+            },
+            "dy": {
+              "type": "number"
+            },
+            "anchor": {
+              "enum": [
+                "start",
+                "middle",
+                "end"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "info": {
+          "description": "Plain text shown when the reader hovers or selects this connection in the interactive HTML export.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "group": {
+      "type": "object",
+      "required": [
+        "label"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 1
+        },
+        "height": {
+          "type": "number",
+          "minimum": 1
+        },
+        "accent": {
+          "type": "boolean"
+        },
+        "info": {
+          "description": "Plain text shown when the reader hovers or selects this group in the interactive HTML export.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "annotation": {
+      "type": "object",
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "size": {
+          "type": "number",
+          "minimum": 1
+        },
+        "mono": {
+          "type": "boolean"
+        },
+        "accent": {
+          "type": "boolean"
+        },
+        "anchor": {
+          "enum": [
+            "start",
+            "middle",
+            "end"
+          ]
+        },
+        "tracking": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "legend": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "direction": {
+          "enum": [
+            "horizontal",
+            "vertical"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "label"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "color": {
+                "type": "string"
+              },
+              "dash": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "row": {
+      "oneOf": [
+        {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "string"
+            },
+            {}
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "key"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1
+            },
+            "value": {},
+            "accent": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": true
+        }
+      ]
+    },
+    "line": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "required": [
+            "text"
+          ],
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "tone": {
+              "enum": [
+                "output",
+                "strong",
+                "muted",
+                "accent"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "command"
+          ],
+          "properties": {
+            "command": {
+              "type": "string"
+            },
+            "prompt": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "banner"
+          ],
+          "properties": {
+            "banner": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "fonts": {
+      "description": "Catalogue faces to use for each typographic role.",
+      "type": "object",
+      "properties": {
+        "display": {
+          "enum": [
+            "chakra-petch",
+            "lazenby-computer-smooth",
+            "lazenby-computer-liquid",
+            "terminator-real-nfi",
+            "tourner",
+            "futuristic-armour"
+          ]
+        },
+        "tech": {
+          "enum": [
+            "chakra-petch",
+            "lazenby-computer-smooth",
+            "lazenby-computer-liquid",
+            "terminator-real-nfi",
+            "tourner",
+            "futuristic-armour"
+          ]
+        },
+        "sans": {
+          "enum": [
+            "chakra-petch",
+            "lazenby-computer-smooth",
+            "lazenby-computer-liquid",
+            "terminator-real-nfi",
+            "tourner",
+            "futuristic-armour"
+          ]
+        },
+        "body": {
+          "enum": [
+            "chakra-petch",
+            "lazenby-computer-smooth",
+            "lazenby-computer-liquid",
+            "terminator-real-nfi",
+            "tourner",
+            "futuristic-armour"
+          ]
+        },
+        "mono": {
+          "enum": [
+            "chakra-petch",
+            "lazenby-computer-smooth",
+            "lazenby-computer-liquid",
+            "terminator-real-nfi",
+            "tourner",
+            "futuristic-armour"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "slide": {
+      "type": "object",
+      "required": [
+        "title"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "description": "One or two sentences shown under the slide title.",
+          "type": "string"
+        },
+        "focus": {
+          "description": "Ids of the nodes this slide frames and highlights. Empty or omitted shows the whole diagram.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "presentation": {
+      "type": "object",
+      "properties": {
+        "progressive": {
+          "description": "Reveal nodes slide by slide instead of dimming the ones out of focus.",
+          "type": "boolean"
+        },
+        "loop": {
+          "description": "Return to the first slide after the last one.",
+          "type": "boolean"
+        },
+        "autoplay": {
+          "description": "Seconds per slide when the presentation plays on its own.",
+          "type": "number",
+          "minimum": 2
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

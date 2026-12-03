@@ -1,0 +1,149 @@
+{
+  "title": "Technology organization",
+  "description": "A compact multi-level organization chart with functional groups.",
+  "width": 1100,
+  "height": 680,
+  "nodes": [
+    {
+      "id": "cto",
+      "label": "Chief Technology Officer",
+      "x": 430,
+      "y": 65,
+      "width": 240,
+      "height": 72,
+      "accent": true
+    },
+    {
+      "id": "eng",
+      "label": "Engineering",
+      "x": 95,
+      "y": 255
+    },
+    {
+      "id": "data",
+      "label": "Data & AI",
+      "x": 460,
+      "y": 255
+    },
+    {
+      "id": "ops",
+      "label": "Platform & Ops",
+      "x": 825,
+      "y": 255
+    },
+    {
+      "id": "fe",
+      "label": "Product teams",
+      "subtitle": "Web · Mobile",
+      "x": 25,
+      "y": 445,
+      "width": 150,
+      "height": 64
+    },
+    {
+      "id": "qa",
+      "label": "Quality engineering",
+      "x": 195,
+      "y": 445,
+      "width": 150,
+      "height": 64
+    },
+    {
+      "id": "ml",
+      "label": "Analytics",
+      "x": 390,
+      "y": 445,
+      "width": 150,
+      "height": 64
+    },
+    {
+      "id": "mlops",
+      "label": "ML engineering",
+      "x": 560,
+      "y": 445,
+      "width": 150,
+      "height": 64
+    },
+    {
+      "id": "infra",
+      "label": "Infrastructure",
+      "x": 755,
+      "y": 445,
+      "width": 150,
+      "height": 64
+    },
+    {
+      "id": "sec",
+      "label": "Security",
+      "x": 925,
+      "y": 445,
+      "width": 150,
+      "height": 64
+    }
+  ],
+  "edges": [
+    {
+      "from": "cto",
+      "to": "eng",
+      "fromPort": "bottom",
+      "toPort": "top",
+      "arrow": false
+    },
+    {
+      "from": "cto",
+      "to": "data",
+      "fromPort": "bottom",
+      "toPort": "top",
+      "arrow": false
+    },
+    {
+      "from": "cto",
+      "to": "ops",
+      "fromPort": "bottom",
+      "toPort": "top",
+      "arrow": false
+    },
+    {
+      "from": "eng",
+      "to": "fe",
+      "fromPort": "bottom",
+      "toPort": "top",
+      "arrow": false
+    },
+    {
+      "from": "eng",
+      "to": "qa",
+      "fromPort": "bottom",
+      "toPort": "top",
+      "arrow": false
+    },
+    {
+      "from": "data",
+      "to": "ml",
+      "fromPort": "bottom",
+      "toPort": "top",
+      "arrow": false
+    },
+    {
+      "from": "data",
+      "to": "mlops",
+      "fromPort": "bottom",
+      "toPort": "top",
+      "arrow": false
+    },
+    {
+      "from": "ops",
+      "to": "infra",
+      "fromPort": "bottom",
+      "toPort": "top",
+      "arrow": false
+    },
+    {
+      "from": "ops",
+      "to": "sec",
+      "fromPort": "bottom",
+      "toPort": "top",
+      "arrow": false
+    }
+  ]
+}

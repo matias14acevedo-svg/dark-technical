@@ -1,0 +1,82 @@
+{
+  "$schema": "../schema/diagram.schema.json",
+  "title": "From command to diagram",
+  "description": "Illustrative pipeline: a macOS terminal runs the generator, a Windows terminal checks the result, and a window shows the output. Terminals type their commands once.",
+  "lang": "en",
+  "width": 1280,
+  "height": 700,
+  "motion": { "preset": "build", "step": 0.6 },
+  "nodes": [
+    {
+      "id": "mac",
+      "type": "terminal",
+      "os": "macos",
+      "label": "zsh — dark-technical",
+      "x": 60,
+      "y": 120,
+      "width": 520,
+      "height": 230,
+      "typing": true,
+      "lines": [
+        { "banner": "GENERATE" },
+        { "command": "npm run generate -- org.json --svg" },
+        { "text": "Generado: dist/org.svg", "tone": "strong" },
+        { "text": "# one file, no dependencies", "tone": "muted" }
+      ]
+    },
+    {
+      "id": "spec",
+      "type": "table",
+      "label": "org.json",
+      "x": 60,
+      "y": 420,
+      "width": 520,
+      "height": 174,
+      "rows": [
+        ["Nodes", "People and teams"],
+        ["Edges", "Reporting lines"],
+        ["Motion", "Build, level by level"],
+        { "key": "Output", "value": "SVG or HTML", "accent": true }
+      ]
+    },
+    {
+      "id": "win",
+      "type": "terminal",
+      "os": "windows",
+      "label": "Windows PowerShell",
+      "prompt": "PS C:\\dev>",
+      "x": 700,
+      "y": 120,
+      "width": 520,
+      "height": 230,
+      "typing": true,
+      "lines": [
+        { "command": "npm run check" },
+        { "text": "✓ specification is valid", "tone": "accent" },
+        { "command": "start dist\\org.svg" }
+      ]
+    },
+    {
+      "id": "viewer",
+      "type": "window",
+      "os": "windows",
+      "label": "org.svg",
+      "icon": "org-chart",
+      "subtitle": "THE DIAGRAM OPENS IN ANY BROWSER",
+      "accent": true,
+      "x": 700,
+      "y": 420,
+      "width": 520,
+      "height": 174
+    }
+  ],
+  "edges": [
+    { "from": "spec", "to": "mac", "label": "INPUT", "fromPort": "top", "toPort": "bottom" },
+    { "from": "mac", "to": "win", "label": "OUTPUT", "accent": true },
+    { "from": "win", "to": "viewer", "label": "OPEN", "accent": true, "fromPort": "bottom", "toPort": "top" }
+  ],
+  "annotations": [
+    { "x": 60, "y": 76, "text": "ILLUSTRATIVE PIPELINE / WINDOWS AND TERMINALS", "accent": true, "tracking": "0.14em" },
+    { "x": 60, "y": 650, "text": "TYPING PLAYS ONCE AND STOPS UNDER REDUCED MOTION." }
+  ]
+}

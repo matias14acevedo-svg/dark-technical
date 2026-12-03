@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Icon explorer — Dark Technical</title>
+  <meta name="description" content="Browse, search, copy and download 162 Dark Technical outline icons on a 24 by 24 grid.">
+  <link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar__inner">
+      <a class="brand" href="index.html" aria-label="Dark Technical home">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M10 22V10h12M42 10h12v12M54 42v12H42M22 54H10V42" stroke="#62696D" stroke-width="1.4"/>
+          <path d="M22 44V20l20 24" stroke="#F3F5F5" stroke-width="2.4"/>
+          <path d="M42 44V20" stroke="#B9F21D" stroke-width="2.4"/>
+        </svg>
+        <span class="brand__word">DARK <em>TECHNICAL</em></span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="index.html">Overview</a>
+        <a href="icons.html" aria-current="page">Icons</a>
+        <a href="../editor/index.html">Editor</a>
+        <a href="index.html#charts">Charts</a>
+        <a href="index.html#connectors">Connectors</a>
+        <a href="index.html#system">System</a>
+        <a href="../docs/usage.md">Docs</a>
+        <a class="nav__cta" href="https://github.com/matias14acevedo-svg/dark-technical" target="_blank" rel="noreferrer">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <header class="explorer-head">
+      <div>
+        <span class="eyebrow">Iconography / 24 px grid</span>
+        <h1 class="display">Icon explorer.</h1>
+        <p>Rounded line icons with one restrained lime detail. Search by name or keyword, filter by category, then copy the SVG markup or download a standalone file.</p>
+      </div>
+      <div class="explorer-head__meta">STROKE 1.6 · ROUNDED CAPS<br><b>162 ICONS</b> · MONO OR ACCENT<br>MIT LICENSED</div>
+    </header>
+
+    <section class="controls" aria-label="Icon filters">
+      <div class="controls__row">
+        <label class="search">
+          <span class="visually-hidden">Search icons</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 4.5 4.5"/></svg>
+          <input id="icon-search" type="search" placeholder="Search icons, e.g. database, deploy, user…" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="range">
+          <label for="icon-size">Size</label>
+          <input id="icon-size" type="range" min="16" max="48" step="2" value="28">
+          <output id="icon-size-output">28</output>
+        </div>
+        <div class="control-note"><b id="icon-count">162</b> results</div>
+      </div>
+      <div class="chips" id="category-chips" role="group" aria-label="Filter by category"></div>
+    </section>
+
+    <div class="explorer-layout">
+      <section aria-label="Icons">
+        <div class="icon-grid" id="icon-grid"></div>
+      </section>
+
+      <aside class="inspector" aria-label="Selected icon">
+        <div class="inspector__preview" id="inspector-preview"></div>
+        <div class="inspector__body">
+          <div class="mono" id="inspector-category">Data</div>
+          <h2 id="inspector-name">Database</h2>
+          <p class="inspector__desc" id="inspector-desc">Structured records, tables and persistent storage. Use for databases, warehouses and stateful services.</p>
+          <div class="inspector__keywords" id="inspector-keywords"></div>
+          <div class="inspector__actions">
+            <button class="btn btn--accent" id="copy-icon" type="button">Copy SVG</button>
+            <button class="btn" id="download-icon" type="button">Download</button>
+          </div>
+          <pre class="inspector__code" id="inspector-code" aria-label="Icon markup"></pre>
+        </div>
+        <div class="inspector__foot"><span>24 × 24</span><span>1.6 PX</span><span>MIT</span></div>
+      </aside>
+    </div>
+
+    <section class="section section--tight">
+      <div class="code">
+        <div class="code__head"><span>usage / ES module</span><button class="copy" data-copy-target="icon-usage">Copy</button></div>
+        <pre id="icon-usage"><span class="k">import</span> { icon, iconInline, iconTile, iconSvg } <span class="k">from</span> <span class="s">"../src/svg/icons.js"</span>;
+
+<span class="c">// inline fragment inside a diagram</span>
+icon(<span class="s">"database"</span>, { x: 24, y: 24, size: 32 });
+
+<span class="c">// complete SVG for HTML injection</span>
+iconInline(<span class="s">"database"</span>, { size: 32, title: <span class="s">"Database"</span> });
+
+<span class="c">// rounded tile for cards and node headers</span>
+iconTile(24, 24, { name: <span class="s">"database"</span>, size: 40 });
+
+<span class="c">// standalone, accessible SVG document</span>
+iconSvg(<span class="s">"database"</span>, { color: <span class="s">"#F3F5F5"</span>, accent: <span class="s">"#B9F21D"</span> });</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer__inner">
+      <div>
+        <a class="brand" href="index.html">
+          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M10 22V10h12M42 10h12v12M54 42v12H42M22 54H10V42" stroke="#62696D" stroke-width="1.4"/><path d="M22 44V20l20 24" stroke="#F3F5F5" stroke-width="2.4"/><path d="M42 44V20" stroke="#B9F21D" stroke-width="2.4"/></svg>
+          <span class="brand__word">DARK <em>TECHNICAL</em></span>
+        </a>
+        <p>162 icons · 13 categories · 24 × 24 grid · MIT licensed.</p>
+      </div>
+      <div class="footer__meta">V1.6.0 · ICON SYSTEM<br>SVG · ZERO DEPENDENCIES</div>
+    </div>
+  </footer>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

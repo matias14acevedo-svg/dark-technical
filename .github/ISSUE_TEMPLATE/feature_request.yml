@@ -1,0 +1,52 @@
+name: Feature request
+description: Propose a component, icon, chart, template, or documentation improvement.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What can't you express with the current system?
+      placeholder: I need a horizontal bar chart for long category names...
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: Describe the API, visual result, or documentation change.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Core SVG components
+        - Icons
+        - Charts
+        - Generator
+        - Gallery
+        - Documentation
+        - Agent skill
+        - Build or CI
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Existing components, workarounds, or external references.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Pre-flight
+      options:
+        - label: I searched existing issues and discussions.
+          required: true
+        - label: This request fits the Dark Technical visual system.
+          required: true

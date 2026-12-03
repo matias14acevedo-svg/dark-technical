@@ -1,0 +1,99 @@
+# Dark Technical
+
+> Dependency-free dark technical design system: 162 SVG icons, composable diagram components, a eighteen-head connector grammar, entity relationship diagrams, statistical charts, and a validated JSON-to-SVG generator.
+
+Dark Technical is a visual system for software architecture, workflows, organization charts, dashboards, technical infographics, and statistical charts. The palette is a near-black canvas with silver linework and one electric lime accent. Output is portable SVG or standalone HTML with no runtime dependencies.
+
+## Key files
+
+- `README.md` — overview and quick start.
+- `docs/installation.md` — setup and commands.
+- `docs/usage.md` — composition, generator, assets, accessibility.
+- `docs/svg-component-library.md` — public component API.
+- `docs/icons.md` — icon system and catalogue.
+- `docs/generator.md` — JSON schema and routing.
+- `docs/interactive.md` — interactive HTML export: hover details, slides, presentation, exports.
+- `docs/editor.md` — reference diagram editor and its model.
+- `docs/quality-and-testing.md` — tests, builds, visual QA.
+- `docs/publishing.md` — GitHub and Pages setup.
+- `assets/tokens/tokens.json` — design tokens.
+- `assets/css/tokens.css` — CSS custom properties and self-hosted Chakra Petch `@font-face`.
+- `assets/fonts/chakra-petch/` — display font files and the SIL Open Font License.
+- `assets/fonts/lazenby-computer/` — tech font files (CC BY-SA 4.0) and the licence note.
+- `assets/fonts/local/` — local-only fonts, ignored by git; never commit or embed them in repository files.
+- `src/svg/components.js` — core primitives, the eight-colour `palette`, eighteen arrowheads, motion.
+- `src/svg/shapes.js` — twenty catalogue shapes: `shape(id, x, y, w, h, label)`.
+- `src/svg/tables.js` — `matrixTable`, `raciMatrix`, `keyValueTable`, `rosterTable`.
+- `src/svg/windows.js` — `windowFrame` and `terminal` for macOS and Windows, with typing.
+- `src/svg/fonts.js` — font catalogue with licences; `src/generator/fonts.js` embeds them.
+- `src/svg/icons.js` — icon registry (162 icons).
+- `src/svg/charts.js` — chart primitives.
+- `src/svg/org-chart.js` — person/team cards and hierarchy connectors.
+- `src/svg/flowchart.js` — process, decision, terminator, swimlane.
+- `src/svg/architecture.js` — service, data store, boundary, external.
+- `src/svg/dashboard.js` — KPI, status, sparkline, ranked list.
+- `src/generator/render.js` — SVG/HTML renderer and orthogonal routing.
+- `src/generator/validate.js` — `validateSpec()`, the runtime check for JSON specs.
+- `src/generator/interactive.js` — `renderInteractive(spec)`: one self-contained interactive page.
+- `src/generator/layout.js` — `layoutTree(spec)`: opt-in tidy tree for hierarchies.
+- `src/interactive/runtime.js`, `styles.js` — behaviour and styles of the interactive page.
+- `src/editor/model.js` — pure editing operations and undo history.
+- `editor/` — reference diagram editor, served at `/editor/`.
+- `schema/diagram.schema.json` — JSON Schema for editor completion.
+- `gallery/index.html` — visual overview.
+- `gallery/icons.html` — interactive icon explorer.
+- `.agents/skills/dark-technical/SKILL.md` — canonical agent skill: design system and diagrams.
+- `.agents/skills/dark-technical-interactive/SKILL.md` — skill for interactive diagrams and presentations.
+- `.agents/skills/dark-technical-editor/SKILL.md` — skill for editor-style interfaces.
+
+## Commands
+
+```bash
+npm test
+npm run validate
+npm run build
+npm run check
+npm run generate -- examples/architecture-advanced.json --svg --out dist/architecture.svg
+npm run generate -- examples/org-chart-interactive.json --interactive
+npm run gallery   # /gallery/ and /editor/
+```
+
+## Constraints
+
+- Node.js 18+.
+- No npm dependencies.
+- No build step for the library; ES modules are consumed directly.
+- Chakra Petch is bundled under the SIL Open Font License 1.1; keep `assets/fonts/chakra-petch/OFL.txt`. Lazenby Computer is bundled under CC BY-SA 4.0; keep its `LICENSE.txt` and credit the author where it is embedded. Do not add Neurona or other fonts without a redistribution licence; those belong in `assets/fonts/local/`.
+- Main palette: Carbon Black `#101214`, Graphite `#171A1C`, Dark Steel `#252A2D`, Technical Grey `#62696D`, Silver `#C7CCCE`, Technical White `#F3F5F5`, Electric Lime `#B9F21D`, Lime Dark `#8DBB18`. Lime stays near 7% of the composition; no multicolour gradients.
+- Window buttons are grey, never red, yellow and green. Terminal text is evidence: show real commands and output or mark the diagram illustrative.
+- Do not invent facts, reporting lines, metrics, or process steps. Hover text (`info`), facts (`details`) and slide notes follow the same rule.
+- Interactive fields are optional: `info`, `details`, `href` on nodes; `info` on edges and groups; top-level `slides` and `presentation`.
+- The interactive page and the editor reuse the existing tokens and icons. Do not restyle them or the gallery.
+- Use CSS tokens in composed SVG; hard-code hex only in standalone exports.
+- Run `npm run check` after changes.
+- Motion is opt-in: `reveal()` for nodes, `animate` on connectors and `hierarchyConnector`, or `"motion": "build"` in a JSON spec. Structure plays once; all motion stops under reduced-motion preferences.
+
+## Icon categories
+
+Navigation (13), Actions (12), Files (10), Data (22), Infrastructure (11), Networking (6), Security & connectivity (11), Development (9), AI & models (9), People & organization (19), Flow (17), Status (13), Devices (10). Total: 162.
+
+## Gallery
+
+- Overview: `gallery/index.html`
+- Icons: `gallery/icons.html`
+- Editor: `editor/index.html`
+- Interactive example: `examples/org-chart-interactive.json`
+- Arrowheads: `examples/library-arrowheads.svg`
+- Entity relationships: `examples/library-er.svg`
+- Animated organization: `examples/library-organigram-motion.svg`
+- Shapes: `examples/library-shapes.svg`
+- Tables: `examples/library-tables.svg`
+- Windows and terminals: `examples/library-windows.svg`
+- Typography: `examples/library-typography.svg`
+- Palette: `examples/library-palette.svg`
+- Showcases: `examples/*.svg`
+- Brand: `assets/brand/`
+
+## License
+
+MIT for code and original icon geometry. Chakra Petch is distributed under the SIL Open Font License 1.1; see `assets/fonts/chakra-petch/OFL.txt`. Lazenby Computer is distributed under CC BY-SA 4.0; see `assets/fonts/lazenby-computer/LICENSE.txt`. Neurona is a separate commercial typeface and is not distributed.

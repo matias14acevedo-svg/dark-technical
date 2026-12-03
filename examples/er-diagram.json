@@ -1,0 +1,160 @@
+{
+  "$schema": "../schema/diagram.schema.json",
+  "title": "Sales schema",
+  "description": "An entity relationship diagram with one-to-many cardinality and optional shipping addresses.",
+  "lang": "en",
+  "width": 1280,
+  "height": 800,
+  "groups": [
+    {
+      "x": 35,
+      "y": 100,
+      "width": 1210,
+      "height": 640,
+      "label": "SALES / SAMPLE SCHEMA"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "customer",
+      "type": "entity",
+      "label": "CUSTOMER",
+      "x": 70,
+      "y": 170,
+      "width": 300,
+      "height": 250,
+      "fields": [
+        { "name": "id", "type": "uuid", "key": "PK" },
+        { "name": "email", "type": "text" },
+        { "name": "name", "type": "text" },
+        { "name": "created_at", "type": "timestamp" }
+      ]
+    },
+    {
+      "id": "order",
+      "type": "entity",
+      "label": "ORDER",
+      "x": 480,
+      "y": 170,
+      "width": 300,
+      "height": 250,
+      "accent": true,
+      "fields": [
+        { "name": "id", "type": "uuid", "key": "PK" },
+        { "name": "customer_id", "type": "uuid", "key": "FK" },
+        { "name": "status", "type": "text" },
+        { "name": "total", "type": "decimal" },
+        { "name": "placed_at", "type": "timestamp" }
+      ]
+    },
+    {
+      "id": "address",
+      "type": "entity",
+      "label": "ADDRESS",
+      "x": 910,
+      "y": 170,
+      "width": 300,
+      "height": 250,
+      "fields": [
+        { "name": "id", "type": "uuid", "key": "PK" },
+        { "name": "customer_id", "type": "uuid", "key": "FK" },
+        { "name": "line1", "type": "text" },
+        { "name": "city", "type": "text" },
+        { "name": "country", "type": "text" }
+      ]
+    },
+    {
+      "id": "order_item",
+      "type": "entity",
+      "label": "ORDER_ITEM",
+      "x": 480,
+      "y": 510,
+      "width": 300,
+      "height": 220,
+      "fields": [
+        { "name": "id", "type": "uuid", "key": "PK" },
+        { "name": "order_id", "type": "uuid", "key": "FK" },
+        { "name": "product_id", "type": "uuid", "key": "FK" },
+        { "name": "quantity", "type": "int" },
+        { "name": "unit_price", "type": "decimal" }
+      ]
+    },
+    {
+      "id": "product",
+      "type": "entity",
+      "label": "PRODUCT",
+      "x": 910,
+      "y": 510,
+      "width": 300,
+      "height": 220,
+      "fields": [
+        { "name": "id", "type": "uuid", "key": "PK" },
+        { "name": "sku", "type": "text" },
+        { "name": "name", "type": "text" },
+        { "name": "price", "type": "decimal" },
+        { "name": "active", "type": "bool" }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "customer",
+      "to": "order",
+      "fromPort": "right",
+      "toPort": "left",
+      "label": "places",
+      "arrow": { "start": "bar", "end": "crowfoot" }
+    },
+    {
+      "from": "customer",
+      "to": "address",
+      "fromPort": "top",
+      "toPort": "top",
+      "points": [[220, 170], [220, 130], [1060, 130], [1060, 170]],
+      "label": "has",
+      "labelPosition": { "x": 640, "y": 122, "anchor": "middle" },
+      "arrow": { "start": "bar", "end": "crowfoot" }
+    },
+    {
+      "from": "order",
+      "to": "address",
+      "fromPort": "right",
+      "toPort": "left",
+      "label": "ships to",
+      "arrow": { "start": "bar", "end": "circle" }
+    },
+    {
+      "from": "order",
+      "to": "order_item",
+      "fromPort": "bottom",
+      "toPort": "top",
+      "label": "contains",
+      "arrow": { "start": "bar", "end": "crowfoot" }
+    },
+    {
+      "from": "product",
+      "to": "order_item",
+      "fromPort": "left",
+      "toPort": "right",
+      "label": "appears in",
+      "arrow": { "start": "bar", "end": "crowfoot" }
+    }
+  ],
+  "annotations": [
+    {
+      "x": 70,
+      "y": 775,
+      "text": "CARDINALITY: BAR = ONE · CROW'S FOOT = MANY · CIRCLE = ZERO / OPTIONAL",
+      "size": 9,
+      "mono": true
+    },
+    {
+      "x": 1210,
+      "y": 775,
+      "text": "ILLUSTRATIVE SCHEMA · REPLACE FIELDS WITH VERIFIED DATA",
+      "size": 9,
+      "anchor": "end",
+      "mono": true
+    }
+  ]
+}

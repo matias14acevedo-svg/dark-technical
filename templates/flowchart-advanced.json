@@ -1,0 +1,96 @@
+{
+  "title": "Incident response workflow",
+  "description": "A structured response path with an explicit decision and escalation branch.",
+  "width": 1100,
+  "height": 620,
+  "groups": [
+    {
+      "x": 48,
+      "y": 90,
+      "width": 1000,
+      "height": 440,
+      "label": "INCIDENT LIFECYCLE"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "alert",
+      "type": "event",
+      "label": "Alert",
+      "x": 80,
+      "y": 245,
+      "width": 78,
+      "height": 78
+    },
+    {
+      "id": "triage",
+      "label": "Initial triage",
+      "subtitle": "Classify severity",
+      "x": 220,
+      "y": 252
+    },
+    {
+      "id": "decision",
+      "type": "decision",
+      "label": "Critical?",
+      "x": 465,
+      "y": 242,
+      "width": 150,
+      "height": 90
+    },
+    {
+      "id": "resolve",
+      "label": "Mitigate",
+      "subtitle": "Apply known playbook",
+      "x": 740,
+      "y": 145,
+      "accent": true
+    },
+    {
+      "id": "escalate",
+      "type": "hexagon",
+      "label": "Escalate",
+      "x": 740,
+      "y": 360,
+      "width": 180,
+      "height": 72
+    },
+    {
+      "id": "close",
+      "type": "event",
+      "label": "Closed",
+      "x": 960,
+      "y": 245,
+      "width": 78,
+      "height": 78
+    }
+  ],
+  "edges": [
+    {
+      "from": "alert",
+      "to": "triage"
+    },
+    {
+      "from": "triage",
+      "to": "decision"
+    },
+    {
+      "from": "decision",
+      "to": "resolve",
+      "label": "YES"
+    },
+    {
+      "from": "decision",
+      "to": "escalate",
+      "label": "NO"
+    },
+    {
+      "from": "resolve",
+      "to": "close"
+    },
+    {
+      "from": "escalate",
+      "to": "close"
+    }
+  ]
+}

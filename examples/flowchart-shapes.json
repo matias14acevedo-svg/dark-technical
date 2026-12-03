@@ -1,0 +1,48 @@
+{
+  "$schema": "../schema/diagram.schema.json",
+  "title": "Access request process",
+  "description": "Illustrative help desk flow that uses the extended shape catalogue: manual input, subprocess, document, queue, delay and off-page shapes.",
+  "lang": "en",
+  "width": 1280,
+  "height": 660,
+  "groups": [
+    { "x": 40, "y": 110, "width": 1200, "height": 190, "label": "REQUESTER AND HELP DESK" },
+    { "x": 40, "y": 350, "width": 1200, "height": 210, "label": "FULFILMENT", "accent": true }
+  ],
+  "nodes": [
+    { "id": "start", "type": "stadium", "label": "Request access", "x": 80, "y": 170, "width": 170, "height": 60 },
+    { "id": "form", "type": "manual-input", "label": "Fill request form", "x": 310, "y": 164, "width": 180, "height": 72 },
+    { "id": "validate", "type": "subprocess", "label": "Validate identity", "x": 550, "y": 170, "width": 200, "height": 60 },
+    { "id": "approved", "type": "decision", "label": "Approved?", "x": 820, "y": 150, "width": 150, "height": 100 },
+    { "id": "rejected", "type": "octagon", "label": "Rejected", "x": 1050, "y": 164, "width": 150, "height": 72 },
+    { "id": "record", "type": "document", "label": "Approval record", "x": 805, "y": 400, "width": 180, "height": 76 },
+    { "id": "queue", "type": "queue", "label": "Provisioning queue", "subtitle": "FIFO", "x": 550, "y": 404, "width": 200, "height": 68 },
+    { "id": "wait", "type": "delay", "label": "Wait for sync", "x": 320, "y": 408, "width": 170, "height": 60 },
+    { "id": "done", "type": "stadium", "label": "Access granted", "x": 80, "y": 408, "width": 170, "height": 60, "accent": true },
+    { "id": "audit", "type": "off-page", "label": "Audit log", "x": 1060, "y": 394, "width": 130, "height": 88 },
+    { "id": "note", "type": "note", "label": "Sample process. Replace every step with the real one.", "x": 320, "y": 500, "width": 430, "height": 44 }
+  ],
+  "edges": [
+    { "from": "start", "to": "form" },
+    { "from": "form", "to": "validate" },
+    { "from": "validate", "to": "approved" },
+    { "from": "approved", "to": "rejected", "label": "NO", "arrow": "cross" },
+    { "from": "approved", "to": "record", "label": "YES", "accent": true, "fromPort": "bottom", "toPort": "top" },
+    { "from": "record", "to": "queue", "accent": true },
+    { "from": "queue", "to": "wait", "accent": true, "arrow": "double" },
+    { "from": "wait", "to": "done", "accent": true },
+    { "from": "record", "to": "audit", "dashed": true, "arrow": "open" }
+  ],
+  "annotations": [
+    { "x": 40, "y": 70, "text": "ILLUSTRATIVE PROCESS / EXTENDED SHAPES", "accent": true, "tracking": "0.14em" }
+  ],
+  "legend": {
+    "x": 40,
+    "y": 620,
+    "items": [
+      { "label": "APPROVED PATH", "color": "var(--dt-accent)" },
+      { "label": "SUPPORTING", "color": "var(--dt-line-strong)" },
+      { "label": "RECORD ONLY", "color": "var(--dt-line-strong)", "dash": "5 5" }
+    ]
+  }
+}

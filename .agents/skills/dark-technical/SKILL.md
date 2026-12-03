@@ -1,6 +1,6 @@
 ---
 name: dark-technical
-description: Create consistent dark, high-contrast technical diagrams, organizational charts, workflows, architecture maps, entity relationship diagrams, tables and RACI matrices, macOS and Windows window mockups with typing terminals, statistical charts, infographics, and dashboards, static or animated, with the Dark Technical design system.
+description: Create consistent dark, high-contrast technical diagrams, organizational charts, workflows, architecture maps, entity relationship diagrams, tables and RACI matrices, macOS and Windows window mockups with typing terminals, statistical charts, infographics, dashboards and text-led slides or posts with coloured words and appearing text, static or animated, in any size or in 1:1, 16:9, 9:16, 3:4 and 4:5, with the Dark Technical design system.
 ---
 
 # Dark Technical
@@ -187,6 +187,34 @@ reveal(teamCard(460, 255, { name: "Data & AI" }), { delay: 1.5, order: 1 });
 
 Parents appear before children, and a line draws after its source is visible. Keep a full build under 5 seconds, use at most two motion types in one diagram, and never animate error or rollback paths. Timing, hierarchy motion and choreography rules are in `references/connectors.md`.
 
+### Text, geometry, charts, tables and formats
+
+Specs can carry content blocks as nodes, so a slide, a social post or a poster is the same JSON as a diagram.
+
+| Node type | Use | Key fields |
+|---|---|---|
+| `text` | headlines, paragraphs, eyebrows, quotes | `size`, `weight`, `font` (display, sans, body, mono, tech), `color` (palette id), `align`, `valign`, `lineHeight`, `tracking`, `uppercase`, `marks`, `textMotion` |
+| `ellipse`, `circle`, `square`, `triangle`, `right-triangle`, `diamond`, `pentagon`, `star`, `cross`, `ring`, `semicircle`, `line-arrow` | plain geometry | `accent`, `direction` for `line-arrow` |
+| `icon` | one registry icon as a tile, badge or plain glyph | `icon`, `variant`, `caption` (show the label) |
+| `chart` | bar, line, area, donut, progress | `chart`, `values`, `labels`, `max`, `center` |
+| `data-table`, `matrix`, `raci` | grid tables | `columns`, `data`, `highlight`, `legend` (raci) |
+| `roster` | a list of people | `people` (`name`, `role`, `team`, `location`, `status`, `lead`) |
+
+**Colour and weight per word or sentence.** `marks` is a list; later marks win. A mark addresses `{ "unit": "word", "index": 3 }`, `{ "unit": "sentence", "index": 0 }` or `{ "match": "zero downtime" }`, and sets `color` (a palette id: `text`, `accent`, `accentSecondary`, `lineStrong`, `line`, `surfaceRaised`, `surface`, `canvas`) and/or `weight` (400–700). A sentence ends at `.`, `!`, `?`, `…` and at each line break.
+
+**Text that appears.** `textMotion` is `{ "by": "word" | "sentence" | "line" | "letter", "effect": "fade" | "rise" | "ink" | "type", "step": 0.12, "delay": 0 }`. Use `rise` by word for headlines, `ink` by sentence to stress a key phrase while it is read, and `type` by letter for commands and quotes. One text effect per slide; the final frame is the complete text, and everything stops under `prefers-reduced-motion`.
+
+```json
+{ "id": "head", "type": "text", "x": 80, "y": 120, "width": 760, "height": 140,
+  "label": "Ship with zero downtime.", "size": 56, "weight": 700, "font": "display",
+  "marks": [{ "match": "zero downtime", "color": "accent" }],
+  "textMotion": { "by": "word", "effect": "rise" } }
+```
+
+**Formats.** `renderDiagram(spec, { format })` and `npm run generate -- spec.json --svg --format all` fit the whole spec, centred and unstretched, into 1:1 (1080×1080), 16:9 (1920×1080), 9:16 (1080×1920), 3:4 (1080×1440) or 4:5 (1080×1350). Compose for the narrowest target you need instead of relying on the fit to rescue a crowded layout.
+
+The full field list is in `references/generator.md`; `examples/content-kit.json` uses every one of these nodes.
+
 ## Workflow
 
 1. **Extract the facts.** List entities, groups, relationships, direction, states, units, and the single most important takeaway. Ask for missing facts instead of inventing them.
@@ -236,6 +264,8 @@ Before delivering:
 - [ ] SVG IDs are unique when multiple diagrams share a page.
 - [ ] Accessible title and description exist.
 - [ ] Motion, if any, is opt-in, follows reading order, and ends on the complete diagram.
+- [ ] Coloured words and appearing text stress the takeaway, not decoration; at most one text effect per slide.
+- [ ] Each export format was checked at its size: nothing important is too small after the fit.
 - [ ] `npm run check` passes when working in the repository.
 
 ## References
@@ -250,7 +280,7 @@ Before delivering:
 - `references/diagram-types.md` — choosing and structuring each diagram.
 - `references/iconography.md` — 162-icon catalogue and usage rules.
 - `references/charts.md` — statistical chart selection and integrity.
-- `references/generator.md` — JSON schema, validation, routing and CLI.
+- `references/generator.md` — JSON schema, text, geometry, chart and table nodes, formats, validation, routing and CLI.
 - `references/quality-checklist.md` — pre-delivery audit.
 
 ## Templates
@@ -276,9 +306,14 @@ Both reuse this visual system unchanged.
 
 ## Agent compatibility
 
-- Codex: `.agents/skills/dark-technical/SKILL.md`
-- Claude Code: `.claude/skills/dark-technical/SKILL.md`
-- OpenCode: `.opencode/skills/dark-technical/SKILL.md`
-- Repository guidance: `AGENTS.md`
+| Agent | Reads this skill from |
+|---|---|
+| Codex, Gemini CLI, Cursor, GitHub Copilot, Amp, goose, Windsurf, Kiro, Factory, Roo | `.agents/skills/dark-technical/SKILL.md` (canonical) |
+| Claude Code, Cline | `.claude/skills/dark-technical/SKILL.md` |
+| OpenCode | `.opencode/skills/dark-technical/SKILL.md` |
+| GitHub Copilot in VS Code | `.github/skills/dark-technical/SKILL.md` |
+| Claude.ai and the Claude apps, ChatGPT, the OpenAI API | upload `dist/skills/dark-technical.zip`, built by `npm run pack:skills` |
 
-The copies of each skill are mirrors. Edit the canonical `.agents` copy and run `npm run sync:skills`; never edit the mirrors by hand.
+Project-wide guidance for every agent is in `AGENTS.md`.
+
+The copies are mirrors. Edit the canonical `.agents` copy and run `npm run sync:skills`; never edit the mirrors by hand. Outside the repository, an uploaded skill still teaches the rules; the components and the generator need the repository.

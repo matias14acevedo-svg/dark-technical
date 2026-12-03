@@ -1,6 +1,16 @@
 # Changelog
 
-## Unreleased
+## 1.7.0
+
+### Added
+
+- **Text nodes**: `"type": "text"` with size, weight, font role, palette colour, alignment, line height, tracking and capitals. `marks` colour or bolden single words, whole sentences or a matched phrase. `textMotion` makes text appear by word, sentence, line or letter with fade, rise, ink or type; it plays once, holds, and stops under `prefers-reduced-motion`. The CSS is added only when a text uses it. `richText()` in `src/svg/text.js`.
+- **Geometry**: ellipse, circle, square, triangle, right triangle, diamond, pentagon, star, cross, ring, semicircle and a free arrow (`line-arrow`). `geometry()` in `src/svg/geometry.js`.
+- **Icon, chart and table nodes**: `icon` (tile, badge, plain), `chart` (bar, line, area, donut, progress), `data-table`, `matrix`, `raci` and `roster`, all from the eight main colours. The validator and the JSON Schema check every new field.
+- **Export formats**: `renderDiagram(spec, { format })`, `renderHtml(spec, { format })` and `--format 1:1|16:9|9:16|3:4|4:5|all` in the CLI fit a diagram, centred and unstretched, into 1080×1080, 1920×1080, 1080×1920, 1080×1440 or 1080×1350.
+- **Editor**: library with search and groups for text, geometry, charts, tables and fourteen connector styles; an Icons tab with search and categories; a words editor to colour and weight words or sentences; appear animations per text and per node; Play (`P`); page format; SVG and PNG in every format and one ZIP with all of them; English and Spanish interface.
+- **Skills for more agents**: a `.github/skills` mirror for GitHub Copilot, and `npm run pack:skills` to build upload ZIPs for Claude.ai, ChatGPT and the OpenAI API (also published under `downloads/skills/` on the site). `docs/agent-compatibility.md` lists the folders each agent reads, with sources.
+- `examples/content-kit.json`, with illustrative sample data.
 
 ### Changed
 

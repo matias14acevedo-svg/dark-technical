@@ -1,0 +1,147 @@
+---
+name: dark-technical-editor
+description: Build editor-style interfaces for diagrams and organizational charts with the Dark Technical design system: a canvas with selection, drag, resize and connect, a shape, icon, chart and table library, text with per-word colour and appear animations, a properties inspector, slides, undo history, validation, English and Spanish, and export to JSON, SVG, PNG, interactive HTML and 1:1, 16:9, 9:16, 3:4 and 4:5 formats. Use when the user asks for a diagram editor, an org chart builder, a canvas tool, or wants to extend the reference editor.
+---
+
+# Dark Technical — editor interfaces
+
+Use this skill to build or extend a tool where a person draws a diagram or org chart by hand: places shapes, connects them, edits their text, and exports the result. The repository ships a working reference in `editor/`; start from it instead of starting from zero.
+
+This skill defines how the tool is structured and how it behaves. How it looks is already decided by the `dark-technical` skill: same tokens, same icons, same components. An editor is a new screen in the same system, never a new visual language.
+
+## The one idea
+
+**The specification is the document.** The editor keeps one JSON specification, the same format `tools/dt-generate.js` reads. Every screen element is derived from it:
+
+```text
+            ┌────────────── renderDiagram(spec) ─────────────▶ canvas
+spec ───────┼────────────── validateSpec(spec)  ─────────────▶ status bar
+            └────────────── inspector fields    ◀───────────── selection
+  ▲
+  └── model operation (addNode, moveNodes, connect, …) ◀─────── pointer and keyboard
+```
+
+Consequences you must keep:
+
+- The canvas is drawn by the library renderer. The editor never draws a node itself, so what you edit is exactly what you export.
+- Every change is a pure function `spec → spec` from `src/editor/model.js`. Undo is a list of specifications; saving is `JSON.stringify`.
+- Selection, zoom, the open tab and a drag in progress are view state. They live outside the specification and are never saved in it.
+- Validation runs on every change and is shown, not enforced: a person may pass through an invalid state while typing.
+
+## Source of truth
+
+| Asset | Path |
+|---|---|
+| Reference editor | `editor/index.html`, `editor/editor.css`, `editor/editor.js` |
+| Interface text (English, Spanish) | `editor/i18n.js` |
+| Export formats and ZIP | `src/generator/formats.js`, `src/generator/zip.js` |
+| Editing operations and history | `src/editor/model.js` |
+| Tree layout | `src/generator/layout.js` |
+| Canvas renderer | `src/generator/render.js` (`renderDiagram(spec, { interactive: true })`) |
+| Validation | `src/generator/validate.js` |
+| Interactive export | `src/generator/interactive.js` |
+| Tokens | `assets/css/tokens.css` |
+| Icons | `src/svg/icons.js` (`iconInline`) |
+| Tests | `tests/interactive.test.js` |
+| Architecture | `references/architecture.md` |
+| Interaction rules | `references/interaction.md` |
+| Interface kit | `references/interface-kit.md` |
+| Template | `templates/editor-screen.md` |
+
+Run it with `npm run gallery` (or `npm run editor`) and open `http://localhost:4173/editor/`. It uses ES modules, so it needs the local server; it has no build step and no dependencies.
+
+## What the reference editor does
+
+| Area | Behaviour |
+|---|---|
+| Library | Every node type and preset as a thumbnail drawn by the real renderer, with a search box: text styles (heading, paragraph, eyebrow, animated, typewriter), geometry, basic and flow shapes, cards, charts, tables (key-value, data, matrix, RACI, roster), connectors, system shapes, notes and windows. Click adds the item at the centre of the view, selected and ready to drag. |
+| Connectors | Fourteen connector styles. With a connection selected, a click restyles it; with two or more nodes selected, it chains them in selection order; otherwise it becomes the style for new connections. |
+| Icons | The whole registry with search and a category filter. With one node selected, a click sets its icon; otherwise it adds an icon node. |
+| Canvas | Click selects, Shift-click adds to the selection, drag moves on an 8 px grid, the corner handle resizes, the side handle draws a connection to another node, dragging empty space pans, the wheel zooms at the pointer. |
+| Inspector | Fields for the selected node, connection, several nodes, or the diagram. Text, type, icon, accent, hover text, facts, link, position and size, appear on entry and delay; fields per type (text style, chart values, table grid, people); arrowhead, heads at, motion, sides and line style for connections; page format for the diagram. |
+| Words | For a text node: pick words or sentences as chips, then set their colour (the eight palette colours) and weight; Select all and Clear style. Saved as `marks`. Below, how the text appears: by word, sentence, line or letter, with effect, step and delay. |
+| Play | Plays every animation of the document on the canvas once (`P`), then returns to the static view used for editing. |
+| Slides | Add, rename, reorder and delete slides; set a slide's focus from the current selection; the canvas outlines the focus of the open slide. |
+| Org charts | “Add report” places a card under the selected one with a reporting line. “Tidy” arranges the hierarchy as a centred tree. |
+| History | Undo and redo of every change. The document is saved in the browser between visits. |
+| Status bar | Valid or the number of problems (click to list them), selection, pointer position. |
+| Open | A JSON file from disk, or one of the bundled examples. |
+| Export | JSON specification, SVG, PNG, and the interactive HTML page. SVG and PNG in the original size or fitted to 1:1, 16:9, 9:16, 3:4 or 4:5, and one ZIP with every format as SVG and PNG. Preview opens the interactive page in a new tab. |
+| Language | English or Spanish, switched in the toolbar and remembered. Default node labels follow the language; text the person typed never changes. |
+
+Keyboard: `Ctrl Z` / `Ctrl Shift Z` undo and redo, `Ctrl D` duplicate, `Ctrl A` select all, `Ctrl S` save the JSON, `Delete` remove, arrows move by 8 px (`Shift` by 40), `+` `−` `0` zoom and fit, `P` play, `Esc` clear.
+
+## Workflow
+
+1. **State what the tool is for.** An org chart builder, a flow editor and an architecture sketcher need different libraries and different defaults, and the same core. Write the list of node types and the two or three actions specific to the domain.
+2. **Start from the reference.** Copy `editor/` or extend it in place. Keep the three files: structure, styles, behaviour.
+3. **Add operations to the model first.** A new action is a new pure function in `src/editor/model.js` with a test. Only then wire a button or a gesture to it.
+4. **Wire the interface.** A toolbar button is `data-act="name"` plus an entry in the `actions` map. An inspector field is one entry in `inspectorModel()`. A library item is a node type in a group of `PALETTE`.
+5. **Keep the look.** Use the classes in `references/interface-kit.md` and the `--dt-*` tokens. Reuse registry icons; do not draw new ones for a toolbar.
+6. **Verify in a browser.** Add, move, resize, connect, undo, reload the page, export each format and open the exports.
+7. **Validate.** `npm run check`.
+
+## Rules
+
+- **No frameworks and no dependencies.** Plain ES modules, as the rest of the repository. If a feature seems to need a library, it is probably out of scope.
+- **Never fork the renderer.** If a node cannot be drawn the way the editor needs, fix or extend `src/svg/` so every output gains it.
+- **Never store view state in the specification.** No `selected`, `collapsed` or `zoom` keys on nodes.
+- **Operations do not mutate.** They take a specification and return a new one. Tests assert the input is unchanged.
+- **Empty means absent.** Clearing a field deletes the key, so exported JSON stays minimal and valid.
+- **Renaming an id is a refactor.** It must update every connection and every slide that mentions it; `updateNode` does.
+- **Coordinates snap to 8 px** unless the person turns snapping off. Sizes never go below 24 px, the validator's minimum.
+- **Lime means selection and the primary action.** One accent button per bar. Do not introduce a second accent for hover, drag or drop states; use line weight and dashes.
+- **Text from the document is never markup.** Build DOM nodes or set `textContent`; the only markup injected is what the library renders from a validated specification.
+- **Opening a file is untrusted input.** Parse it, validate it, and show the problems. Do not run anything from it.
+- **Facts stay the user's.** Starter content in a new node is a placeholder (“New role”), never invented data.
+- **Every interface string is translated.** A new label, title or toast goes into both dictionaries in `editor/i18n.js` with the same key; tests check that English and Spanish have the same keys.
+- **Edit static, play on demand.** The canvas renders the specification without motion so nodes can be picked; animations play only from Play and in the exports.
+
+## Extending: three common requests
+
+**A domain action** (for example “add a direct report”):
+
+```js
+// src/editor/model.js — pure, tested
+export function addReport(spec, parentId, { gapY = 96, gapX = 32 } = {}) { /* returns { spec, id } */ }
+
+// editor/editor.js — one entry in the actions map
+report() {
+  const result = M.addReport(history.current(), [...ui.selection][0]);
+  if (!result.id) return;
+  selectOnly([result.id]);
+  commit(result.spec);
+},
+```
+
+**An inspector field** (for example a node's `status`): add one row to the node fields of `inspectorModel()`, `["Status", "status", node.status || "", { type: "select", options }]`. The shared change handler turns the value into `updateNode(spec, id, { status })`.
+
+**A library group** (for example cloud resources): add `["Cloud", ["cloud", "queue", "database"]]` to `PALETTE` in `editor/editor.js`. Thumbnails come from the renderer, so there is nothing to draw.
+
+## Quality gate
+
+- [ ] The exported SVG matches the canvas exactly.
+- [ ] Every change can be undone, and redo restores it.
+- [ ] Reloading the page restores the document; “Open” replaces it and resets the history.
+- [ ] An invalid document shows its problems and can still be edited and saved as JSON.
+- [ ] Keyboard only: every toolbar action, the inspector and node movement work without a pointer.
+- [ ] No colour, font, radius or icon that is not in the design tokens and the icon registry.
+- [ ] New model operations have tests and do not mutate their input.
+- [ ] The existing gallery and library pages are unchanged.
+- [ ] `npm run check` passes.
+
+## Credits
+
+The framing camera, the layered `Esc` key and the export menu follow interaction patterns studied in [Archify](https://github.com/tt-a1i/archify) (Apache-2.0). No code from that project is included.
+
+## Agent compatibility
+
+| Agent | Reads this skill from |
+|---|---|
+| Codex, Gemini CLI, Cursor, GitHub Copilot, Amp, goose, Windsurf, Kiro, Factory, Roo | `.agents/skills/dark-technical-editor/SKILL.md` (canonical) |
+| Claude Code, Cline | `.claude/skills/dark-technical-editor/SKILL.md` |
+| OpenCode | `.opencode/skills/dark-technical-editor/SKILL.md` |
+| GitHub Copilot in VS Code | `.github/skills/dark-technical-editor/SKILL.md` |
+| Claude.ai and the Claude apps, ChatGPT, the OpenAI API | upload `dist/skills/dark-technical-editor.zip`, built by `npm run pack:skills` |
+
+The copies are mirrors. Edit the canonical `.agents` copy and run `npm run sync:skills`; never edit the mirrors by hand. Outside the repository, an uploaded skill still teaches the rules; the components and the generator need the repository.

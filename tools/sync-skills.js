@@ -1,5 +1,8 @@
 #!/usr/bin/env node
-// Keeps the Claude Code and OpenCode mirrors in sync with the canonical skills.
+// Keeps the agent mirrors in sync with the canonical skills in .agents/skills/
+// (read by Codex, Gemini CLI, Cursor, Copilot, Amp, goose, Windsurf, Kiro, Roo…):
+// .claude/skills for Claude Code and Cline, .opencode/skills for OpenCode, and
+// .github/skills for GitHub Copilot in VS Code, which lists only that folder.
 // Every folder under .agents/skills/ that holds a SKILL.md is one skill.
 import fs from "node:fs";
 import path from "node:path";
@@ -9,6 +12,7 @@ const sourceRoot = path.join(root, ".agents", "skills");
 const targetRoots = [
   path.join(root, ".claude", "skills"),
   path.join(root, ".opencode", "skills"),
+  path.join(root, ".github", "skills"),
 ];
 const check = process.argv.includes("--check");
 let failures = 0;

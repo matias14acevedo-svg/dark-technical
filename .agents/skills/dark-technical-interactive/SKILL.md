@@ -145,8 +145,12 @@ Hover preview, pinned selection, camera framing, slide navigation and the export
 
 ## Agent compatibility
 
-- Codex: `.agents/skills/dark-technical-interactive/SKILL.md`
-- Claude Code: `.claude/skills/dark-technical-interactive/SKILL.md`
-- OpenCode: `.opencode/skills/dark-technical-interactive/SKILL.md`
+| Agent | Reads this skill from |
+|---|---|
+| Codex, Gemini CLI, Cursor, GitHub Copilot, Amp, goose, Windsurf, Kiro, Factory, Roo | `.agents/skills/dark-technical-interactive/SKILL.md` (canonical) |
+| Claude Code, Cline | `.claude/skills/dark-technical-interactive/SKILL.md` |
+| OpenCode | `.opencode/skills/dark-technical-interactive/SKILL.md` |
+| GitHub Copilot in VS Code | `.github/skills/dark-technical-interactive/SKILL.md` |
+| Claude.ai and the Claude apps, ChatGPT, the OpenAI API | upload `dist/skills/dark-technical-interactive.zip`, built by `npm run pack:skills` |
 
-The copies are mirrors. Edit the canonical `.agents` copy and run `npm run sync:skills`.
+The copies are mirrors. Edit the canonical `.agents` copy and run `npm run sync:skills`; never edit the mirrors by hand. Outside the repository, an uploaded skill still teaches the rules; the components and the generator need the repository.

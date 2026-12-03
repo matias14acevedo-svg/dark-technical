@@ -2,7 +2,7 @@
 
 **A dependency-free design system for technical clarity.** Dark canvas, silver linework, electric lime accent, 162 outline icons, twenty flowchart shapes, tables, macOS and Windows terminal windows, statistical charts, entity relationship diagrams, and a validated JSON-to-SVG generator.
 
-[![Version](https://img.shields.io/badge/version-1.6.0-B9F21D?style=flat-square&labelColor=101214)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.7.0-B9F21D?style=flat-square&labelColor=101214)](CHANGELOG.md)
 [![Icons](https://img.shields.io/badge/icons-162-B9F21D?style=flat-square&labelColor=101214)](docs/icons.md)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-C7CCCE?style=flat-square&labelColor=101214)](package.json)
 [![License](https://img.shields.io/badge/license-MIT-C7CCCE?style=flat-square&labelColor=101214)](LICENSE)
@@ -73,7 +73,7 @@ Writes `dist/org-chart-interactive.interactive.html`: hover a card for its detai
 npm run gallery
 ```
 
-- `http://localhost:4173/editor/` (also linked from the gallery navigation) — place shapes, connect them, write hover text and slides, tidy an org chart, and export JSON, SVG, PNG or the interactive page. See [editor](docs/editor.md).
+- `http://localhost:4173/editor/` (also linked from the gallery navigation) — place shapes, geometry, icons, charts, tables and text, connect them with fourteen connector styles, colour single words or sentences and make text appear word by word, write hover text and slides, tidy an org chart, and export JSON, SVG, PNG, the interactive page, or 1:1, 16:9, 9:16, 3:4 and 4:5 formats (one ZIP with all of them). The interface is in English or Spanish. See [editor](docs/editor.md).
 
 ## Icons
 
@@ -163,6 +163,14 @@ Charts are plain SVG fragments: no canvas, no chart library, no runtime. See the
 ```bash
 npm run generate -- examples/flowchart-advanced.json --svg --out dist/flow.svg
 ```
+
+Text, geometry, icon, chart and table nodes turn the same JSON into slides and social posts, with colour per word or sentence and text that appears word by word, sentence by sentence or letter by letter:
+
+```bash
+npm run generate -- examples/content-kit.json --svg --format all
+```
+
+`--format` fits the diagram into `1:1`, `16:9`, `9:16`, `3:4` or `4:5` (or `all`), one file per format.
 
 The generator positions nodes exactly where you place them and routes edges between node borders. It is not an automatic layout engine. Specs are validated before rendering, and `"$schema": "../schema/diagram.schema.json"` gives editors completion and inline errors. See the [generator documentation](docs/generator.md).
 
@@ -322,11 +330,15 @@ Three skills are packaged in conventional project-level locations:
 | `dark-technical-interactive` | interactive pages: details on hover, slides, presentation and export |
 | `dark-technical-editor` | building or extending editor-style interfaces for diagrams and org charts |
 
-- Codex: `.agents/skills/<skill>/`
-- Claude Code: `.claude/skills/<skill>/`
-- OpenCode: `.opencode/skills/<skill>/`
+| Agent | Folder |
+|---|---|
+| Codex, Gemini CLI, Cursor, GitHub Copilot, Amp, goose, Windsurf, Kiro, Factory, Roo Code | `.agents/skills/<skill>/` (canonical) |
+| Claude Code, Cline | `.claude/skills/<skill>/` |
+| OpenCode | `.opencode/skills/<skill>/` |
+| GitHub Copilot in VS Code | `.github/skills/<skill>/` |
+| Claude.ai, ChatGPT, OpenAI API | upload `dist/skills/<skill>.zip` from `npm run pack:skills` |
 
-Edit the canonical `.agents` copy and run `npm run sync:skills`. See [agent compatibility](docs/agent-compatibility.md).
+Edit the canonical `.agents` copy and run `npm run sync:skills`. See [agent compatibility](docs/agent-compatibility.md) for sources and upload steps.
 
 ## Publishing
 

@@ -7,11 +7,13 @@ The generator turns a small JSON document into a standalone SVG or HTML page. It
 ```bash
 npm run generate -- examples/flowchart-advanced.json
 npm run generate -- examples/architecture-advanced.json --svg --out dist/architecture.svg
+npm run generate -- examples/content-kit.json --svg --format all
 ```
 
 - Default output: `dist/<name>.html`.
 - `--svg`: render a standalone SVG document.
 - `--interactive`: render one interactive HTML page, `dist/<name>.interactive.html`.
+- `--format <id>`: fit the diagram into `1:1`, `16:9`, `9:16`, `3:4` or `4:5`; a comma list or `all` writes one file per format, `dist/<name>.9x16.svg` and so on. Applies to static SVG and HTML, not to `--interactive`.
 - `--out <path>`: explicit destination.
 - The CLI validates the spec first. An invalid spec prints one line per problem with its path and exits with status 1.
 
@@ -104,6 +106,12 @@ npm run generate -- examples/architecture-advanced.json --svg --out dist/archite
 | `window` | macOS or Windows frame | a screen; list it before the nodes inside it |
 | `terminal` | window with prompt lines | commands and output, optionally typed |
 | `table` | key-value sheet | properties of one node or service |
+| `text` | text block | headlines and paragraphs with coloured words and appear animations; see Content nodes |
+| `ellipse`, `circle`, `square`, `triangle`, `right-triangle`, `diamond`, `pentagon`, `star`, `cross`, `ring`, `semicircle`, `line-arrow` | geometry | plain shapes without a catalogue meaning |
+| `icon` | registry icon | a tile, badge or plain glyph with a caption |
+| `chart` | bar, line, area, donut, progress | small charts inside a layout |
+| `data-table`, `matrix`, `raci` | grid tables | data, feature comparisons, responsibilities |
+| `roster` | people list | a team with role, team, location and status |
 
 Connectors end on the outline of slanted and curved shapes (`parallelogram`, `trapezoid`, `manual-input`, `document`, `step`, `merge`, `callout`), not on the bounding box.
 
@@ -180,6 +188,99 @@ The route never enters a node interior. Use explicit ports when the automatic ch
 
 Use it for org charts, flows and architecture maps shown in a browser. Do not use it for entity relationship diagrams.
 
+## Content nodes
+
+Text, geometry, icons, charts and tables are nodes like any other: they take `x`, `y`, `width`, `height`, `reveal` and `delay`, can be connected, and are drawn only from the eight main colours. `examples/content-kit.json` uses every one of them.
+
+### Text
+
+| Field | Values | Default |
+|---|---|---|
+| `label` | the text; a line break starts a paragraph | — |
+| `size` | font size in px | 18 |
+| `weight` | 400, 500, 600, 700 | 500 |
+| `font` | `display`, `sans`, `body`, `mono`, `tech` | `body` |
+| `color` | palette id: `text`, `accent`, `accentSecondary`, `lineStrong`, `line`, `surfaceRaised`, `surface`, `canvas` | `text` |
+| `align` / `valign` | `start`, `middle`, `end` / `top`, `middle`, `bottom` | `start` / `top` |
+| `lineHeight` | multiple of the size | 1.3 |
+| `tracking` | letter spacing in em | 0 |
+| `uppercase` | boolean | false |
+| `marks` | colour and weight per word or sentence | — |
+| `textMotion` | how the text appears | — |
+
+Wrapping uses the same width estimate as the rest of the library; check long headlines at the real size.
+
+**Marks.** Each mark sets `color` and/or `weight` on what it addresses. Later marks win.
+
+```json
+"marks": [
+  { "unit": "sentence", "index": 1, "color": "lineStrong" },
+  { "match": "zero downtime", "color": "accent", "weight": 700 },
+  { "unit": "word", "index": 0, "weight": 700 }
+]
+```
+
+Words are counted from 0 across the whole text, ignoring spaces and line breaks. A sentence ends after `.`, `!`, `?` or `…` and at every line break. `match` finds a word or phrase ignoring case and surrounding punctuation, everywhere it occurs.
+
+**Appearing text.**
+
+```json
+"textMotion": { "by": "word", "effect": "rise", "step": 0.12, "delay": 0.2, "duration": 0.6 }
+```
+
+| Field | Values | Default |
+|---|---|---|
+| `by` | `word`, `sentence`, `line`, `letter` | required |
+| `effect` | `fade` (each unit fades in), `rise` (lines lift into place), `ink` (each unit turns from grey to its colour), `type` (each unit appears at once) | `type` by letter, otherwise `fade` |
+| `step` | seconds between units | word 0.12, sentence 0.7, line 0.4, letter 0.035 |
+| `delay` | seconds before the first unit, added to the node `delay` and the build time | 0 |
+| `duration` | seconds per unit | fade 0.5, rise 0.6, ink 0.8, type 0.01 |
+
+`"textMotion": "word"` is short for `{ "by": "word" }`. The animation plays once and holds; under `prefers-reduced-motion` the complete text shows at once. The animation CSS is added to the SVG only when a text uses it.
+
+### Geometry
+
+`ellipse`, `circle`, `square`, `triangle`, `right-triangle`, `diamond`, `pentagon`, `star`, `cross`, `ring`, `semicircle` and `line-arrow`. They are plain shapes without a catalogue meaning; use the flow shapes when a shape must mean something. `circle` and `square` stay regular inside their box. `line-arrow` takes `direction`: `right`, `left`, `up`, `down` or `both`. Connectors end on the outline of the shape.
+
+### Icons
+
+`{ "type": "icon", "icon": "cloud", "label": "Cloud", "variant": "tile", "caption": true }`. `variant` is `tile` (default), `badge` or `plain`; `caption: true` prints the label under the icon, otherwise the label is only the accessible name. `icon` is required and must be in the registry.
+
+### Charts
+
+| `chart` | `values` | Notes |
+|---|---|---|
+| `bar` | numbers, or one array per series | starts at zero |
+| `line`, `area` | numbers, or one array per series | `max` fixes the scale |
+| `donut` | numbers | legend with percentages; `center` sets the middle label |
+| `progress` | numbers, one bar each | `max` is 100 unless set |
+
+`labels` names the categories. Label units in the node `label` or `subtitle`, and mark sample data as illustrative.
+
+### Tables
+
+| Type | `columns` | `data` |
+|---|---|---|
+| `data-table` | header cells | rows of strings, numbers or booleans |
+| `matrix` | the first cell is the corner, then the column names | each row starts with its name; `yes`/`sí`/`✓` → filled, `no`/`-` → empty, `partial`/`parcial`/`~` → half |
+| `raci` | the first cell is the corner, then the people or roles | R, A, C, I letters; `legend: true` adds the key |
+
+`columns` needs at least two entries. `highlight` (0-based) stresses one data row.
+
+`roster` takes `people`: `{ "name", "role", "team", "location", "status": "active" | "away", "lead": true }`. `name` is required; a column shows only when some person has it.
+
+## Formats
+
+| Format | Size | For |
+|---|---|---|
+| `1:1` | 1080 × 1080 | square posts |
+| `16:9` | 1920 × 1080 | slides, video, screens |
+| `9:16` | 1080 × 1920 | stories and vertical video |
+| `3:4` | 1080 × 1440 | portrait posts and documents |
+| `4:5` | 1080 × 1350 | portrait feed posts |
+
+The whole canvas is scaled to fit, centred, never stretched, with a margin of 4 % of the shorter side; the background fills the frame. The spec keeps its own size, so one spec yields every format. A layout composed for 16:9 becomes small in 9:16: compose for the narrowest format you will publish.
+
 ## Groups
 
 ```json
@@ -246,6 +347,7 @@ import { validateSpec } from "../src/generator/validate.js";
 const { ok, errors } = validateSpec(spec);
 const svg = renderDiagram(spec);
 const html = renderHtml(spec);
+const story = renderDiagram(spec, { format: "9:16" }); // also renderHtml(spec, { format })
 const points = routeEdge(fromNode, toNode, { fromPort: "right", toPort: "left" });
 ```
 
@@ -263,7 +365,8 @@ const points = routeEdge(fromNode, toNode, { fromPort: "right", toPort: "left" }
 - No automatic layout, collision detection, or text measurement.
 - Icons must be in the registry.
 - The renderer is lenient (it skips edges to unknown nodes); validate specs before rendering.
-- Text wrapping uses an approximate character budget; verify long labels.
+- Text wrapping uses an approximate character budget; verify long labels and headlines.
+- Formats scale the whole canvas; they do not re-flow the layout.
 - The generator does not fetch fonts or external assets.
 - HTML output embeds all CSS and SVG; it does not autoload images.
 

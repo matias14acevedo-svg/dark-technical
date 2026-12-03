@@ -6,6 +6,7 @@
 // for the editor.
 import { nodeTypes } from "../generator/validate.js";
 import { shapeIds } from "../svg/shapes.js";
+import { geometryIds } from "../svg/geometry.js";
 
 export const GRID = 8;
 export const snap = (value, grid = GRID) => (grid > 0 ? Math.round(value / grid) * grid : Math.round(value));
@@ -28,7 +29,7 @@ export const nodeDefaults = {
   window: { width: 424, height: 264, os: "macos" },
   terminal: { width: 480, height: 216, os: "macos", lines: [{ command: "command" }, "output"] },
   actor: { width: 80, height: 112 },
-  bracket: { width: 12, height: 120 },
+  bracket: { width: 24, height: 120 },
   note: { width: 184, height: 88 },
   callout: { width: 184, height: 80 },
   cloud: { width: 200, height: 112 },
@@ -37,13 +38,51 @@ export const nodeDefaults = {
   merge: { width: 120, height: 80 },
   octagon: { width: 120, height: 88 },
   "block-arrow": { width: 168, height: 64 },
+  text: { width: 480, height: 48, size: 28, weight: 600, font: "display" },
+  icon: { width: 64, height: 64, icon: "sparkles" },
+  chart: { width: 320, height: 200, chart: "bar", values: [4, 7, 5, 9, 12], labels: ["1", "2", "3", "4", "5"] },
+  "data-table": { width: 360, height: 136, columns: ["Item", "Value", "Owner"], data: [["Item", "42", "Team"], ["Item", "18", "Team"], ["Item", "7", "Team"]] },
+  matrix: { width: 400, height: 136, columns: ["Capability", "Option A", "Option B"], data: [["Capability", "yes", "partial"], ["Capability", "no", "yes"], ["Capability", "yes", "yes"]], highlight: 1 },
+  raci: { width: 440, height: 136, columns: ["Activity", "Lead", "Team", "Sponsor"], data: [["Plan", "A", "R", "C"], ["Build", "I", "A", "I"], ["Review", "C", "R", "A"]] },
+  roster: { width: 440, height: 106, people: [{ name: "First Last", role: "Role", team: "Team", status: "active", lead: true }, { name: "First Last", role: "Role", team: "Team" }] },
+  ellipse: { width: 184, height: 104 },
+  circle: { width: 104, height: 104 },
+  square: { width: 104, height: 104 },
+  triangle: { width: 136, height: 112 },
+  "right-triangle": { width: 136, height: 112 },
+  diamond: { width: 136, height: 104 },
+  pentagon: { width: 120, height: 112 },
+  star: { width: 120, height: 112 },
+  cross: { width: 104, height: 104 },
+  ring: { width: 112, height: 112 },
+  semicircle: { width: 160, height: 88 },
+  "line-arrow": { width: 200, height: 40, direction: "right" },
 };
-for (const id of shapeIds) if (!nodeDefaults[id]) nodeDefaults[id] = { width: 184, height: 72 };
+for (const id of [...shapeIds, ...geometryIds]) if (!nodeDefaults[id]) nodeDefaults[id] = { width: 184, height: 72 };
+
+/**
+ * Library presets: a node type with starting values. The editor shows each as
+ * one button; `addNode(spec, preset.type, at, { patch: preset.patch })` adds it.
+ */
+export const presets = {
+  "text-heading": { type: "text", label: "Headline", patch: { size: 44, weight: 700, font: "display", width: 720, height: 56 } },
+  "text-subheading": { type: "text", label: "Subheading", patch: { size: 22, weight: 600, font: "sans", width: 480, height: 32, color: "lineStrong" } },
+  "text-paragraph": { type: "text", label: "A short paragraph explains the idea in one or two sentences. Select words to colour them.", patch: { size: 15, weight: 400, font: "body", width: 400, height: 64, lineHeight: 1.5 } },
+  "text-eyebrow": { type: "text", label: "Section label", patch: { size: 11, weight: 500, font: "mono", uppercase: true, tracking: 0.16, color: "accent", width: 240, height: 24 } },
+  "text-animated": { type: "text", label: "Words appear one by one", patch: { size: 36, weight: 700, font: "display", width: 680, height: 48, marks: [{ unit: "word", index: 1, color: "accent" }], textMotion: { by: "word", effect: "rise" } } },
+  "text-typewriter": { type: "text", label: "Typed letter by letter", patch: { size: 20, weight: 500, font: "mono", width: 420, height: 28, color: "lineStrong", textMotion: { by: "letter", effect: "type" } } },
+  "chart-bar": { type: "chart", patch: { chart: "bar" } },
+  "chart-line": { type: "chart", patch: { chart: "line", values: [[3, 5, 4, 7, 8], [2, 3, 3, 4, 6]] } },
+  "chart-area": { type: "chart", patch: { chart: "area", values: [[2, 4, 3, 6, 7]] } },
+  "chart-donut": { type: "chart", patch: { chart: "donut", values: [50, 30, 20], labels: ["A", "B", "C"], center: "100%" } },
+  "chart-progress": { type: "chart", patch: { chart: "progress", values: [72, 45], labels: ["Done", "Review"], height: 152 } },
+};
 
 const labels = {
   rect: "Step", decision: "Decision?", event: "Start", database: "Database", hexagon: "External",
   service: "Service", person: "Name", metric: "42", entity: "ENTITY", table: "Sheet",
-  window: "Window", terminal: "Terminal",
+  window: "Window", terminal: "Terminal", text: "Write your message", icon: "Icon", chart: "Chart",
+  "data-table": "Data", matrix: "Comparison", raci: "Responsibilities", roster: "Team", "line-arrow": "Flow",
 };
 const labelFor = (type) => labels[type] || type.replace(/-/g, " ").replace(/^./, (letter) => letter.toUpperCase());
 
@@ -61,13 +100,17 @@ export function uniqueId(spec, base = "node") {
   return `${stem}-${index}`;
 }
 
-/** A new node of `type`, centred on `at`, not yet part of any specification. */
-export function createNode(spec, type = "rect", at = { x: 0, y: 0 }, { grid = GRID } = {}) {
+/**
+ * A new node of `type`, centred on `at`, not yet part of any specification.
+ * `label` replaces the default label (for a translated interface); `patch`
+ * adds or overrides values, as library presets do.
+ */
+export function createNode(spec, type = "rect", at = { x: 0, y: 0 }, { grid = GRID, label = null, patch = null } = {}) {
   const kind = nodeTypes.includes(type) ? type : "rect";
   const defaults = clone(nodeDefaults[kind] || nodeDefaults.rect);
-  const node = { id: uniqueId(spec, kind), label: labelFor(kind) };
+  const node = { id: uniqueId(spec, kind), label: label || labelFor(kind) || kind };
   if (kind !== "rect") node.type = kind;
-  Object.assign(node, defaults);
+  Object.assign(node, defaults, patch ? clone(patch) : {});
   node.x = snap(at.x - node.width / 2, grid);
   node.y = snap(at.y - node.height / 2, grid);
   return node;
@@ -106,6 +149,122 @@ export function updateNode(spec, id, patch) {
   }
   return next;
 }
+
+/**
+ * Change a node's type: take the new type's size, and its starting content
+ * where the node has none (rows, lines, values…). Other fields are kept.
+ */
+export function retype(spec, id, type) {
+  const kind = nodeTypes.includes(type) ? type : "rect";
+  const node = list(spec.nodes).find((item) => item.id === id);
+  if (!node) return clone(spec);
+  const defaults = nodeDefaults[kind] || nodeDefaults.rect;
+  const patch = { type: kind === "rect" ? undefined : kind, width: defaults.width, height: defaults.height };
+  for (const [key, value] of Object.entries(defaults)) {
+    if (key !== "width" && key !== "height" && node[key] === undefined) patch[key] = clone(value);
+  }
+  return updateNode(spec, id, patch);
+}
+
+// ── Rich text: colour and weight per word or sentence ────────────────────
+const unitRank = { sentence: 0, match: 1, word: 2 };
+
+/**
+ * Set or clear the colour and weight of words or sentences of a text node.
+ * `indexes` are word or sentence numbers (from 0). In `style`, a value of
+ * null removes that property; a mark left with nothing is removed. Word marks
+ * are kept after sentence marks, so a word always wins over its sentence.
+ */
+export function markText(spec, id, { unit = "word", indexes = [], style = {} } = {}) {
+  const next = clone(spec);
+  const node = list(next.nodes).find((item) => item.id === id);
+  if (!node) return next;
+  let marks = list(node.marks).slice();
+  for (const index of indexes) {
+    const at = marks.findIndex((mark) => mark.match === undefined && (mark.unit || "word") === unit && mark.index === index);
+    const mark = at >= 0 ? { ...marks[at] } : { unit, index };
+    for (const [key, value] of Object.entries(style)) {
+      if (value === null || value === undefined || value === "") delete mark[key];
+      else mark[key] = value;
+    }
+    const keep = mark.color !== undefined || mark.weight !== undefined;
+    if (at >= 0) {
+      if (keep) marks[at] = mark;
+      else marks.splice(at, 1);
+    } else if (keep) {
+      marks.push(mark);
+    }
+  }
+  marks = marks
+    .map((mark, order) => ({ mark, order }))
+    .sort((a, b) => unitRank[a.mark.match !== undefined ? "match" : a.mark.unit || "word"] - unitRank[b.mark.match !== undefined ? "match" : b.mark.unit || "word"] || a.order - b.order)
+    .map(({ mark }) => mark);
+  if (marks.length) node.marks = marks;
+  else delete node.marks;
+  return next;
+}
+
+// ── Text forms for table, people and chart data ──────────────────────────
+const cells = (line) => line.split(/\t|\|/).map((part) => part.trim());
+
+/** "Header | Header" then one row per line → { columns, data }. */
+export function parseGrid(text) {
+  const lines = String(text || "").split(/\r?\n/).filter((line) => line.trim());
+  if (!lines.length) return { columns: [], data: [] };
+  return { columns: cells(lines[0]), data: lines.slice(1).map(cells) };
+}
+
+export function formatGrid(columns, data) {
+  return [list(columns), ...list(data)].filter((row) => row.length).map((row) => list(row).map((value) => (value === true ? "yes" : value === false ? "no" : String(value ?? ""))).join(" | ")).join("\n");
+}
+
+const flags = { active: ["active", "activo", "activa"], away: ["away", "ausente"], lead: ["lead", "líder", "lider"] };
+
+/** "Name | Role | Team | Location | active | lead", one person per line. */
+export function parsePeople(text) {
+  return String(text || "").split(/\r?\n/).filter((line) => line.trim()).map((line) => {
+    const parts = cells(line);
+    const person = { name: parts[0] || "?" };
+    const fields = parts.slice(1);
+    // Flags are read from the end of the line only, so a role called "Lead" stays a role.
+    while (fields.length > 1) {
+      const word = fields[fields.length - 1].toLowerCase();
+      if (flags.active.includes(word)) person.status = "active";
+      else if (flags.away.includes(word)) person.status = "away";
+      else if (flags.lead.includes(word)) person.lead = true;
+      else break;
+      fields.pop();
+    }
+    ["role", "team", "location"].forEach((key, index) => {
+      if (fields[index]) person[key] = fields[index];
+    });
+    return person;
+  });
+}
+
+export function formatPeople(people) {
+  return list(people).map((person) => [person.name, person.role, person.team, person.location, person.status, person.lead ? "lead" : ""]
+    .filter((value) => value).join(" | ")).join("\n");
+}
+
+/**
+ * Chart values typed as text: numbers separated by commas, semicolons or
+ * spaces, one line per series. A single line gives a flat list.
+ */
+export function parseValues(text) {
+  const rows = String(text || "").split(/\r?\n/)
+    .map((line) => line.split(/[;,\s]+/).filter(Boolean).map(Number).filter(Number.isFinite))
+    .filter((row) => row.length);
+  return rows.length === 1 ? rows[0] : rows;
+}
+
+export function formatValues(values) {
+  const items = list(values);
+  return items.some(Array.isArray) ? items.map((row) => list(row).join(", ")).join("\n") : items.join(", ");
+}
+
+export const parseList = (text) => String(text || "").split(/[,\n]/).map((part) => part.trim()).filter(Boolean);
+export const formatList = (items) => list(items).join(", ");
 
 /** Remove nodes, their edges, and their mentions in slides. */
 export function removeNodes(spec, ids) {
@@ -274,6 +433,7 @@ export function staticSpec(spec) {
     delete node.animate;
     delete node.delay;
     delete node.typing;
+    delete node.textMotion;
   }
   for (const edge of list(next.edges)) {
     delete edge.animate;

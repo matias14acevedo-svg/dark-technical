@@ -41,7 +41,7 @@ function emit(relativePath, content) {
 const categoryMap = new Map(iconCategories.map((category) => [category.id, category]));
 const manifest = {
   name: "Dark Technical icons",
-  version: "1.6.0",
+  version: "1.7.0",
   grid: 24,
   strokeWidth: 1.6,
   count: iconCount,

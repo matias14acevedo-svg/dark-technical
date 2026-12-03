@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>Dark Technical — Diagram editor</title>
-  <meta name="description" content="Reference editor for Dark Technical diagrams and org charts: place nodes, connect them, write hover details and slides, and export JSON, SVG, PNG or interactive HTML.">
+  <meta name="description" content="Reference editor for Dark Technical diagrams, org charts and visual content: shapes, text with per-word colour and appear animations, icons, charts, tables and connectors. Exports JSON, SVG, PNG, interactive HTML and 1:1, 16:9, 9:16, 3:4 and 4:5 formats. English and Spanish.">
   <link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/tokens.css">
   <link rel="stylesheet" href="editor.css">
 </head>
 <body>
   <header class="ed-bar">
-    <a class="ed-brand" href="../gallery/index.html" aria-label="Dark Technical gallery">
+    <a class="ed-brand" href="../gallery/index.html" aria-label="Dark Technical gallery" data-i18n-aria="bar.gallery">
       <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
         <path d="M10 22V10h12M42 10h12v12M54 42v12H42M22 54H10V42" stroke="#62696D" stroke-width="1.4"/>
         <path d="M22 44V20l20 24" stroke="#F3F5F5" stroke-width="2.4"/>
@@ -24,42 +24,46 @@
       <span class="ed-brand__word">DARK <em>TECHNICAL</em></span>
     </a>
     <div class="ed-title">
-      <span class="ed-eyebrow">Editor</span>
-      <input class="ed-title__input" type="text" data-field="title" aria-label="Diagram title" spellcheck="false">
+      <span class="ed-eyebrow" data-i18n="bar.editor">Editor</span>
+      <input class="ed-title__input" type="text" data-field="title" aria-label="Diagram title" data-i18n-aria="bar.title" spellcheck="false">
     </div>
-    <nav class="ed-tools" aria-label="Editor tools">
-      <button class="ed-btn" type="button" data-act="undo" data-icon="arrow-left" aria-label="Undo" title="Undo · Ctrl Z"></button>
-      <button class="ed-btn" type="button" data-act="redo" data-icon="arrow-right" aria-label="Redo" title="Redo · Ctrl Shift Z"></button>
+    <nav class="ed-tools" aria-label="Editor tools" data-i18n-aria="bar.tools">
+      <button class="ed-btn" type="button" data-act="undo" data-icon="arrow-left" aria-label="Undo" data-i18n-aria="tool.undo" title="Undo · Ctrl Z" data-i18n-title="tool.undo"></button>
+      <button class="ed-btn" type="button" data-act="redo" data-icon="arrow-right" aria-label="Redo" data-i18n-aria="tool.redo" title="Redo · Ctrl Shift Z" data-i18n-title="tool.redo"></button>
       <span class="ed-sep" aria-hidden="true"></span>
-      <button class="ed-btn" type="button" data-act="zoom-out" data-icon="minus" aria-label="Zoom out" title="Zoom out · −"></button>
+      <button class="ed-btn" type="button" data-act="zoom-out" data-icon="minus" aria-label="Zoom out" data-i18n-aria="tool.zoomOut" title="Zoom out · −" data-i18n-title="tool.zoomOut"></button>
       <span class="ed-zoom" data-zoom aria-hidden="true">100%</span>
-      <button class="ed-btn" type="button" data-act="zoom-in" data-icon="plus" aria-label="Zoom in" title="Zoom in · +"></button>
-      <button class="ed-btn" type="button" data-act="fit" data-icon="expand" aria-label="Fit to screen" title="Fit to screen · 0"></button>
+      <button class="ed-btn" type="button" data-act="zoom-in" data-icon="plus" aria-label="Zoom in" data-i18n-aria="tool.zoomIn" title="Zoom in · +" data-i18n-title="tool.zoomIn"></button>
+      <button class="ed-btn" type="button" data-act="fit" data-icon="expand" aria-label="Fit to screen" data-i18n-aria="tool.fit" title="Fit to screen · 0" data-i18n-title="tool.fit"></button>
       <span class="ed-sep" aria-hidden="true"></span>
-      <button class="ed-btn" type="button" data-act="snap" data-icon="grid" aria-label="Snap to the 8 px grid" title="Snap to the 8 px grid" aria-pressed="true"></button>
-      <button class="ed-btn" type="button" data-act="tidy" data-icon="org-chart" aria-label="Tidy the hierarchy" title="Tidy the hierarchy as a tree"></button>
+      <button class="ed-btn" type="button" data-act="snap" data-icon="grid" aria-label="Snap to the 8 px grid" data-i18n-aria="tool.snap" title="Snap to the 8 px grid" data-i18n-title="tool.snap" aria-pressed="true"></button>
+      <button class="ed-btn" type="button" data-act="tidy" data-icon="org-chart" aria-label="Tidy the hierarchy" data-i18n-aria="tool.tidy" title="Tidy the hierarchy as a tree" data-i18n-title="tool.tidy"></button>
+      <button class="ed-btn" type="button" data-act="play" data-icon="start" aria-label="Play the animations" data-i18n-aria="tool.play" title="Play the animations on the canvas · P" data-i18n-title="tool.play"></button>
       <span class="ed-sep" aria-hidden="true"></span>
-      <button class="ed-btn" type="button" data-act="open" data-icon="folder-open" aria-label="Open" title="Open a file or an example" aria-expanded="false"></button>
-      <button class="ed-btn" type="button" data-act="export" data-icon="download" aria-label="Export" title="Export" aria-expanded="false"></button>
-      <button class="ed-btn ed-btn--text ed-btn--accent" type="button" data-act="preview" title="Open the interactive page in a new tab"><span data-icon="monitor"></span><span>Preview</span></button>
+      <button class="ed-btn" type="button" data-act="open" data-icon="folder-open" aria-label="Open" data-i18n-aria="tool.open" title="Open a file or an example" data-i18n-title="tool.open" aria-expanded="false"></button>
+      <button class="ed-btn" type="button" data-act="export" data-icon="download" aria-label="Export" data-i18n-aria="tool.export" title="Export" data-i18n-title="tool.export" aria-expanded="false"></button>
+      <div class="ed-lang" role="group" aria-label="Interface language" data-i18n-aria="bar.language" data-languages></div>
+      <button class="ed-btn ed-btn--text ed-btn--accent" type="button" data-act="preview" title="Open the interactive page in a new tab" data-i18n-title="tool.preview"><span data-icon="monitor"></span><span data-i18n="tool.previewLabel">Preview</span></button>
     </nav>
   </header>
 
   <div class="ed-body">
-    <aside class="ed-side ed-side--left" aria-label="Library">
+    <aside class="ed-side ed-side--left" aria-label="Library" data-i18n-aria="side.library">
       <div class="ed-tabs" role="tablist">
-        <button class="ed-tab" type="button" role="tab" data-tab="shapes" aria-selected="true">Shapes</button>
-        <button class="ed-tab" type="button" role="tab" data-tab="slides" aria-selected="false">Slides</button>
+        <button class="ed-tab" type="button" role="tab" data-tab="shapes" aria-selected="true" data-i18n="tab.shapes">Shapes</button>
+        <button class="ed-tab" type="button" role="tab" data-tab="icons" aria-selected="false" data-i18n="tab.icons">Icons</button>
+        <button class="ed-tab" type="button" role="tab" data-tab="slides" aria-selected="false" data-i18n="tab.slides">Slides</button>
       </div>
       <div class="ed-pane" data-pane="shapes"></div>
+      <div class="ed-pane" data-pane="icons" hidden></div>
       <div class="ed-pane" data-pane="slides" hidden></div>
     </aside>
 
-    <main class="ed-canvas" tabindex="0" aria-label="Diagram canvas">
+    <main class="ed-canvas" tabindex="0" aria-label="Diagram canvas" data-i18n-aria="canvas.label">
       <div class="ed-stage"></div>
     </main>
 
-    <aside class="ed-side ed-side--right" aria-label="Properties">
+    <aside class="ed-side ed-side--right" aria-label="Properties" data-i18n-aria="side.properties">
       <div class="ed-inspector"></div>
     </aside>
   </div>
@@ -74,7 +78,7 @@
   <div class="ed-toast ed-card" role="status" hidden></div>
   <input type="file" accept="application/json,.json" data-file hidden>
 
-  <noscript>The editor needs JavaScript and must be opened through <code>npm run gallery</code>.</noscript>
+  <noscript>The editor needs JavaScript and must be opened through <code>npm run gallery</code>. · El editor necesita JavaScript y debe abrirse con <code>npm run gallery</code>.</noscript>
   <script type="module" src="editor.js"></script>
 </body>
 </html>

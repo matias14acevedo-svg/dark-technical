@@ -1,6 +1,6 @@
 {
   "name": "dark-technical",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "private": false,
   "description": "A dependency-free dark technical design system: SVG components, 160+ icons, shapes, tables, windows and terminals, statistical charts, a JSON diagram generator, an interactive HTML export with slides and a reference diagram editor.",
   "type": "module",
@@ -39,6 +39,7 @@
     "build:icons": "node tools/build-icons.js",
     "build:showcase": "node tools/build-showcase.js",
     "sync:skills": "node tools/sync-skills.js",
+    "pack:skills": "node tools/pack-skills.js",
     "fonts:preview": "node tools/font-preview.js",
     "check": "npm test && npm run validate && node tools/build-icons.js --check && node tools/build-showcase.js --check && node tools/sync-skills.js --check",
     "editor": "node tools/serve-gallery.js"

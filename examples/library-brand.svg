@@ -30,5 +30,5 @@
       <text x="0" y="38" fill="var(--dt-text)" font-size="24" font-weight="600" font-family="var(--dt-font-display)" letter-spacing="0.08em">CHAKRA PETCH / SPACE GROTESK</text>
       <text x="620" y="38" fill="var(--dt-text-muted)" font-size="13" font-family="var(--dt-font-body)">Inter for reading · IBM Plex Mono for metadata</text>
     </g>
-    <text x="1200" y="666" fill="var(--dt-text-muted)" font-size="10" font-family="var(--dt-font-mono)" text-anchor="end">DARK TECHNICAL · V1.6.0</text>
+    <text x="1200" y="666" fill="var(--dt-text-muted)" font-size="10" font-family="var(--dt-font-mono)" text-anchor="end">DARK TECHNICAL · V1.7.0</text>
   </svg>

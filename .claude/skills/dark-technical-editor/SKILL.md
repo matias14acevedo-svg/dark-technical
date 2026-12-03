@@ -1,6 +1,6 @@
 ---
 name: dark-technical-editor
-description: Build editor-style interfaces for diagrams and organizational charts with the Dark Technical design system: a canvas with selection, drag, resize and connect, a shape library, a properties inspector, slides, undo history, validation and export to JSON, SVG, PNG and interactive HTML. Use when the user asks for a diagram editor, an org chart builder, a canvas tool, or wants to extend the reference editor.
+description: Build editor-style interfaces for diagrams and organizational charts with the Dark Technical design system: a canvas with selection, drag, resize and connect, a shape, icon, chart and table library, text with per-word colour and appear animations, a properties inspector, slides, undo history, validation, English and Spanish, and export to JSON, SVG, PNG, interactive HTML and 1:1, 16:9, 9:16, 3:4 and 4:5 formats. Use when the user asks for a diagram editor, an org chart builder, a canvas tool, or wants to extend the reference editor.
 ---
 
 # Dark Technical — editor interfaces
@@ -33,6 +33,8 @@ Consequences you must keep:
 | Asset | Path |
 |---|---|
 | Reference editor | `editor/index.html`, `editor/editor.css`, `editor/editor.js` |
+| Interface text (English, Spanish) | `editor/i18n.js` |
+| Export formats and ZIP | `src/generator/formats.js`, `src/generator/zip.js` |
 | Editing operations and history | `src/editor/model.js` |
 | Tree layout | `src/generator/layout.js` |
 | Canvas renderer | `src/generator/render.js` (`renderDiagram(spec, { interactive: true })`) |
@@ -52,17 +54,22 @@ Run it with `npm run gallery` (or `npm run editor`) and open `http://localhost:4
 
 | Area | Behaviour |
 |---|---|
-| Library | Every node type as a thumbnail drawn by the real renderer. Click adds the shape at the centre of the view, selected and ready to drag. |
+| Library | Every node type and preset as a thumbnail drawn by the real renderer, with a search box: text styles (heading, paragraph, eyebrow, animated, typewriter), geometry, basic and flow shapes, cards, charts, tables (key-value, data, matrix, RACI, roster), connectors, system shapes, notes and windows. Click adds the item at the centre of the view, selected and ready to drag. |
+| Connectors | Fourteen connector styles. With a connection selected, a click restyles it; with two or more nodes selected, it chains them in selection order; otherwise it becomes the style for new connections. |
+| Icons | The whole registry with search and a category filter. With one node selected, a click sets its icon; otherwise it adds an icon node. |
 | Canvas | Click selects, Shift-click adds to the selection, drag moves on an 8 px grid, the corner handle resizes, the side handle draws a connection to another node, dragging empty space pans, the wheel zooms at the pointer. |
-| Inspector | Fields for the selected node, connection, several nodes, or the diagram. Text, type, icon, accent, hover text, facts, link, position and size; arrowhead, motion, sides and line style for connections. |
+| Inspector | Fields for the selected node, connection, several nodes, or the diagram. Text, type, icon, accent, hover text, facts, link, position and size, appear on entry and delay; fields per type (text style, chart values, table grid, people); arrowhead, heads at, motion, sides and line style for connections; page format for the diagram. |
+| Words | For a text node: pick words or sentences as chips, then set their colour (the eight palette colours) and weight; Select all and Clear style. Saved as `marks`. Below, how the text appears: by word, sentence, line or letter, with effect, step and delay. |
+| Play | Plays every animation of the document on the canvas once (`P`), then returns to the static view used for editing. |
 | Slides | Add, rename, reorder and delete slides; set a slide's focus from the current selection; the canvas outlines the focus of the open slide. |
 | Org charts | “Add report” places a card under the selected one with a reporting line. “Tidy” arranges the hierarchy as a centred tree. |
 | History | Undo and redo of every change. The document is saved in the browser between visits. |
 | Status bar | Valid or the number of problems (click to list them), selection, pointer position. |
 | Open | A JSON file from disk, or one of the bundled examples. |
-| Export | JSON specification, SVG, PNG, and the interactive HTML page. Preview opens that page in a new tab. |
+| Export | JSON specification, SVG, PNG, and the interactive HTML page. SVG and PNG in the original size or fitted to 1:1, 16:9, 9:16, 3:4 or 4:5, and one ZIP with every format as SVG and PNG. Preview opens the interactive page in a new tab. |
+| Language | English or Spanish, switched in the toolbar and remembered. Default node labels follow the language; text the person typed never changes. |
 
-Keyboard: `Ctrl Z` / `Ctrl Shift Z` undo and redo, `Ctrl D` duplicate, `Ctrl A` select all, `Ctrl S` save the JSON, `Delete` remove, arrows move by 8 px (`Shift` by 40), `+` `−` `0` zoom and fit, `Esc` clear.
+Keyboard: `Ctrl Z` / `Ctrl Shift Z` undo and redo, `Ctrl D` duplicate, `Ctrl A` select all, `Ctrl S` save the JSON, `Delete` remove, arrows move by 8 px (`Shift` by 40), `+` `−` `0` zoom and fit, `P` play, `Esc` clear.
 
 ## Workflow
 
@@ -87,6 +94,8 @@ Keyboard: `Ctrl Z` / `Ctrl Shift Z` undo and redo, `Ctrl D` duplicate, `Ctrl A` 
 - **Text from the document is never markup.** Build DOM nodes or set `textContent`; the only markup injected is what the library renders from a validated specification.
 - **Opening a file is untrusted input.** Parse it, validate it, and show the problems. Do not run anything from it.
 - **Facts stay the user's.** Starter content in a new node is a placeholder (“New role”), never invented data.
+- **Every interface string is translated.** A new label, title or toast goes into both dictionaries in `editor/i18n.js` with the same key; tests check that English and Spanish have the same keys.
+- **Edit static, play on demand.** The canvas renders the specification without motion so nodes can be picked; animations play only from Play and in the exports.
 
 ## Extending: three common requests
 
@@ -127,8 +136,12 @@ The framing camera, the layered `Esc` key and the export menu follow interaction
 
 ## Agent compatibility
 
-- Codex: `.agents/skills/dark-technical-editor/SKILL.md`
-- Claude Code: `.claude/skills/dark-technical-editor/SKILL.md`
-- OpenCode: `.opencode/skills/dark-technical-editor/SKILL.md`
+| Agent | Reads this skill from |
+|---|---|
+| Codex, Gemini CLI, Cursor, GitHub Copilot, Amp, goose, Windsurf, Kiro, Factory, Roo | `.agents/skills/dark-technical-editor/SKILL.md` (canonical) |
+| Claude Code, Cline | `.claude/skills/dark-technical-editor/SKILL.md` |
+| OpenCode | `.opencode/skills/dark-technical-editor/SKILL.md` |
+| GitHub Copilot in VS Code | `.github/skills/dark-technical-editor/SKILL.md` |
+| Claude.ai and the Claude apps, ChatGPT, the OpenAI API | upload `dist/skills/dark-technical-editor.zip`, built by `npm run pack:skills` |
 
-The copies are mirrors. Edit the canonical `.agents` copy and run `npm run sync:skills`.
+The copies are mirrors. Edit the canonical `.agents` copy and run `npm run sync:skills`; never edit the mirrors by hand. Outside the repository, an uploaded skill still teaches the rules; the components and the generator need the repository.

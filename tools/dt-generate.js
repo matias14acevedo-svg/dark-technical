@@ -7,6 +7,7 @@ import { renderInteractive } from "../src/generator/interactive.js";
 import { validateSpec } from "../src/generator/validate.js";
 import { embedFonts } from "../src/generator/fonts.js";
 import { fontCovers, getFont } from "../src/svg/fonts.js";
+import { formatIds, formatSlug } from "../src/generator/formats.js";
 
 const args = process.argv.slice(2);
 const input = args.find((arg) => !arg.startsWith("--"));
@@ -14,10 +15,21 @@ const outIndex = args.indexOf("--out");
 const out = outIndex >= 0 ? args[outIndex + 1] : null;
 const interactive = args.includes("--interactive");
 const format = args.includes("--svg") ? "svg" : "html";
+const frameIndex = args.indexOf("--format");
+const frameArg = frameIndex >= 0 ? args[frameIndex + 1] : null;
+const frames = frameArg === "all" ? formatIds : frameArg ? frameArg.split(",") : [null];
 
 if (!input) {
-  console.error("Uso: npm run generate -- <archivo.json> [--svg | --interactive] [--out archivo]");
+  console.error("Uso: npm run generate -- <archivo.json> [--svg | --interactive] [--format 1:1|16:9|9:16|3:4|4:5|all] [--out archivo]");
   process.exit(2);
+}
+const unknown = frames.filter((frame) => frame !== null && !formatIds.includes(frame));
+if (unknown.length) {
+  console.error(`Error: formato desconocido "${unknown.join(", ")}". Usa ${formatIds.join(", ")} o all.`);
+  process.exit(2);
+}
+if (interactive && frameArg) {
+  console.error("Aviso: la página interactiva se adapta a la pantalla; --format se aplica solo a SVG y HTML estático.");
 }
 
 try {
@@ -53,15 +65,20 @@ try {
     }
   }
 
-  const options = { fontFace: fonts.css };
-  const content = interactive
-    ? renderInteractive(spec, options)
-    : format === "svg" ? renderDiagram(spec, options) : renderHtml(spec, options);
-  const suffix = interactive ? ".interactive.html" : `.${format}`;
-  const destination = out || path.join("dist", `${path.basename(input, path.extname(input))}${suffix}`);
-  fs.mkdirSync(path.dirname(destination), { recursive: true });
-  fs.writeFileSync(destination, content);
-  console.log(`Generado: ${destination}`);
+  const base = path.basename(input, path.extname(input));
+  for (const frame of interactive ? [null] : frames) {
+    const options = { fontFace: fonts.css, format: frame };
+    const content = interactive
+      ? renderInteractive(spec, { fontFace: fonts.css })
+      : format === "svg" ? renderDiagram(spec, options) : renderHtml(spec, options);
+    const suffix = interactive ? ".interactive.html" : `${frame ? `.${formatSlug(frame)}` : ""}.${format}`;
+    const destination = out && frames.length === 1
+      ? out
+      : path.join(out ? path.dirname(out) : "dist", `${base}${suffix}`);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.writeFileSync(destination, content);
+    console.log(`Generado: ${destination}`);
+  }
 } catch (error) {
   console.error(`Error: ${error.message}`);
   process.exit(1);

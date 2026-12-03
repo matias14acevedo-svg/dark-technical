@@ -761,6 +761,26 @@ export const motionStyles = `
   }
 `.replace(/\s+/g, " ").trim();
 
+/**
+ * Appear animations for rich text (see `richText` in text.js). Added to a
+ * document only when it uses them, so other outputs are unchanged.
+ * Word, sentence and letter units animate `fill-opacity` and `fill`, which
+ * SVG applies to `<tspan>`; the rise effect lifts the whole line.
+ */
+export const textMotionStyles = `
+  @keyframes dt-text-fade { from { fill-opacity: 0; } }
+  @keyframes dt-text-ink { from { fill: var(--dt-line); fill-opacity: 0.25; } }
+  @keyframes dt-text-type { from { fill-opacity: 0; } to { fill-opacity: 0; } }
+  @keyframes dt-text-rise { from { opacity: 0; transform: translateY(10px); } }
+  .dt-anim-text-fade { animation: dt-text-fade 0.5s ease-out both; }
+  .dt-anim-text-ink { animation: dt-text-ink 0.8s ease-out both; }
+  .dt-anim-text-type { animation: dt-text-type 0.01s steps(1, end) backwards; }
+  .dt-anim-text-rise { animation: dt-text-rise 0.6s cubic-bezier(0.2, 0, 0, 1) both; }
+  @media (prefers-reduced-motion: reduce) {
+    .dt-anim-text, .dt-anim-text-rise { animation: none !important; }
+  }
+`.replace(/\s+/g, " ").trim();
+
 export function svg(content, {
   width = 960,
   height = 540,
@@ -794,6 +814,6 @@ export function svg(content, {
     ${fontFace}
     text{font-kerning:normal}
   `.replace(/\s+/g, " ").trim();
-  const motion = source.includes("dt-anim-") ? motionStyles : "";
+  const motion = source.includes("dt-anim-") ? motionStyles + (source.includes("dt-anim-text") ? textMotionStyles : "") : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="${prefix}-title ${prefix}-desc"${className ? ` class="${escapeXml(className)}"` : ""}><title id="${prefix}-title">${escapeXml(title)}</title><desc id="${prefix}-desc">${escapeXml(description)}</desc><defs>${markerDefs}</defs><style>${style}${motion}</style><rect width="100%" height="100%" fill="${background}"/>${scoped}</svg>`;
 }

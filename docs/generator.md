@@ -7,6 +7,7 @@ The generator renders a JSON specification to a standalone SVG or HTML page. It 
 ```bash
 npm run generate -- examples/flowchart-advanced.json
 npm run generate -- examples/architecture-advanced.json --svg --out dist/architecture.svg
+npm run generate -- examples/content-kit.json --svg --format all
 ```
 
 | Flag | Meaning |
@@ -14,6 +15,7 @@ npm run generate -- examples/architecture-advanced.json --svg --out dist/archite
 | positional path | JSON specification (required) |
 | `--svg` | output SVG instead of HTML |
 | `--interactive` | output one interactive HTML page: hover details, search, zoom, slides and exports |
+| `--format <id>` | fit into `1:1` (1080×1080), `16:9` (1920×1080), `9:16` (1080×1920), `3:4` (1080×1440) or `4:5` (1080×1350); a comma list or `all` writes `dist/<name>.<1x1>.svg` and so on. Static SVG and HTML only |
 | `--out <path>` | explicit output path |
 
 Defaults: HTML output, `dist/<name>.html`. With `--interactive`, `dist/<name>.interactive.html`.
@@ -114,6 +116,14 @@ The CLI validates the specification before rendering. An invalid spec prints one
 - **window** — a macOS or Windows frame. `label` is the title and `subtitle` a centred caption. List it before the nodes drawn inside it.
 - **terminal** — a window with prompt lines. `label` is the title.
 - **table** — a key-value sheet. `label` is the title; size it as `height ≈ 34 + 28 × rows`.
+- **text** — a text block with colour and weight per word or sentence (`marks`) and an optional appear animation (`textMotion`: by word, sentence, line or letter; fade, rise, ink or type).
+- **geometry** — `ellipse`, `circle`, `square`, `triangle`, `right-triangle`, `diamond`, `pentagon`, `star`, `cross`, `ring`, `semicircle` and `line-arrow` (with `direction`). Plain shapes without a catalogue meaning.
+- **icon** — one registry icon as a `tile`, `badge` or `plain` glyph; `caption: true` prints the label.
+- **chart** — `bar`, `line`, `area`, `donut` or `progress` from `values`, `labels`, `max` and `center`.
+- **data-table**, **matrix**, **raci** — grid tables from `columns` and `data`; `highlight` stresses a row; `legend` adds the RACI key.
+- **roster** — a team from `people` (`name`, `role`, `team`, `location`, `status`, `lead`).
+
+Every field, with defaults and examples, is in the skill reference [`generator.md`](../.agents/skills/dark-technical/references/generator.md#content-nodes). `examples/content-kit.json` uses each content node.
 
 ### Windows and terminals
 
@@ -291,7 +301,10 @@ if (!ok) throw new Error(errors.join("; "));
 const svg = renderDiagram(spec);
 const html = renderHtml(spec);
 const points = routeEdge(fromNode, toNode, { fromPort: "right", toPort: "left" });
+const story = renderDiagram(spec, { format: "9:16" }); // renderHtml takes { format } too
 ```
+
+`format` scales the whole canvas to fit the frame, centred and unstretched, with a margin of 4 % of the shorter side (`padding` in pixels overrides it). `fitToFormat` and `exportFormats` are in `src/generator/formats.js`.
 
 `routeEdge` accepts node boxes `{ x, y, width, height }` and optional `points`. It returns an array of `[x, y]` coordinates.
 

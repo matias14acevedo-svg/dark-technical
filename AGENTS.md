@@ -4,12 +4,12 @@ When generating or editing diagrams with this repository:
 
 1. Read the canonical skill at `.agents/skills/dark-technical/SKILL.md`. For an interactive page read `.agents/skills/dark-technical-interactive/SKILL.md` as well; for an editor-style interface, `.agents/skills/dark-technical-editor/SKILL.md`.
 2. Use the design tokens in `assets/tokens/tokens.json` and `assets/css/tokens.css`.
-3. Prefer reusable components from `src/svg/index.js`; use `icons.js` for the 162-icon set, `shapes.js` for flowchart shapes, `tables.js` for matrices and rosters, `windows.js` for windows and terminals, and `charts.js` for statistical charts.
+3. Prefer reusable components from `src/svg/index.js`; use `icons.js` for the 162-icon set, `shapes.js` for flowchart shapes, `tables.js` for matrices and rosters, `windows.js` for windows and terminals, `charts.js` for statistical charts, `text.js` for text with coloured words and appear animations, and `geometry.js` for plain geometric shapes.
 4. Use the skill templates in `.agents/skills/dark-technical/templates/` and the JSON templates in `templates/` as structural starting points, not rigid layouts.
 5. Keep connectors orthogonal and attach them to node borders.
 6. Keep labels editable, escaped, and readable; never invent facts, metrics, or reporting lines.
 7. Run `npm run check` after changing generators, components, templates, examples, or the skill.
-8. Edit skills only under `.agents/skills/`, then run `npm run sync:skills`. The `.claude` and `.opencode` copies are mirrors.
+8. Edit skills only under `.agents/skills/`, then run `npm run sync:skills`. The `.claude`, `.opencode` and `.github/skills` copies are mirrors. `npm run pack:skills` builds the upload ZIPs for chat apps.
 9. Do not add npm dependencies.
 10. Chakra Petch is the display face and is bundled under the SIL Open Font License 1.1. Keep `assets/fonts/chakra-petch/OFL.txt` with the font files; do not add commercial fonts such as Neurona.
 11. Lazenby Computer is the tech face and is bundled under CC BY-SA 4.0. Keep `assets/fonts/lazenby-computer/LICENSE.txt` with the font files and credit the author where the font is embedded.
@@ -20,3 +20,5 @@ When generating or editing diagrams with this repository:
 16. The interactive runtime in `src/interactive/runtime.js` is one self-contained function that is inlined into the page: no imports, no network calls, no markup built from data.
 17. In the editor, every change to a document is a pure function in `src/editor/model.js` with a test. The interface never draws nodes itself and never stores view state in the specification.
 18. Do not restyle or restructure the existing gallery pages when adding a tool. A new tool is a new folder that reuses the tokens and the registry icons.
+19. Every editor interface string lives in `editor/i18n.js`, in English and Spanish under the same key.
+20. Text colours and marks use palette ids only; text motion ends on the complete text and stops under `prefers-reduced-motion`.

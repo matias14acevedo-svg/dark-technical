@@ -7,7 +7,7 @@ npm run generate -- examples/org-chart-interactive.json --interactive
 # dist/org-chart-interactive.interactive.html
 ```
 
-Any specification works. A diagram without hover text still gets names, types, connections, search, zoom, automatic slides and exports.
+Any specification works. A diagram without hover text still gets names, types, connections, search, zoom, automatic slides and exports. Text nodes keep their appear animations on the page. The page fills the browser window, so `--format` does not apply to it; use `--svg --format` or the editor for 1:1, 16:9, 9:16, 3:4 and 4:5 files.
 
 ## What the page does
 

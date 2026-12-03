@@ -3,35 +3,69 @@
 // A thin interface over three pure modules: the renderer draws the canvas from
 // the specification, `src/editor/model.js` changes the specification, and
 // `validateSpec` reports on it. The editor itself only keeps view state:
-// selection, camera, and the gesture in progress.
-import { renderDiagram } from "../src/generator/render.js";
+// selection, camera, the gesture in progress, and the interface language.
+import { renderDiagram, buildSequence } from "../src/generator/render.js";
 import { renderInteractive, slugify } from "../src/generator/interactive.js";
-import { validateSpec, nodeTypes, edgePorts } from "../src/generator/validate.js";
+import {
+  validateSpec, nodeTypes, edgePorts, chartKinds, iconVariants, textFontNames, textColorIds, textWeights,
+  textAligns, textValigns, textMotionUnits, textEffectIds,
+} from "../src/generator/validate.js";
 import { layoutTree } from "../src/generator/layout.js";
-import { iconInline, iconNames } from "../src/svg/icons.js";
-import { arrowheadShapes, connectorMotions } from "../src/svg/components.js";
-import { shapeCatalog } from "../src/svg/shapes.js";
+import { exportFormats, fitToFormat, formatSlug, getFormat } from "../src/generator/formats.js";
+import { createZip } from "../src/generator/zip.js";
+import { iconInline, iconNames, iconCategories, findIcons } from "../src/svg/icons.js";
+import { arrowheadShapes, connectorMotions, connector, palette, svg as svgDocument, theme } from "../src/svg/components.js";
+import { shapeCatalog, shapeDirections } from "../src/svg/shapes.js";
+import { geometryIds } from "../src/svg/geometry.js";
+import { resolveMarks, textColors, textMotionDuration, textSentences, textWords } from "../src/svg/text.js";
 import { fontFaceRule, getFont } from "../src/svg/fonts.js";
 import * as M from "../src/editor/model.js";
+import { getLang, labelOf, languages, nameOf, setLang, t, translatePage } from "./i18n.js";
 
 const STORAGE = "dark-technical-editor:spec";
+const FORMAT_STORE = "dark-technical-editor:format";
 const SVG_NS = "http://www.w3.org/2000/svg";
 const EXAMPLES = [
-  ["org-chart-interactive.json", "Interactive organization"],
-  ["org-chart-advanced.json", "Technology organization"],
-  ["flowchart-shapes.json", "Access request flow"],
-  ["architecture-advanced.json", "Platform architecture"],
-  ["er-diagram.json", "Entity relationships"],
-  ["terminal-windows.json", "Terminal windows"],
+  "org-chart-interactive.json",
+  "content-kit.json",
+  "org-chart-advanced.json",
+  "flowchart-shapes.json",
+  "architecture-advanced.json",
+  "er-diagram.json",
+  "terminal-windows.json",
 ];
+const preset = (key) => `preset:${key}`;
 const PALETTE = [
-  ["Basic", ["rect", "decision", "event", "database", "hexagon"]],
-  ["Cards", ["person", "service", "metric", "entity", "table"]],
-  ["Flow", shapeCatalog.filter((shape) => shape.family === "flow").map((shape) => shape.id)],
-  ["System", shapeCatalog.filter((shape) => shape.family === "system").map((shape) => shape.id)],
-  ["Notes and people", shapeCatalog.filter((shape) => ["annotation", "people"].includes(shape.family)).map((shape) => shape.id)],
-  ["Windows", ["window", "terminal"]],
+  ["text", ["text-heading", "text-subheading", "text-paragraph", "text-eyebrow", "text-animated", "text-typewriter"].map(preset)],
+  ["geometry", geometryIds],
+  ["basic", ["rect", "decision", "event", "database", "hexagon"]],
+  ["cards", ["person", "service", "metric", "entity", "icon"]],
+  ["charts", ["chart-bar", "chart-line", "chart-area", "chart-donut", "chart-progress"].map(preset)],
+  ["tables", ["table", "data-table", "matrix", "raci", "roster"]],
+  ["connectors", null],
+  ["flow", shapeCatalog.filter((shape) => shape.family === "flow").map((shape) => shape.id)],
+  ["system", shapeCatalog.filter((shape) => shape.family === "system").map((shape) => shape.id)],
+  ["notes", shapeCatalog.filter((shape) => ["annotation", "people"].includes(shape.family)).map((shape) => shape.id)],
+  ["windows", ["window", "terminal"]],
 ];
+/** Connection styles offered in the library. */
+const CONNECTORS = [
+  ["edge-flow", {}],
+  ["edge-line", { arrow: false }],
+  ["edge-dashed", { dashed: true }],
+  ["edge-both", { arrow: "both" }],
+  ["edge-async", { dashed: true, arrow: "open" }],
+  ["edge-inherit", { arrow: "triangle-open" }],
+  ["edge-compose", { arrow: "diamond" }],
+  ["edge-aggregate", { arrow: "diamond-open" }],
+  ["edge-er", { arrow: { start: "one-only", end: "one-many" } }],
+  ["edge-blocked", { arrow: "cross", dashed: true }],
+  ["edge-active", { accent: true, animate: "flow" }],
+  ["edge-travel", { animate: "travel" }],
+  ["edge-draw", { animate: "draw" }],
+  ["edge-pulse", { accent: true, animate: "pulse" }],
+];
+const STYLE_KEYS = ["arrow", "dashed", "accent", "animate"];
 
 const $ = (selector, scope = document) => scope.querySelector(selector);
 const $$ = (selector, scope = document) => Array.from(scope.querySelectorAll(selector));
@@ -49,6 +83,7 @@ function svgEl(tag, attributes = {}) {
 const icon = (name, size = 16) => iconInline(name, { size, tone: "mono" });
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const number = (value, fallback) => (Number.isFinite(Number(value)) ? Number(value) : fallback);
+const clone = (value) => JSON.parse(JSON.stringify(value));
 
 const host = $(".ed-canvas");
 const stage = $(".ed-stage");
@@ -64,6 +99,14 @@ function load() {
   }
   return null;
 }
+function loadFormat() {
+  try {
+    const saved = window.localStorage.getItem(FORMAT_STORE);
+    return getFormat(saved) ? saved : null;
+  } catch (error) {
+    return null;
+  }
+}
 
 const history = M.createHistory(load() || M.emptySpec());
 const ui = {
@@ -76,6 +119,10 @@ const ui = {
   gesture: null,
   wire: null,
   added: 0,
+  playing: false,
+  format: loadFormat(),
+  connector: CONNECTORS[0],
+  words: { node: null, unit: "word", picked: new Set() },
 };
 const current = () => ui.draft || history.current();
 const grid = () => (ui.snap ? M.GRID : 1);
@@ -92,7 +139,7 @@ function toast(message) {
   note.textContent = message;
   note.hidden = false;
   window.clearTimeout(toast.timer);
-  toast.timer = window.setTimeout(() => { note.hidden = true; }, 2000);
+  toast.timer = window.setTimeout(() => { note.hidden = true; }, 2200);
 }
 
 function commit(next) {
@@ -159,7 +206,7 @@ function toDiagram(clientX, clientY) {
 // ── Canvas ────────────────────────────────────────────────────────────────
 function renderCanvas() {
   const spec = current();
-  stage.innerHTML = renderDiagram(M.staticSpec(spec), { interactive: true });
+  stage.innerHTML = renderDiagram(ui.playing ? spec : M.staticSpec(spec), { interactive: true });
   const svg = stage.firstElementChild;
   svg.removeAttribute("width");
   svg.removeAttribute("height");
@@ -169,6 +216,14 @@ function renderCanvas() {
   for (const edge of $$("[data-edge]", svg)) {
     const line = $("polyline", edge);
     if (line) edge.append(svgEl("polyline", { class: "ed-hit", points: line.getAttribute("points") }));
+  }
+  // Text and free-standing lines are hard to grab by their glyphs alone.
+  for (const nodeEl of $$("[data-node]", svg)) {
+    const node = nodeById(nodeEl.getAttribute("data-node"));
+    if (node && ["text", "line-arrow", "icon"].includes(node.type)) {
+      const box = boxOf(node);
+      nodeEl.prepend(svgEl("rect", { class: "ed-grab", x: box.x, y: box.y, width: box.w, height: box.h }));
+    }
   }
   svg.append(svgEl("g", { class: "ed-overlay" }));
   if (!ui.view) ui.view = pageView();
@@ -212,6 +267,38 @@ function drawOverlay() {
   if (ui.wire) overlay.append(svgEl("path", { class: "ed-wire", d: `M${ui.wire.from.x} ${ui.wire.from.y} L${ui.wire.to.x} ${ui.wire.to.y}` }));
 }
 
+// ── Playback: run the animations once on the canvas ───────────────────────
+function motionLength(spec) {
+  const nodes = spec.nodes || [];
+  const edges = spec.edges || [];
+  const sequence = buildSequence(nodes, edges, spec.motion);
+  let end = 0;
+  let loops = false;
+  for (const node of nodes) {
+    const base = number(node.delay, sequence ? sequence.nodeDelay(node.id) : 0);
+    if (sequence || node.animate === "reveal") end = Math.max(end, base + 0.7);
+    if (node.textMotion) end = Math.max(end, base + textMotionDuration(node.label, node.textMotion));
+    if (node.typing) end = Math.max(end, base + 5);
+  }
+  for (const edge of edges) {
+    if (!edge.animate && !sequence) continue;
+    if (["flow", "dash", "pulse", "travel", "node"].includes(edge.animate)) loops = true;
+    end = Math.max(end, number(edge.delay, 0) + number(edge.duration, 4.6));
+  }
+  return loops ? Math.max(end, 4) : end;
+}
+function play() {
+  const length = motionLength(history.current());
+  if (!length) return toast(t("toast.noMotion"));
+  ui.playing = true;
+  renderCanvas();
+  window.clearTimeout(play.timer);
+  play.timer = window.setTimeout(() => {
+    ui.playing = false;
+    renderCanvas();
+  }, (length + 0.8) * 1000);
+}
+
 // ── Inspector ─────────────────────────────────────────────────────────────
 const terminalText = (lines) => (lines || []).map((line) => (typeof line === "string" ? line : line.command !== undefined ? `$ ${line.command}` : line.banner !== undefined ? `# ${line.banner}` : line.text || "")).join("\n");
 function parseTerminal(text) {
@@ -222,101 +309,202 @@ function parseTerminal(text) {
   });
 }
 
+/** Read any accepted `arrow` value as a head shape and where it sits. */
+function arrowParts(arrow) {
+  if (arrow === false || arrow === "none") return { shape: "triangle", at: "none" };
+  if (arrow === undefined || arrow === null || arrow === true) return { shape: "triangle", at: "end" };
+  if (typeof arrow === "string") {
+    if (["both", "start", "end"].includes(arrow)) return { shape: "triangle", at: arrow };
+    return { shape: arrowheadShapes.includes(arrow) ? arrow : "triangle", at: "end" };
+  }
+  if ("start" in arrow || "end" in arrow) {
+    if (arrow.start && arrow.end) return { shape: arrow.end, at: "both" };
+    if (arrow.start) return { shape: arrow.start, at: "start" };
+    if (arrow.end) return { shape: arrow.end, at: "end" };
+    return { shape: "triangle", at: "none" };
+  }
+  return { shape: arrow.shape || "triangle", at: arrow.at || "end" };
+}
+function arrowValue(shape, at) {
+  if (at === "none") return false;
+  if (at === "end") return shape === "triangle" ? undefined : shape;
+  if (shape === "triangle") return at;
+  return { shape, at };
+}
+
+const options = (values, label) => values.map((value) => [String(value), label(value)]);
+const weightName = { 400: "opt.regular", 500: "opt.medium", 600: "opt.semibold", 700: "opt.bold" };
+const unitName = { word: "opt.byWord", sentence: "opt.bySentence", line: "opt.byLine", letter: "opt.byLetter" };
+const alignName = { start: "opt.textStart", middle: "opt.textMiddle", end: "opt.textEnd" };
+const paletteName = (id) => (palette.find((item) => item.id === id) || {}).name || id;
+
+function nodeFields(node) {
+  const type = node.type || "rect";
+  const typeOptions = nodeTypes.map((item) => [item, nameOf(item)]).sort((a, b) => a[1].localeCompare(b[1], getLang()));
+  const fields = [];
+  if (type === "text") {
+    fields.push([t("f.text"), "label", node.label || "", { type: "textarea" }]);
+  } else {
+    fields.push([t("f.label"), "label", node.label || ""]);
+    if (!["line-arrow", "icon"].includes(type)) fields.push([t("f.subtitle"), "subtitle", node.subtitle || ""]);
+  }
+  if (type === "service") fields.push([t("f.technology"), "technology", node.technology || ""]);
+  fields.push([t("f.type"), "type", type, { type: "select", options: typeOptions }]);
+  if (!["text", "line-arrow", "chart", "data-table", "matrix", "raci", "roster"].includes(type)) {
+    fields.push([t("f.icon"), "icon", node.icon || "", { list: "ed-icons" }]);
+  }
+  if (type !== "text") fields.push([t("f.accent"), "accent", Boolean(node.accent), { type: "checkbox" }]);
+
+  if (type === "text") {
+    const motion = typeof node.textMotion === "string" ? { by: node.textMotion } : node.textMotion || {};
+    fields.push(
+      [t("f.size"), "size", number(node.size, 18), { type: "number", half: true, min: 6 }],
+      [t("f.weight"), "weight", String(node.weight || 500), { type: "select", half: true, options: options(textWeights, (value) => t(weightName[value])) }],
+      [t("f.font"), "font", node.font || "body", { type: "select", options: options(textFontNames, (value) => t(`font.${value}`)) }],
+      [t("f.color"), "color", node.color || "text", { type: "select", half: true, options: options(textColorIds, paletteName) }],
+      [t("f.align"), "align", node.align || "start", { type: "select", half: true, options: options(textAligns, (value) => t(alignName[value])) }],
+      [t("f.valign"), "valign", node.valign || "top", { type: "select", half: true, options: options(textValigns, (value) => t(`opt.${value}`)) }],
+      [t("f.lineHeight"), "lineHeight", number(node.lineHeight, 1.3), { type: "number", half: true, min: 0.8, step: 0.05 }],
+      [t("f.tracking"), "tracking", number(node.tracking, 0), { type: "number", half: true, step: 0.01 }],
+      [t("f.uppercase"), "uppercase", Boolean(node.uppercase), { type: "checkbox" }],
+      ["rule"],
+      ["custom", "words"],
+      ["rule"],
+      [t("f.motionBy"), "motion-by", motion.by || "", { type: "select", options: [["", t("opt.none")], ...options(textMotionUnits, (value) => t(unitName[value]))] }],
+    );
+    if (motion.by) {
+      fields.push(
+        [t("f.motionEffect"), "motion-effect", motion.effect || (motion.by === "letter" ? "type" : "fade"), { type: "select", options: options(textEffectIds, (value) => t(`effect.${value}`)) }],
+        [t("f.motionStep"), "motion-step", number(motion.step, { word: 0.12, sentence: 0.7, line: 0.4, letter: 0.035 }[motion.by]), { type: "number", half: true, min: 0.01, step: 0.01 }],
+        [t("f.delay"), "motion-delay", number(motion.delay, 0), { type: "number", half: true, min: 0, step: 0.1 }],
+      );
+    }
+  }
+  if (type === "icon") {
+    fields.push(
+      [t("f.variant"), "variant", node.variant || "tile", { type: "select", options: options(iconVariants, (value) => t(`opt.${value}`)) }],
+      [t("f.caption"), "caption", Boolean(node.caption), { type: "checkbox" }],
+    );
+  }
+  if (type === "chart") {
+    const kind = node.chart || "bar";
+    fields.push(
+      [t("f.chart"), "chart", kind, { type: "select", options: options(chartKinds, (value) => t(`chart.${value}`)) }],
+      [t("f.values"), "values", M.formatValues(node.values), { type: "textarea", kind: "values" }],
+      [t("f.labels"), "labels", M.formatList(node.labels), { kind: "list" }],
+    );
+    if (kind === "progress") fields.push([t("f.max"), "max", number(node.max, 100), { type: "number", min: 0 }]);
+    if (kind === "donut") fields.push([t("f.center"), "center", node.center === undefined ? "" : String(node.center)]);
+  }
+  if (["data-table", "matrix", "raci"].includes(type)) {
+    const hint = type === "matrix" ? "f.gridMatrix" : type === "raci" ? "f.gridRaci" : "f.grid";
+    fields.push([t(hint), "grid", M.formatGrid(node.columns, node.data), { type: "textarea", kind: "grid", tall: true }]);
+    if (type === "matrix") fields.push([t("f.highlight"), "highlight", Number.isInteger(node.highlight) ? node.highlight + 1 : 0, { type: "number", min: 0 }]);
+    if (type === "raci") fields.push([t("f.legend"), "legend", Boolean(node.legend), { type: "checkbox" }]);
+  }
+  if (type === "roster") fields.push([t("f.people"), "people", M.formatPeople(node.people), { type: "textarea", kind: "people", tall: true }]);
+  if (type === "window" || type === "terminal") fields.push([t("f.system"), "os", node.os || "macos", { type: "select", options: [["macos", "macOS"], ["windows", "Windows"]] }]);
+  if (type === "terminal") {
+    fields.push([t("f.lines"), "lines", terminalText(node.lines), { type: "textarea", kind: "terminal" }]);
+    fields.push([t("f.typing"), "typing", Boolean(node.typing), { type: "checkbox" }]);
+  }
+  if (type === "table") fields.push([t("f.rows"), "rows", M.formatDetails(node.rows), { type: "textarea", kind: "details" }]);
+  if (type === "block-arrow" || type === "line-arrow") {
+    fields.push([t("f.direction"), "direction", node.direction || "right", { type: "select", options: options(shapeDirections, (value) => (value === "both" ? t("opt.both") : t(`opt.${value}`))) }]);
+  }
+  if (type === "bracket") fields.push([t("f.side"), "side", node.side || "left", { type: "select", options: [["left", t("opt.left")], ["right", t("opt.right")]] }]);
+  fields.push(
+    ["rule"],
+    [t("f.reveal"), "animate", node.animate === "reveal", { type: "checkbox" }],
+    [t("f.delay"), "delay", number(node.delay, 0), { type: "number", min: 0, step: 0.1 }],
+    ["rule"],
+    [t("f.info"), "info", node.info || "", { type: "textarea" }],
+    [t("f.details"), "details", M.formatDetails(node.details), { type: "textarea", kind: "details" }],
+    [t("f.link"), "href", node.href || "", { placeholder: "https://" }],
+    ["rule"],
+    ["X", "x", number(node.x, 0), { type: "number", half: true }],
+    ["Y", "y", number(node.y, 0), { type: "number", half: true }],
+    [t("f.width"), "width", boxOf(node).w, { type: "number", half: true, min: 24 }],
+    [t("f.height"), "height", boxOf(node).h, { type: "number", half: true, min: 24 }],
+    [t("f.id"), "id", node.id],
+  );
+  return fields;
+}
+
 function inspectorModel() {
   const spec = current();
   if (ui.edge !== null && (spec.edges || [])[ui.edge]) {
     const edge = spec.edges[ui.edge];
-    const arrow = edge.arrow === false ? "none" : typeof edge.arrow === "string" ? edge.arrow : "";
+    const head = arrowParts(edge.arrow);
     return {
       scope: "edge",
       id: String(ui.edge),
-      heading: "Connection",
+      heading: t("insp.connection"),
       hint: `${(nodeById(edge.from) || {}).label || edge.from} → ${(nodeById(edge.to) || {}).label || edge.to}`,
       fields: [
-        ["Label", "label", edge.label || ""],
-        ["Details on hover", "info", edge.info || "", { type: "textarea" }],
-        ["Arrowhead", "arrow", arrow, { type: "select", options: [["", "Triangle (default)"], ["none", "None"], ...arrowheadShapes.filter((shape) => shape !== "triangle").map((shape) => [shape, shape])] }],
-        ["Motion", "animate", edge.animate || "", { type: "select", options: [["", "None"], ...connectorMotions.map((motion) => [motion.id, motion.label])] }],
-        ["From side", "fromPort", edge.fromPort || "auto", { type: "select", options: edgePorts.map((port) => [port, port]), half: true }],
-        ["To side", "toPort", edge.toPort || "auto", { type: "select", options: edgePorts.map((port) => [port, port]), half: true }],
-        ["Dashed line", "dashed", Boolean(edge.dashed), { type: "checkbox" }],
-        ["Accent (active path)", "accent", Boolean(edge.accent), { type: "checkbox" }],
+        [t("f.label"), "label", edge.label || ""],
+        [t("f.info"), "info", edge.info || "", { type: "textarea" }],
+        [t("f.arrow"), "arrow", head.shape, { type: "select", half: true, options: arrowheadShapes.map((shape) => [shape, nameOf(`head-${shape}`, shape.replace(/-/g, " "))]) }],
+        [t("f.arrowAt"), "arrowAt", head.at, { type: "select", half: true, options: [["end", t("opt.end")], ["start", t("opt.start")], ["both", t("opt.both")], ["none", t("opt.none")]] }],
+        [t("f.motion"), "animate", edge.animate || "", { type: "select", options: [["", t("opt.none")], ...connectorMotions.map((motion) => [motion.id, nameOf(`motion-${motion.id}`, motion.label)])] }],
+        [t("f.delay"), "delay", number(edge.delay, 0), { type: "number", min: 0, step: 0.1 }],
+        [t("f.fromPort"), "fromPort", edge.fromPort || "auto", { type: "select", options: edgePorts.map((port) => [port, port === "auto" ? t("opt.auto") : t(`opt.${port}`)]), half: true }],
+        [t("f.toPort"), "toPort", edge.toPort || "auto", { type: "select", options: edgePorts.map((port) => [port, port === "auto" ? t("opt.auto") : t(`opt.${port}`)]), half: true }],
+        [t("f.dashed"), "dashed", Boolean(edge.dashed), { type: "checkbox" }],
+        [t("f.edgeAccent"), "accent", Boolean(edge.accent), { type: "checkbox" }],
       ],
-      actions: [["delete", "trash", "Delete connection"]],
+      actions: [["play", "start", t("act.play")], ["delete", "trash", t("act.deleteEdge")]],
     };
   }
   if (ui.selection.size === 1) {
     const node = nodeById([...ui.selection][0]);
-    const type = node.type || "rect";
-    const fields = [
-      ["Label", "label", node.label || ""],
-      ["Subtitle", "subtitle", node.subtitle || ""],
-      ["Type", "type", type, { type: "select", options: nodeTypes.map((item) => [item, item]) }],
-      ["Icon", "icon", node.icon || "", { list: "ed-icons" }],
-      ["Accent", "accent", Boolean(node.accent), { type: "checkbox" }],
-    ];
-    if (type === "service") fields.splice(2, 0, ["Technology", "technology", node.technology || ""]);
-    if (type === "window" || type === "terminal") fields.push(["System", "os", node.os || "macos", { type: "select", options: [["macos", "macOS"], ["windows", "Windows"]] }]);
-    if (type === "terminal") {
-      fields.push(["Lines — “$ ” command, “# ” banner", "lines", terminalText(node.lines), { type: "textarea", kind: "terminal" }]);
-      fields.push(["Type the commands", "typing", Boolean(node.typing), { type: "checkbox" }]);
-    }
-    if (type === "table") fields.push(["Rows — Key: value", "rows", M.formatDetails(node.rows), { type: "textarea", kind: "details" }]);
-    fields.push(
-      ["rule"],
-      ["Details on hover", "info", node.info || "", { type: "textarea" }],
-      ["Facts — Key: value", "details", M.formatDetails(node.details), { type: "textarea", kind: "details" }],
-      ["Link", "href", node.href || "", { placeholder: "https://" }],
-      ["rule"],
-      ["X", "x", number(node.x, 0), { type: "number", half: true }],
-      ["Y", "y", number(node.y, 0), { type: "number", half: true }],
-      ["Width", "width", boxOf(node).w, { type: "number", half: true, min: 24 }],
-      ["Height", "height", boxOf(node).h, { type: "number", half: true, min: 24 }],
-      ["Id", "id", node.id],
-    );
     return {
       scope: "node",
       id: node.id,
-      heading: "Node",
+      heading: nameOf(node.type || "rect"),
       hint: "",
-      fields,
-      actions: [["report", "org-chart", "Add a direct report"], ["duplicate", "copy", "Duplicate"], ["delete", "trash", "Delete"]],
+      fields: nodeFields(node),
+      actions: [["play", "start", t("act.play")], ["report", "org-chart", t("act.report")], ["duplicate", "copy", t("act.duplicate")], ["delete", "trash", t("act.delete")]],
     };
   }
   if (ui.selection.size > 1) {
     return {
       scope: "many",
       id: [...ui.selection].join(","),
-      heading: `${ui.selection.size} nodes`,
-      hint: "Drag to move them together. Arrow keys nudge by one grid step.",
+      heading: t("insp.nodes", { n: ui.selection.size }),
+      hint: t("insp.manyHint"),
       fields: [],
-      actions: [["slide", "list", "New slide from selection"], ["duplicate", "copy", "Duplicate"], ["delete", "trash", "Delete"]],
+      actions: [["slide", "list", t("act.slide")], ["duplicate", "copy", t("act.duplicate")], ["delete", "trash", t("act.delete")]],
     };
   }
   const presentation = spec.presentation || {};
+  const width = number(spec.width, 1100);
+  const height = number(spec.height, 680);
+  const page = exportFormats.find((format) => format.width === width && format.height === height);
   return {
     scope: "diagram",
     id: "diagram",
-    heading: "Diagram",
-    hint: "Select a node or a connection to edit it. Add shapes from the library on the left.",
+    heading: t("insp.diagram"),
+    hint: t("insp.diagramHint"),
     fields: [
-      ["Title", "title", spec.title || ""],
-      ["Description", "description", spec.description || "", { type: "textarea" }],
-      ["Width", "width", number(spec.width, 1100), { type: "number", half: true, min: 200 }],
-      ["Height", "height", number(spec.height, 680), { type: "number", half: true, min: 200 }],
-      ["Interface language", "lang", spec.lang || "en", { type: "select", options: [["en", "English"], ["es", "Español"]] }],
+      [t("f.title"), "title", spec.title || ""],
+      [t("f.description"), "description", spec.description || "", { type: "textarea" }],
+      [t("f.page"), "page", page ? page.id : "", { type: "select", options: [["", t("opt.custom")], ...exportFormats.map((format) => [format.id, `${format.id} · ${nameOf(`format-${format.id}`, format.label)} · ${format.width}×${format.height}`])] }],
+      [t("f.width"), "width", width, { type: "number", half: true, min: 200 }],
+      [t("f.height"), "height", height, { type: "number", half: true, min: 200 }],
+      [t("f.lang"), "lang", spec.lang || "en", { type: "select", options: [["en", "English"], ["es", "Español"]] }],
       ["rule"],
-      ["Build animation", "motion", Boolean(spec.motion), { type: "checkbox" }],
-      ["Reveal nodes slide by slide", "progressive", Boolean(presentation.progressive), { type: "checkbox" }],
-      ["Loop the presentation", "loop", Boolean(presentation.loop), { type: "checkbox" }],
-      ["Autoplay, seconds per slide (0 = off)", "autoplay", number(presentation.autoplay, 0), { type: "number", min: 0 }],
+      [t("f.build"), "motion", Boolean(spec.motion), { type: "checkbox" }],
+      [t("f.progressive"), "progressive", Boolean(presentation.progressive), { type: "checkbox" }],
+      [t("f.loop"), "loop", Boolean(presentation.loop), { type: "checkbox" }],
+      [t("f.autoplay"), "autoplay", number(presentation.autoplay, 0), { type: "number", min: 0 }],
     ],
-    actions: [],
+    actions: [["play", "start", t("act.play")]],
   };
 }
 
-function control(label, key, value, options = {}) {
-  const type = options.type || "text";
+function control(label, key, value, opts = {}) {
+  const type = opts.type || "text";
   if (type === "checkbox") {
     const wrap = el("label", "ed-check");
     const input = el("input");
@@ -331,55 +519,124 @@ function control(label, key, value, options = {}) {
   let input;
   if (type === "select") {
     input = el("select", "ed-input");
-    for (const [optionValue, optionLabel] of options.options) {
+    for (const [optionValue, optionLabel] of opts.options) {
       const option = el("option", null, optionLabel);
       option.value = optionValue;
       input.append(option);
     }
   } else if (type === "textarea") {
-    input = el("textarea", "ed-input");
+    input = el("textarea", `ed-input${opts.tall ? " ed-input--tall" : ""}`);
     input.spellcheck = false;
   } else {
     input = el("input", "ed-input");
     input.type = type;
     input.spellcheck = false;
-    if (options.list) input.setAttribute("list", options.list);
-    if (options.placeholder) input.placeholder = options.placeholder;
-    if (options.min !== undefined) input.min = String(options.min);
+    if (opts.list) input.setAttribute("list", opts.list);
+    if (opts.placeholder) input.placeholder = opts.placeholder;
+    if (opts.min !== undefined) input.min = String(opts.min);
+    if (opts.step !== undefined) input.step = String(opts.step);
   }
   input.value = String(value ?? "");
   input.dataset.key = key;
-  if (options.kind) input.dataset.kind = options.kind;
+  if (opts.kind) input.dataset.kind = opts.kind;
   wrap.append(input);
   return wrap;
 }
 
+// Colour and weight by word or sentence, for text nodes.
+function wordsBlock(node) {
+  if (ui.words.node !== node.id) ui.words = { node: node.id, unit: ui.words.unit, picked: new Set() };
+  const unit = ui.words.unit;
+  const block = el("section", "ed-words");
+  block.append(el("span", "ed-label", t("words.title")));
+  const seg = el("div", "ed-seg");
+  for (const value of ["word", "sentence"]) {
+    const button = el("button", "ed-seg__btn", t(`words.${value}`));
+    button.type = "button";
+    button.dataset.wordsUnit = value;
+    button.setAttribute("aria-pressed", String(unit === value));
+    seg.append(button);
+  }
+  block.append(seg);
+  const words = textWords(node.label);
+  const styles = resolveMarks(words, node.marks);
+  const chips = el("div", "ed-chips");
+  const units = unit === "word" ? words.map((word) => word.text) : textSentences(node.label);
+  units.forEach((label, index) => {
+    const chip = el("button", "ed-chip", label);
+    chip.type = "button";
+    chip.dataset.chip = String(index);
+    chip.setAttribute("aria-pressed", String(ui.words.picked.has(index)));
+    const style = unit === "word" ? styles[index] : styles[words.findIndex((word) => word.sentence === index)] || {};
+    if (style.color) chip.style.color = textColors[style.color];
+    if (style.weight) chip.style.fontWeight = String(style.weight);
+    chips.append(chip);
+  });
+  block.append(chips);
+  const swatches = el("div", "ed-swatches");
+  for (const item of palette) {
+    const swatch = el("button", "ed-swatch");
+    swatch.type = "button";
+    swatch.dataset.swatch = item.id;
+    swatch.title = item.name;
+    swatch.setAttribute("aria-label", item.name);
+    swatch.style.background = textColors[item.id];
+    swatches.append(swatch);
+  }
+  block.append(swatches);
+  const row = el("div", "ed-words__row");
+  const weight = el("select", "ed-input");
+  weight.dataset.wordsWeight = "";
+  weight.setAttribute("aria-label", t("words.weight"));
+  for (const [value, label] of [["", t("opt.keep")], ...textWeights.map((value) => [String(value), t(weightName[value])])]) {
+    const option = el("option", null, label);
+    option.value = value;
+    weight.append(option);
+  }
+  const all = el("button", "ed-btn ed-btn--text", t("words.all"));
+  all.type = "button";
+  all.dataset.wordsAll = "";
+  const clear = el("button", "ed-btn ed-btn--text", t("words.clear"));
+  clear.type = "button";
+  clear.dataset.wordsClear = "";
+  row.append(weight, all, clear);
+  block.append(row, el("p", "ed-hint", t("words.hint")));
+  return block;
+}
+
 function renderInspector() {
   const model = inspectorModel();
-  const signature = `${model.scope}:${model.id}:${model.fields.map((field) => field[1] || "-").join(",")}`;
+  const signature = `${getLang()}:${model.scope}:${model.id}:${model.fields.map((field) => field[1] || "-").join(",")}`;
   if (inspector.dataset.signature === signature) {
     // Same subject: refresh the values without rebuilding, so focus survives.
-    for (const [, key, value, options = {}] of model.fields) {
-      const input = key && $(`[data-key="${key}"]`, inspector);
+    for (const [, key, value, opts = {}] of model.fields) {
+      const input = key && key !== "words" && $(`[data-key="${key}"]`, inspector);
       if (!input || input === document.activeElement) continue;
-      if (options.type === "checkbox") input.checked = Boolean(value);
+      if (opts.type === "checkbox") input.checked = Boolean(value);
       else input.value = String(value ?? "");
     }
+    const block = $(".ed-words", inspector);
+    if (block && model.scope === "node") block.replaceWith(wordsBlock(nodeById(model.id)));
     return;
   }
   inspector.dataset.signature = signature;
   inspector.dataset.scope = model.scope;
-  inspector.replaceChildren(el("span", "ed-eyebrow", "Properties"), el("h2", "ed-heading", model.heading));
+  inspector.replaceChildren(el("span", "ed-eyebrow", t("insp.properties")), el("h2", "ed-heading", model.heading));
   if (model.hint) inspector.append(el("p", "ed-hint", model.hint));
   let row = null;
-  for (const [label, key, value, options = {}] of model.fields) {
+  for (const [label, key, value, opts = {}] of model.fields) {
     if (label === "rule") {
       row = null;
       inspector.append(el("hr", "ed-rule"));
       continue;
     }
-    const field = control(label, key, value, options);
-    if (options.half) {
+    if (label === "custom") {
+      row = null;
+      inspector.append(wordsBlock(nodeById(model.id)));
+      continue;
+    }
+    const field = control(label, key, value, opts);
+    if (opts.half) {
       if (!row || row.children.length === 2) {
         row = el("div", "ed-row");
         inspector.append(row);
@@ -392,21 +649,41 @@ function renderInspector() {
   }
   if (model.actions.length) {
     inspector.append(el("hr", "ed-rule"));
-    const actions = el("div", "ed-actions");
+    const actionsEl = el("div", "ed-actions");
     for (const [action, iconName, label] of model.actions) {
       const button = el("button", "ed-btn ed-btn--text ed-btn--wide");
       button.type = "button";
       button.dataset.act = action;
       button.innerHTML = icon(iconName, 14);
       button.append(el("span", null, label));
-      actions.append(button);
+      actionsEl.append(button);
     }
-    inspector.append(actions);
+    inspector.append(actionsEl);
   }
+}
+
+function changeTextMotion(node, key, value) {
+  const motion = typeof node.textMotion === "string" ? { by: node.textMotion } : { ...(node.textMotion || {}) };
+  if (key === "motion-by") {
+    if (!value) return undefined;
+    motion.by = value;
+    if (value === "letter" && !motion.effect) motion.effect = "type";
+    if (value !== "letter" && motion.effect === "type") delete motion.effect;
+    delete motion.step;
+  } else if (key === "motion-effect") {
+    motion.effect = value;
+  } else if (key === "motion-step") {
+    motion.step = Math.max(0.01, value);
+  } else if (key === "motion-delay") {
+    if (value > 0) motion.delay = value;
+    else delete motion.delay;
+  }
+  return motion.by ? motion : undefined;
 }
 
 inspector.addEventListener("change", (event) => {
   const input = event.target;
+  if (input.dataset.wordsWeight !== undefined) return markWords({ weight: input.value ? Number(input.value) : null });
   const key = input.dataset.key;
   if (!key) return;
   const spec = history.current();
@@ -415,33 +692,52 @@ inspector.addEventListener("change", (event) => {
   if (input.type === "number") value = number(value, 0);
   if (input.dataset.kind === "details") value = M.parseDetails(value);
   if (input.dataset.kind === "terminal") value = parseTerminal(value);
-  if (typeof value === "string") value = value.trim();
+  if (input.dataset.kind === "values") value = M.parseValues(value);
+  if (input.dataset.kind === "list") value = M.parseList(value);
+  if (input.dataset.kind === "people") value = M.parsePeople(value);
+  if (typeof value === "string" && input.tagName !== "TEXTAREA") value = value.trim();
+  if (typeof value === "string" && input.tagName === "TEXTAREA") value = value.replace(/^\s+|\s+$/g, "");
 
   if (scope === "node") {
     const id = [...ui.selection][0];
-    if (key === "icon" && value && !iconNames.includes(value)) return toast(`Unknown icon: ${value}`);
-    if (key === "href" && value && !/^(https?:|mailto:|#)/i.test(value)) return toast("Links must start with https://, mailto: or #");
+    const node = nodeById(id);
+    if (key === "icon" && value && !iconNames.includes(value)) return toast(t("toast.unknownIcon", { name: value }));
+    if (key === "href" && value && !/^(https?:|mailto:|#)/i.test(value)) return toast(t("toast.link"));
     if (key === "id") {
-      if (!value || (spec.nodes || []).some((node) => node.id === value && node.id !== id)) return toast("That id is empty or already in use");
+      if (!value || (spec.nodes || []).some((item) => item.id === value && item.id !== id)) return toast(t("toast.id"));
       ui.selection = new Set([value]);
     }
-    if (key === "type") {
-      const defaults = M.nodeDefaults[value] || M.nodeDefaults.rect;
-      return commit(M.updateNode(spec, id, { type: value === "rect" ? undefined : value, width: defaults.width, height: defaults.height, ...(defaults.lines ? { lines: defaults.lines } : {}), ...(defaults.rows ? { rows: defaults.rows } : {}), ...(defaults.fields ? { fields: defaults.fields } : {}) }));
+    if (key === "type") return commit(M.retype(spec, id, value));
+    if (key.startsWith("motion-")) return commit(M.updateNode(spec, id, { textMotion: changeTextMotion(node, key, value) }));
+    if (input.dataset.kind === "grid") {
+      const grid = M.parseGrid(value);
+      return commit(M.updateNode(spec, id, { columns: grid.columns, data: grid.data }));
     }
-    if ((key === "accent" || key === "typing") && !value) value = undefined;
+    if (key === "animate") value = value ? "reveal" : undefined;
+    if (key === "weight") value = Number(value) === 500 ? undefined : Number(value);
+    if (key === "highlight") value = value >= 1 ? Math.round(value) - 1 : undefined;
+    if (key === "delay" && !value) value = undefined;
+    if (key === "color" && value === "text") value = undefined;
+    if (key === "tracking" && !value) value = undefined;
+    if (["accent", "typing", "uppercase", "caption", "legend"].includes(key) && !value) value = undefined;
     return commit(M.updateNode(spec, id, { [key]: value }));
   }
   if (scope === "edge") {
-    if (key === "arrow") value = value === "none" ? false : value || undefined;
+    if (key === "arrow" || key === "arrowAt") {
+      const shape = $('[data-key="arrow"]', inspector).value;
+      const at = $('[data-key="arrowAt"]', inspector).value;
+      const next = M.updateEdge(spec, ui.edge, { arrow: undefined });
+      const arrow = arrowValue(shape, at);
+      if (arrow !== undefined) next.edges[ui.edge].arrow = arrow;
+      return commit(next);
+    }
     if (key === "fromPort" || key === "toPort") value = value === "auto" ? undefined : value;
     if ((key === "dashed" || key === "accent") && !value) value = undefined;
-    const next = M.updateEdge(spec, ui.edge, { [key]: value });
-    if (key === "arrow" && value === false) next.edges[ui.edge].arrow = false;
-    return commit(next);
+    if (key === "delay" && !value) value = undefined;
+    return commit(M.updateEdge(spec, ui.edge, { [key]: value }));
   }
   if (scope === "diagram") {
-    const next = JSON.parse(JSON.stringify(spec));
+    const next = clone(spec);
     if (["progressive", "loop", "autoplay"].includes(key)) {
       const presentation = { ...(next.presentation || {}) };
       if (key === "autoplay") {
@@ -451,54 +747,189 @@ inspector.addEventListener("change", (event) => {
       else delete presentation[key];
       if (Object.keys(presentation).length) next.presentation = presentation;
       else delete next.presentation;
+    } else if (key === "page") {
+      const format = getFormat(value);
+      if (!format) return;
+      next.width = format.width;
+      next.height = format.height;
     } else if (key === "motion") {
       if (value) next.motion = "build";
       else delete next.motion;
     } else if (key === "width" || key === "height") {
       next[key] = Math.max(200, value);
     } else if (key === "title") {
-      next.title = value || "Untitled diagram";
+      next.title = value || t("doc.untitled");
     } else if (value === "" || (key === "lang" && value === "en")) {
       delete next[key];
     } else {
       next[key] = value;
     }
     commit(next);
-    if (key === "width" || key === "height") fit();
+    if (["width", "height", "page"].includes(key)) fit();
   }
 });
 
-// ── Library: shapes and slides ────────────────────────────────────────────
-function thumbnail(type) {
-  const node = M.createNode({ nodes: [] }, type, { x: 0, y: 0 }, { grid: 1 });
+function markWords(style) {
+  const id = [...ui.selection][0];
+  if (!id || !ui.words.picked.size) return toast(t("words.pick"));
+  commit(M.markText(history.current(), id, { unit: ui.words.unit, indexes: [...ui.words.picked], style }));
+}
+inspector.addEventListener("click", (event) => {
+  const target = event.target.closest("[data-chip],[data-swatch],[data-words-unit],[data-words-clear],[data-words-all]");
+  if (!target) return;
+  if (target.dataset.wordsUnit) {
+    ui.words.unit = target.dataset.wordsUnit;
+    ui.words.picked = new Set();
+    return renderInspector();
+  }
+  if (target.dataset.chip !== undefined) {
+    const index = Number(target.dataset.chip);
+    if (ui.words.picked.has(index)) ui.words.picked.delete(index);
+    else ui.words.picked.add(index);
+    target.setAttribute("aria-pressed", String(ui.words.picked.has(index)));
+    return;
+  }
+  if (target.dataset.wordsAll !== undefined) {
+    const chips = $$("[data-chip]", inspector);
+    const every = chips.length && chips.every((chip) => ui.words.picked.has(Number(chip.dataset.chip)));
+    ui.words.picked = new Set(every ? [] : chips.map((chip) => Number(chip.dataset.chip)));
+    for (const chip of chips) chip.setAttribute("aria-pressed", String(ui.words.picked.has(Number(chip.dataset.chip))));
+    return;
+  }
+  if (target.dataset.swatch) return markWords({ color: target.dataset.swatch });
+  if (target.dataset.wordsClear !== undefined) return markWords({ color: null, weight: null });
+});
+
+// ── Library: shapes, connectors, icons and slides ─────────────────────────
+const itemName = (item) => (item.startsWith("preset:") ? nameOf(item.slice(7)) : nameOf(item));
+function thumbnail(item) {
+  const key = item.startsWith("preset:") ? item.slice(7) : null;
+  const entry = key ? M.presets[key] : null;
+  const type = entry ? entry.type : item;
+  const node = M.createNode({ nodes: [] }, type, { x: 0, y: 0 }, { grid: 1, patch: entry ? entry.patch : null });
+  delete node.textMotion;
+  if (type === "text") {
+    node.label = itemName(item);
+    node.width = Math.max(60, node.label.length * number(node.size, 18) * 0.6);
+    node.height = number(node.size, 18) * 1.3;
+  }
   node.x = 6;
   node.y = 6;
   return renderDiagram({ title: type, width: node.width + 12, height: node.height + 12, nodes: [node] }).replace(/<rect width="100%" height="100%"[^>]*\/>/, "");
 }
+function connectorThumb(style) {
+  return svgDocument(connector([[6, 14], [86, 14]], {
+    arrow: style.arrow ?? true,
+    dash: style.dashed ? "5 5" : null,
+    color: style.accent ? theme.accent : theme.lineStrong,
+    width: style.accent ? 2 : 1.6,
+  }), { width: 92, height: 28, title: "connector" }).replace(/<rect width="100%" height="100%"[^>]*\/>/, "");
+}
+function art(markup, className = "ed-shape__art") {
+  const wrap = el("span", className);
+  wrap.innerHTML = markup;
+  const svg = wrap.firstElementChild;
+  svg.removeAttribute("width");
+  svg.removeAttribute("height");
+  svg.setAttribute("aria-hidden", "true");
+  return wrap;
+}
 function renderShapes() {
   const pane = $('[data-pane="shapes"]');
+  const query = ($("[data-library-search]", pane) || {}).value || "";
   pane.replaceChildren();
-  for (const [title, types] of PALETTE) {
-    const group = el("section", "ed-group");
-    group.append(el("span", "ed-label", title));
-    const grid = el("div", "ed-shapes");
-    for (const type of types) {
+  const search = el("input", "ed-input ed-search");
+  search.type = "search";
+  search.placeholder = t("library.search");
+  search.setAttribute("aria-label", t("library.search"));
+  search.dataset.librarySearch = "";
+  search.value = query;
+  pane.append(search);
+  for (const [group, items] of PALETTE) {
+    const section = el("section", "ed-group");
+    section.dataset.group = group;
+    section.append(el("span", "ed-label", t(`group.${group}`)));
+    if (!items) {
+      const list = el("div", "ed-shapes");
+      for (const [key, style] of CONNECTORS) {
+        const button = el("button", "ed-shape ed-shape--line");
+        button.type = "button";
+        button.dataset.connector = key;
+        button.dataset.name = `${key} ${nameOf(key)}`.toLowerCase();
+        button.title = nameOf(key);
+        button.setAttribute("aria-pressed", String(ui.connector[0] === key));
+        button.append(art(connectorThumb(style)), el("span", "ed-shape__name", nameOf(key)));
+        list.append(button);
+      }
+      section.append(list, el("p", "ed-hint ed-hint--small", t("connectors.hint")));
+      pane.append(section);
+      continue;
+    }
+    const list = el("div", "ed-shapes");
+    for (const item of items) {
       const button = el("button", "ed-shape");
       button.type = "button";
-      button.dataset.add = type;
-      button.title = `Add ${type}`;
-      const art = el("span", "ed-shape__art");
-      art.innerHTML = thumbnail(type);
-      const svg = art.firstElementChild;
-      svg.removeAttribute("width");
-      svg.removeAttribute("height");
-      svg.setAttribute("aria-hidden", "true");
-      button.append(art, el("span", "ed-shape__name", type.replace(/-/g, " ")));
-      grid.append(button);
+      button.dataset.add = item;
+      button.dataset.name = `${item} ${itemName(item)}`.toLowerCase();
+      button.title = t("library.add", { name: itemName(item) });
+      button.append(art(thumbnail(item)), el("span", "ed-shape__name", itemName(item)));
+      list.append(button);
     }
-    group.append(grid);
-    pane.append(group);
+    section.append(list);
+    pane.append(section);
   }
+  pane.append(Object.assign(el("p", "ed-hint", t("library.none")), { hidden: true, className: "ed-hint ed-empty" }));
+  filterShapes(query);
+}
+function filterShapes(query) {
+  const pane = $('[data-pane="shapes"]');
+  const term = query.trim().toLowerCase();
+  let shown = 0;
+  for (const section of $$(".ed-group", pane)) {
+    let any = false;
+    for (const button of $$("[data-name]", section)) {
+      const match = !term || button.dataset.name.includes(term);
+      button.hidden = !match;
+      any = any || match;
+    }
+    section.hidden = !any;
+    if (any) shown += 1;
+  }
+  $(".ed-empty", pane).hidden = shown > 0;
+}
+
+function renderIcons() {
+  const pane = $('[data-pane="icons"]');
+  const query = ($("[data-icon-search]", pane) || {}).value || "";
+  const category = ($("[data-icon-category]", pane) || {}).value || "all";
+  pane.replaceChildren();
+  const search = el("input", "ed-input ed-search");
+  search.type = "search";
+  search.placeholder = t("icons.search");
+  search.setAttribute("aria-label", t("icons.search"));
+  search.dataset.iconSearch = "";
+  search.value = query;
+  const select = el("select", "ed-input ed-search");
+  select.dataset.iconCategory = "";
+  select.setAttribute("aria-label", t("icons.all"));
+  for (const [value, label] of [["all", t("icons.all")], ...iconCategories.map((item) => [item.id, nameOf(`cat-${item.id}`, item.label)])]) {
+    const option = el("option", null, label);
+    option.value = value;
+    select.append(option);
+  }
+  select.value = category;
+  const found = findIcons(query, category);
+  const list = el("div", "ed-icons");
+  for (const name of found) {
+    const button = el("button", "ed-icon");
+    button.type = "button";
+    button.dataset.addIcon = name;
+    button.title = name;
+    button.setAttribute("aria-label", name);
+    button.innerHTML = iconInline(name, { size: 22 });
+    list.append(button);
+  }
+  pane.append(search, select, el("span", "ed-label", t("icons.count", { n: found.length })), list, el("p", "ed-hint ed-hint--small", t("icons.hint")));
 }
 
 function renderSlides() {
@@ -512,11 +943,9 @@ function renderSlides() {
   add.type = "button";
   add.dataset.act = "slide";
   add.innerHTML = icon("plus", 14);
-  add.append(el("span", null, ui.selection.size ? "New slide from selection" : "New slide"));
+  add.append(el("span", null, ui.selection.size ? t("slides.fromSelection") : t("slides.new")));
   pane.append(add);
-  pane.append(el("p", "ed-hint", slides.length
-    ? "Each slide frames its focus nodes and dims the rest. A slide without focus shows the whole diagram."
-    : "Without slides, the interactive page builds a tour level by level. Select nodes and add a slide to write your own."));
+  pane.append(el("p", "ed-hint", slides.length ? t("slides.hintSome") : t("slides.hintNone")));
   pane.firstElementChild.style.marginBottom = "12px";
   slides.forEach((slide, index) => {
     const card = el("div", "ed-slide");
@@ -526,14 +955,14 @@ function renderSlides() {
     head.type = "button";
     head.dataset.slide = String(index);
     head.setAttribute("aria-expanded", String(open));
-    head.append(el("span", "ed-slide__num", String(index + 1).padStart(2, "0")), el("span", "ed-slide__title", slide.title || "Untitled"), el("span", "ed-slide__count", `${(slide.focus || []).length}`));
+    head.append(el("span", "ed-slide__num", String(index + 1).padStart(2, "0")), el("span", "ed-slide__title", slide.title || t("slides.untitled")), el("span", "ed-slide__count", `${(slide.focus || []).length}`));
     card.append(head);
     if (open) {
       const body = el("div", "ed-slide__body");
-      const title = control("Title", "title", slide.title || "");
-      const notes = control("Notes", "notes", slide.notes || "", { type: "textarea" });
+      const title = control(t("slides.title"), "title", slide.title || "");
+      const notes = control(t("slides.notes"), "notes", slide.notes || "", { type: "textarea" });
       const tools = el("div", "ed-mini");
-      for (const [action, iconName, label] of [["slide-focus", "target", "Use the selection as focus"], ["slide-select", "eye", "Select the focus nodes"], ["slide-up", "arrow-up", "Move up"], ["slide-down", "arrow-down", "Move down"], ["slide-delete", "trash", "Delete slide"]]) {
+      for (const [action, iconName, label] of [["slide-focus", "target", t("slides.focus")], ["slide-select", "eye", t("slides.select")], ["slide-up", "arrow-up", t("slides.up")], ["slide-down", "arrow-down", t("slides.down")], ["slide-delete", "trash", t("slides.delete")]]) {
         const button = el("button", "ed-btn");
         button.type = "button";
         button.dataset.act = action;
@@ -552,6 +981,20 @@ $('[data-pane="slides"]').addEventListener("change", (event) => {
   const key = event.target.dataset.key;
   if (key && ui.slide !== null) commit(M.updateSlide(history.current(), ui.slide, { [key]: event.target.value }));
 });
+$('[data-pane="shapes"]').addEventListener("input", (event) => {
+  if (event.target.dataset.librarySearch !== undefined) filterShapes(event.target.value);
+});
+$('[data-pane="icons"]').addEventListener("input", (event) => {
+  if (event.target.dataset.iconSearch === undefined && event.target.dataset.iconCategory === undefined) return;
+  const focused = event.target.dataset.iconSearch !== undefined;
+  const caret = event.target.selectionStart;
+  renderIcons();
+  if (focused) {
+    const search = $("[data-icon-search]");
+    search.focus();
+    if (caret !== null && caret !== undefined) search.setSelectionRange(caret, caret);
+  }
+});
 
 // ── Status ────────────────────────────────────────────────────────────────
 function renderStatus() {
@@ -559,11 +1002,11 @@ function renderStatus() {
   const result = validateSpec(spec);
   const state = $(".ed-status__state");
   state.classList.toggle("is-invalid", !result.ok);
-  $("[data-status]").textContent = result.ok ? "Valid specification" : `${result.errors.length} problem${result.errors.length === 1 ? "" : "s"}`;
+  $("[data-status]").textContent = result.ok ? t("status.valid") : t(result.errors.length === 1 ? "status.problem" : "status.problems", { n: result.errors.length });
   state.dataset.errors = JSON.stringify(result.errors);
   const nodes = (spec.nodes || []).length;
   const edges = (spec.edges || []).length;
-  $("[data-selection]").textContent = ui.edge !== null ? "1 connection selected" : ui.selection.size ? `${ui.selection.size} selected` : `${nodes} nodes · ${edges} connections`;
+  $("[data-selection]").textContent = ui.edge !== null ? t("status.edge") : ui.selection.size ? t("status.selected", { n: ui.selection.size }) : t("status.counts", { nodes, edges });
   $("[data-act=undo]").disabled = !history.canUndo();
   $("[data-act=redo]").disabled = !history.canRedo();
   $("[data-act=snap]").setAttribute("aria-pressed", String(ui.snap));
@@ -617,8 +1060,37 @@ function download(name, content, type) {
 }
 function guard() {
   const result = validateSpec(history.current());
-  if (!result.ok) toast(`Fix ${result.errors.length} problem${result.errors.length === 1 ? "" : "s"} before exporting`);
+  if (!result.ok) toast(t("toast.fix", { n: result.errors.length }));
   return result.ok;
+}
+const fileName = (spec, format, extension) => `${slugify(spec.title)}${format ? `-${formatSlug(format)}` : ""}.${extension}`;
+
+/** A still PNG of the diagram, optionally fitted to a format. Resolves to a Blob. */
+async function pngBlob(spec, format) {
+  const still = M.staticSpec(spec);
+  const width = number(still.width, 1100);
+  const height = number(still.height, 680);
+  const frameBox = format ? fitToFormat(width, height, format) : { width, height };
+  let factor = 3;
+  while (factor > 1 && frameBox.width * factor * frameBox.height * factor > 16e6) factor -= 1;
+  const markup = renderDiagram(still, { fontFace: await fontCss(renderDiagram(still)), format })
+    .replace(/(<svg[^>]*?) width="[^"]*" height="[^"]*"/, `$1 width="${frameBox.width * factor}" height="${frameBox.height * factor}"`);
+  const url = URL.createObjectURL(new Blob([markup], { type: "image/svg+xml" }));
+  try {
+    const image = new Image();
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = reject;
+      image.src = url;
+    });
+    const canvas = el("canvas");
+    canvas.width = frameBox.width * factor;
+    canvas.height = frameBox.height * factor;
+    canvas.getContext("2d").drawImage(image, 0, 0);
+    return await new Promise((resolve) => canvas.toBlob(resolve));
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 const exporters = {
   json() {
@@ -627,32 +1099,34 @@ const exporters = {
   async svg() {
     if (!guard()) return;
     const spec = history.current();
-    download(`${slugify(spec.title)}.svg`, renderDiagram(spec, { fontFace: await fontCss(renderDiagram(spec)) }), "image/svg+xml");
+    download(fileName(spec, ui.format, "svg"), renderDiagram(spec, { fontFace: await fontCss(renderDiagram(spec)), format: ui.format }), "image/svg+xml");
   },
   async png() {
     if (!guard()) return;
-    const spec = M.staticSpec(history.current());
-    const width = number(spec.width, 1100);
-    const height = number(spec.height, 680);
-    let factor = 3;
-    while (factor > 1 && width * factor * height * factor > 16e6) factor -= 1;
-    const markup = renderDiagram(spec, { fontFace: await fontCss(renderDiagram(spec)) })
-      .replace(/(<svg[^>]*?) width="[^"]*" height="[^"]*"/, `$1 width="${width * factor}" height="${height * factor}"`);
-    const url = URL.createObjectURL(new Blob([markup], { type: "image/svg+xml" }));
-    const image = new Image();
-    image.onload = () => {
-      const canvas = el("canvas");
-      canvas.width = width * factor;
-      canvas.height = height * factor;
-      canvas.getContext("2d").drawImage(image, 0, 0);
-      URL.revokeObjectURL(url);
-      canvas.toBlob((blob) => blob && download(`${slugify(spec.title)}.png`, blob));
-    };
-    image.onerror = () => {
-      URL.revokeObjectURL(url);
-      toast("The image could not be drawn");
-    };
-    image.src = url;
+    const spec = history.current();
+    try {
+      const blob = await pngBlob(spec, ui.format);
+      if (blob) download(fileName(spec, ui.format, "png"), blob);
+    } catch (error) {
+      toast(t("toast.image"));
+    }
+  },
+  async zip() {
+    if (!guard()) return;
+    const spec = history.current();
+    toast(t("toast.zip", { n: exportFormats.length * 2 }));
+    const fontFace = await fontCss(renderDiagram(spec));
+    const files = [];
+    try {
+      for (const format of exportFormats) {
+        files.push({ name: fileName(spec, format.id, "svg"), data: renderDiagram(spec, { fontFace, format: format.id }) });
+        const blob = await pngBlob(spec, format.id);
+        if (blob) files.push({ name: fileName(spec, format.id, "png"), data: new Uint8Array(await blob.arrayBuffer()) });
+      }
+    } catch (error) {
+      return toast(t("toast.image"));
+    }
+    download(`${slugify(spec.title)}-formats.zip`, new Blob([createZip(files)], { type: "application/zip" }));
   },
   async html() {
     if (!guard()) return;
@@ -665,7 +1139,7 @@ async function preview() {
   const spec = history.current();
   const page = renderInteractive(spec, { fontFace: await fontCss(renderDiagram(spec)) });
   const url = URL.createObjectURL(new Blob([page], { type: "text/html" }));
-  if (!window.open(url, "_blank")) toast("Allow pop-ups to open the preview");
+  if (!window.open(url, "_blank")) toast(t("toast.popup"));
   window.setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
@@ -703,6 +1177,18 @@ function item(mark, label, data) {
   button.append(el("span", "ed-item__mark", mark), el("span", "ed-item__label", label));
   return button;
 }
+function formatChips() {
+  const row = el("div", "ed-formats");
+  for (const [value, label] of [["", t("menu.original")], ...exportFormats.map((format) => [format.id, format.id])]) {
+    const chip = el("button", "ed-format", label);
+    chip.type = "button";
+    chip.dataset.format = value;
+    chip.title = value ? `${nameOf(`format-${value}`, getFormat(value).label)} · ${getFormat(value).width}×${getFormat(value).height}` : t("menu.original");
+    chip.setAttribute("aria-pressed", String((ui.format || "") === value));
+    row.append(chip);
+  }
+  return row;
+}
 
 // ── Actions ───────────────────────────────────────────────────────────────
 function selectOnly(ids) {
@@ -726,6 +1212,58 @@ function duplicateSelection() {
   selectOnly(result.ids);
   commit(result.spec);
 }
+function useConnector(key) {
+  const entry = CONNECTORS.find(([name]) => name === key);
+  if (!entry) return;
+  const style = entry[1];
+  const spec = history.current();
+  if (ui.edge !== null) {
+    const patch = Object.fromEntries(STYLE_KEYS.map((name) => [name, undefined]));
+    const next = M.updateEdge(spec, ui.edge, patch);
+    Object.assign(next.edges[ui.edge], clone(style));
+    toast(t("connectors.applied"));
+    return commit(next);
+  }
+  if (ui.selection.size > 1) {
+    const ids = [...ui.selection];
+    let next = spec;
+    for (let index = 0; index < ids.length - 1; index += 1) next = M.connect(next, ids[index], ids[index + 1], clone(style));
+    const added = (next.edges || []).length - (spec.edges || []).length;
+    toast(t("connectors.linked", { n: added }));
+    return commit(next);
+  }
+  ui.connector = entry;
+  for (const button of $$("[data-connector]")) button.setAttribute("aria-pressed", String(button.dataset.connector === key));
+  toast(t("connectors.default", { name: nameOf(key) }));
+}
+function addAtCentre(type, extra = {}) {
+  const size = stageSize();
+  const centre = toDiagram(size.left + size.w / 2, size.top + size.h / 2);
+  const offset = (ui.added % 6) * 24;
+  ui.added += 1;
+  const result = M.addNode(history.current(), type, { x: centre.x + offset, y: centre.y + offset }, { grid: grid(), ...extra });
+  selectOnly([result.id]);
+  commit(result.spec);
+}
+function addItem(item) {
+  if (item.startsWith("preset:")) {
+    const key = item.slice(7);
+    const entry = M.presets[key];
+    return addAtCentre(entry.type, { patch: entry.patch, label: labelOf(key) || (entry.label ?? null) || labelOf(entry.type) });
+  }
+  addAtCentre(item, { label: labelOf(item) || (getLang() === "es" && !["metric"].includes(item) ? nameOf(item) : null) });
+}
+function addIcon(name) {
+  if (ui.selection.size === 1) {
+    const id = [...ui.selection][0];
+    const node = nodeById(id);
+    if (node && !["text", "line-arrow", "chart", "data-table", "matrix", "raci", "roster"].includes(node.type)) {
+      toast(t("icons.set"));
+      return commit(M.updateNode(history.current(), id, { icon: name }));
+    }
+  }
+  addAtCentre("icon", { patch: { icon: name }, label: name.replace(/-/g, " ") });
+}
 const actions = {
   undo() {
     history.undo();
@@ -738,31 +1276,35 @@ const actions = {
   "zoom-in": () => zoomAt(1.25),
   "zoom-out": () => zoomAt(0.8),
   fit,
+  play,
   snap() {
     ui.snap = !ui.snap;
     renderStatus();
   },
   tidy() {
     const next = layoutTree(history.current());
-    if (JSON.stringify(next) === JSON.stringify(history.current())) return toast("Connect the nodes as a hierarchy first");
+    if (JSON.stringify(next) === JSON.stringify(history.current())) return toast(t("toast.tidy"));
     commit(next);
     fit();
   },
   open: (button) => openMenu(button, (target) => {
-    target.append(item("FILE", "Open a JSON file…", { open: "file" }), item("NEW", "Empty diagram", { open: "new" }), el("p", "ed-menu__label", "Examples"));
-    for (const [file, label] of EXAMPLES) target.append(item("JSON", label, { open: file }));
+    target.append(item("FILE", t("menu.openFile"), { open: "file" }), item("NEW", t("menu.empty"), { open: "new" }), el("p", "ed-menu__label", t("menu.examples")));
+    for (const file of EXAMPLES) target.append(item("JSON", t(`ex.${file}`), { open: file }));
   }),
   export: (button) => openMenu(button, (target) => {
     target.append(
-      item("HTML", "Interactive page with slides", { export: "html" }),
-      item("SVG", "Vector, with its animations", { export: "svg" }),
-      item("PNG", "Still image, high resolution", { export: "png" }),
-      item("JSON", "Editable specification", { export: "json" }),
+      el("p", "ed-menu__label", t("menu.format")),
+      formatChips(),
+      item("HTML", t("menu.html"), { export: "html" }),
+      item("SVG", t("menu.svg"), { export: "svg" }),
+      item("PNG", t("menu.png"), { export: "png" }),
+      item("ZIP", t("menu.zip"), { export: "zip" }),
+      item("JSON", t("menu.jsonSpec"), { export: "json" }),
     );
   }),
   problems: (button) => openMenu(button, (target) => {
     const errors = JSON.parse(button.dataset.errors || "[]");
-    if (!errors.length) return target.append(el("p", "ed-problem", "No problems. The specification is valid."));
+    if (!errors.length) return target.append(el("p", "ed-problem", t("status.none")));
     for (const error of errors) target.append(el("p", "ed-problem", error));
   }, "status"),
   preview,
@@ -776,7 +1318,8 @@ const actions = {
   },
   slide() {
     const focus = [...ui.selection];
-    const next = M.addSlide(history.current(), { focus, title: focus.length === 1 ? nodeById(focus[0]).label : undefined });
+    const count = (history.current().slides || []).length;
+    const next = M.addSlide(history.current(), { focus, title: focus.length === 1 ? nodeById(focus[0]).label : t("slides.default", { n: count + 1 }) });
     ui.slide = next.slides.length - 1;
     setTab("slides");
     commit(next);
@@ -814,6 +1357,20 @@ function setTab(name) {
   }
 }
 
+function setLanguage(lang) {
+  setLang(lang);
+  applyLanguage();
+}
+function applyLanguage() {
+  translatePage();
+  for (const button of $$("[data-lang]")) button.setAttribute("aria-pressed", String(button.dataset.lang === getLang()));
+  inspector.dataset.signature = "";
+  renderShapes();
+  renderIcons();
+  $('[data-pane="slides"]').dataset.count = "";
+  renderAll();
+}
+
 async function openExample(file) {
   try {
     const response = await fetch(`../examples/${file}`);
@@ -822,23 +1379,35 @@ async function openExample(file) {
     delete spec.$schema;
     replace(spec);
   } catch (error) {
-    toast("The example could not be loaded");
+    toast(t("toast.example"));
   }
 }
 
 document.addEventListener("click", (event) => {
-  const target = event.target.closest("[data-act],[data-add],[data-tab],[data-slide],[data-open],[data-export]");
+  const target = event.target.closest("[data-act],[data-add],[data-add-icon],[data-connector],[data-tab],[data-slide],[data-open],[data-export],[data-format],[data-lang]");
   if (!target) {
     if (!event.target.closest(".ed-menu")) closeMenu();
     return;
   }
   if (target.dataset.act) return actions[target.dataset.act](target);
+  if (target.dataset.format !== undefined) {
+    ui.format = target.dataset.format || null;
+    try {
+      if (ui.format) window.localStorage.setItem(FORMAT_STORE, ui.format);
+      else window.localStorage.removeItem(FORMAT_STORE);
+    } catch (error) {
+      // The choice still applies to this visit.
+    }
+    for (const chip of $$("[data-format]", menu)) chip.setAttribute("aria-pressed", String((ui.format || "") === chip.dataset.format));
+    return;
+  }
+  if (target.dataset.lang) return setLanguage(target.dataset.lang);
   closeMenu();
   if (target.dataset.tab) return setTab(target.dataset.tab);
   if (target.dataset.export) return exporters[target.dataset.export]();
   if (target.dataset.open) {
     if (target.dataset.open === "file") return $("[data-file]").click();
-    if (target.dataset.open === "new") return replace(M.emptySpec());
+    if (target.dataset.open === "new") return replace({ ...M.emptySpec(), title: t("doc.untitled") });
     return openExample(target.dataset.open);
   }
   if (target.dataset.slide) {
@@ -848,15 +1417,9 @@ document.addEventListener("click", (event) => {
     renderSlides();
     return drawOverlay();
   }
-  if (target.dataset.add) {
-    const size = stageSize();
-    const centre = toDiagram(size.left + size.w / 2, size.top + size.h / 2);
-    const offset = (ui.added % 6) * 24;
-    ui.added += 1;
-    const result = M.addNode(history.current(), target.dataset.add, { x: centre.x + offset, y: centre.y + offset }, { grid: grid() });
-    selectOnly([result.id]);
-    commit(result.spec);
-  }
+  if (target.dataset.connector) return useConnector(target.dataset.connector);
+  if (target.dataset.addIcon) return addIcon(target.dataset.addIcon);
+  if (target.dataset.add) return addItem(target.dataset.add);
 });
 
 $("[data-file]").addEventListener("change", async (event) => {
@@ -869,11 +1432,11 @@ $("[data-file]").addEventListener("change", async (event) => {
     delete spec.$schema;
     replace(spec);
   } catch (error) {
-    toast("That file is not a diagram specification");
+    toast(t("toast.file"));
   }
 });
 $("[data-field=title]").addEventListener("change", (event) => {
-  commit({ ...JSON.parse(JSON.stringify(history.current())), title: event.target.value.trim() || "Untitled diagram" });
+  commit({ ...clone(history.current()), title: event.target.value.trim() || t("doc.untitled") });
 });
 
 // ── Pointer on the canvas ─────────────────────────────────────────────────
@@ -915,7 +1478,7 @@ host.addEventListener("pointerdown", (event) => {
 });
 host.addEventListener("pointermove", (event) => {
   const point = toDiagram(event.clientX, event.clientY);
-  $("[data-cursor]").textContent = `${Math.round(point.x)}, ${Math.round(point.y)} · grid ${grid()} px`;
+  $("[data-cursor]").textContent = t("status.cursor", { x: Math.round(point.x), y: Math.round(point.y), g: grid() });
   const gesture = ui.gesture;
   if (!gesture) return;
   const dx = point.x - (gesture.start ? gesture.start.x : 0);
@@ -959,7 +1522,7 @@ function endGesture(event) {
     const targetEl = under && under.closest("[data-node]");
     const target = targetEl && stage.contains(targetEl) ? targetEl.getAttribute("data-node") : null;
     if (target && target !== gesture.id) {
-      const next = M.connect(history.current(), gesture.id, target);
+      const next = M.connect(history.current(), gesture.id, target, clone(ui.connector[1]));
       ui.selection.clear();
       ui.edge = next.edges.findIndex((edge) => edge.from === gesture.id && edge.to === target);
       commit(next);
@@ -1037,20 +1600,29 @@ document.addEventListener("keydown", (event) => {
   if (key === "+" || key === "=") return zoomAt(1.25);
   if (key === "-") return zoomAt(0.8);
   if (key === "0") return fit();
+  if (key === "p" || key === "P") return play();
 });
 
 // ── Start ─────────────────────────────────────────────────────────────────
 for (const slot of $$("[data-icon]")) slot.innerHTML = icon(slot.dataset.icon);
-const icons = el("datalist");
-icons.id = "ed-icons";
+const iconList = el("datalist");
+iconList.id = "ed-icons";
 for (const name of iconNames) {
   const option = el("option");
   option.value = name;
-  icons.append(option);
+  iconList.append(option);
 }
-document.body.append(icons);
-renderShapes();
-renderAll();
+document.body.append(iconList);
+const switcher = $("[data-languages]");
+for (const [code, short, long] of languages) {
+  const button = el("button", "ed-lang__btn", short);
+  button.type = "button";
+  button.dataset.lang = code;
+  button.title = long;
+  button.setAttribute("aria-label", long);
+  switcher.append(button);
+}
+applyLanguage();
 fit();
 let resizeTimer = 0;
 window.addEventListener("resize", () => {
@@ -1061,5 +1633,5 @@ window.addEventListener("resize", () => {
     applyView({ x: ui.view.x, y: ui.view.y, w: size.w / k, h: size.h / k });
   }, 80);
 });
-if (!load()) openExample(EXAMPLES[0][0]);
+if (!load()) openExample(EXAMPLES[0]);
 document.documentElement.setAttribute("data-editor", "ready");

@@ -6,12 +6,23 @@ import { getIcon } from "../svg/icons.js";
 import { fontIds, fontRoles } from "../svg/fonts.js";
 import { shapeIds, shapeDirections } from "../svg/shapes.js";
 import { terminalTones, windowSystems } from "../svg/windows.js";
+import { geometryIds } from "../svg/geometry.js";
+import { textAligns, textColorIds, textEffectIds, textFonts, textMarkUnits, textMotionUnits, textValigns, textWeights } from "../svg/text.js";
+import { formatIds } from "./formats.js";
 
 export const nodeTypes = [
   "rect", "decision", "event", "database", "hexagon", "service", "person", "metric", "entity",
   ...shapeIds,
   "window", "terminal", "table",
+  ...geometryIds,
+  "text", "icon", "chart", "data-table", "matrix", "raci", "roster",
 ];
+export const chartKinds = ["bar", "line", "area", "donut", "progress"];
+export const iconVariants = ["tile", "badge", "plain"];
+export const gridTableTypes = ["data-table", "matrix", "raci"];
+export const rosterStatuses = ["active", "away"];
+export const textFontNames = Object.keys(textFonts);
+export { textAligns, textColorIds, textEffectIds, textMarkUnits, textMotionUnits, textValigns, textWeights, formatIds };
 export const nodeSystems = windowSystems;
 export const nodeDirections = shapeDirections;
 export const nodeSides = ["left", "right"];
@@ -130,6 +141,101 @@ function checkRows(rows, path, errors) {
   });
 }
 
+function checkMarks(marks, path, errors) {
+  if (marks === undefined) return;
+  if (!Array.isArray(marks)) return fail(errors, path, "must be an array");
+  marks.forEach((mark, index) => {
+    const at = `${path}[${index}]`;
+    if (!isObject(mark)) return fail(errors, at, "must be an object");
+    if (mark.match !== undefined) {
+      if (!isString(mark.match) || !mark.match.trim()) fail(errors, `${at}.match`, "must be a non-empty string");
+    } else {
+      checkEnum(mark.unit ?? "word", `${at}.unit`, errors, textMarkUnits);
+      if (!Number.isInteger(mark.index) || mark.index < 0) fail(errors, `${at}.index`, "must be an integer >= 0 (or use match)");
+    }
+    checkEnum(mark.color, `${at}.color`, errors, textColorIds);
+    checkEnum(mark.weight, `${at}.weight`, errors, textWeights);
+    if (mark.color === undefined && mark.weight === undefined) fail(errors, at, "must set color or weight");
+  });
+}
+
+function checkTextMotion(motion, path, errors) {
+  if (motion === undefined || motion === null || motion === false) return;
+  if (isString(motion)) return checkEnum(motion, path, errors, textMotionUnits);
+  if (!isObject(motion)) return fail(errors, path, "must be a unit name or an object");
+  if (motion.by === undefined) fail(errors, `${path}.by`, "is required");
+  checkEnum(motion.by, `${path}.by`, errors, textMotionUnits);
+  checkEnum(motion.effect, `${path}.effect`, errors, textEffectIds);
+  checkOptionalNumber(motion.step, `${path}.step`, errors, { min: 0.01 });
+  checkOptionalNumber(motion.delay, `${path}.delay`, errors, { min: 0 });
+  checkOptionalNumber(motion.duration, `${path}.duration`, errors, { min: 0.01 });
+}
+
+function checkStrings(value, path, errors) {
+  if (value === undefined) return;
+  if (!Array.isArray(value)) return fail(errors, path, "must be an array of strings");
+  value.forEach((item, index) => {
+    if (!isString(item)) fail(errors, `${path}[${index}]`, "must be a string");
+  });
+}
+
+function checkContent(node, at, errors) {
+  const type = node.type;
+  if (type === "text") {
+    checkOptionalNumber(node.size, `${at}.size`, errors, { min: 6 });
+    checkEnum(node.weight, `${at}.weight`, errors, textWeights);
+    checkEnum(node.font, `${at}.font`, errors, textFontNames);
+    checkEnum(node.color, `${at}.color`, errors, textColorIds);
+    checkEnum(node.align, `${at}.align`, errors, textAligns);
+    checkEnum(node.valign, `${at}.valign`, errors, textValigns);
+    checkOptionalNumber(node.lineHeight, `${at}.lineHeight`, errors, { min: 0.8 });
+    checkOptionalNumber(node.tracking, `${at}.tracking`, errors);
+    checkOptionalBoolean(node.uppercase, `${at}.uppercase`, errors);
+  }
+  checkMarks(node.marks, `${at}.marks`, errors);
+  checkTextMotion(node.textMotion, `${at}.textMotion`, errors);
+  if (type === "icon" && node.icon === undefined) fail(errors, `${at}.icon`, "is required for an icon node");
+  checkEnum(node.variant, `${at}.variant`, errors, iconVariants);
+  checkOptionalBoolean(node.caption, `${at}.caption`, errors);
+  checkEnum(node.chart, `${at}.chart`, errors, chartKinds);
+  if (node.values !== undefined) {
+    if (!Array.isArray(node.values)) fail(errors, `${at}.values`, "must be an array");
+    else node.values.forEach((value, index) => {
+      const ok = isNumber(value) || (Array.isArray(value) && value.every(isNumber));
+      if (!ok) fail(errors, `${at}.values[${index}]`, "must be a number or an array of numbers");
+    });
+  }
+  if (type === "chart" && !(Array.isArray(node.values) && node.values.length)) fail(errors, `${at}.values`, "must be a non-empty array for a chart node");
+  checkStrings(node.labels, `${at}.labels`, errors);
+  checkOptionalNumber(node.max, `${at}.max`, errors, { min: 0 });
+  if (node.center !== undefined && !isString(node.center) && !isNumber(node.center)) fail(errors, `${at}.center`, "must be a string or a number");
+  checkStrings(node.columns, `${at}.columns`, errors);
+  if (gridTableTypes.includes(type) && !(Array.isArray(node.columns) && node.columns.length >= 2)) {
+    fail(errors, `${at}.columns`, "needs at least two headers");
+  }
+  if (node.data !== undefined) {
+    if (!Array.isArray(node.data)) fail(errors, `${at}.data`, "must be an array of rows");
+    else node.data.forEach((row, index) => {
+      if (!Array.isArray(row) || !row.every((value) => isString(value) || isNumber(value) || typeof value === "boolean")) {
+        fail(errors, `${at}.data[${index}]`, "must be an array of strings, numbers or booleans");
+      }
+    });
+  }
+  if (node.highlight !== undefined && (!Number.isInteger(node.highlight) || node.highlight < 0)) fail(errors, `${at}.highlight`, "must be an integer >= 0");
+  checkOptionalBoolean(node.legend, `${at}.legend`, errors);
+  if (node.people !== undefined) {
+    if (!Array.isArray(node.people)) fail(errors, `${at}.people`, "must be an array");
+    else node.people.forEach((person, index) => {
+      const where = `${at}.people[${index}]`;
+      if (!isObject(person)) return fail(errors, where, "must be an object");
+      if (!isString(person.name) || !person.name.trim()) fail(errors, `${where}.name`, "is required");
+      for (const key of ["role", "team", "location"]) checkOptionalString(person[key], `${where}.${key}`, errors);
+      checkEnum(person.status, `${where}.status`, errors, rosterStatuses);
+      checkOptionalBoolean(person.lead, `${where}.lead`, errors);
+    });
+  }
+}
+
 function checkInfo(item, at, errors) {
   checkOptionalString(item.info, `${at}.info`, errors);
 }
@@ -215,6 +321,7 @@ export function validateSpec(spec) {
         checkEnum(node.animate, `${at}.animate`, errors, nodeAnimations);
       }
       checkOptionalNumber(node.delay, `${at}.delay`, errors, { min: 0 });
+      checkContent(node, at, errors);
       checkInfo(node, at, errors);
       checkRows(node.details, `${at}.details`, errors);
       if (node.href !== undefined && (!isString(node.href) || !linkPattern.test(node.href))) {

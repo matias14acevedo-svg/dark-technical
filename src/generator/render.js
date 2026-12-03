@@ -1,8 +1,11 @@
 import * as C from "../svg/index.js";
 import { getIcon } from "../svg/icons.js";
 import { clamp, escapeXml, toNumber, uniquePrefix } from "../svg/utils.js";
+import { geometry, geometryIds, geometryInsets } from "../svg/geometry.js";
+import { caption, richText, textColors } from "../svg/text.js";
+import { fitToFormat } from "./formats.js";
 
-export const VERSION = "1.6.0";
+export const VERSION = "1.7.0";
 
 const box = (node) => ({
   x: toNumber(node.x, 0),
@@ -18,6 +21,7 @@ const box = (node) => ({
 function portInsets(node) {
   const { width: w, height: h } = box(node);
   const none = { top: 0, right: 0, bottom: 0, left: 0 };
+  if (geometryIds.includes(node.type)) return geometryInsets(node.type, w, h);
   switch (node.type) {
     case "parallelogram":
     case "trapezoid": {
@@ -138,11 +142,138 @@ function normalizeNode(node) {
     height: toNumber(node.height, 64),
     x: toNumber(node.x, 0),
     y: toNumber(node.y, 0),
+    raw: node,
   };
+}
+
+/** Chart and table colours: the palette's lime, silver, lime dark, white and grey. */
+const seriesColors = [C.theme.accent, C.theme.lineStrong, C.theme.accentSecondary, C.theme.text, C.theme.line];
+const list = (value) => (Array.isArray(value) ? value : []);
+const cell = (value) => (value === null || value === undefined ? "" : String(value));
+
+/** Matrix cells written as text in JSON or in the editor. */
+function matrixValue(value) {
+  if (typeof value === "boolean") return value;
+  const word = cell(value).trim().toLowerCase();
+  if (["yes", "sí", "si", "true", "✓", "x"].includes(word)) return true;
+  if (["no", "false", "-", "—", ""].includes(word)) return false;
+  if (["partial", "parcial", "~", "½"].includes(word)) return "partial";
+  return cell(value);
+}
+
+function chartCard(n) {
+  const { x, y, width: w, height: h, raw } = n;
+  const kind = raw.chart || "bar";
+  const parts = [`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${C.theme.surface}" stroke="${n.accent ? C.theme.accent : C.theme.line}" stroke-width="1.5"/>`];
+  parts.push(C.text(x + 16, y + 24, n.label, { size: 12, weight: 600 }));
+  if (n.subtitle) parts.push(C.text(x + 16, y + 39, n.subtitle, { size: 9, fill: C.theme.lineStrong, family: "var(--dt-font-mono)" }));
+  const top = y + (n.subtitle ? 52 : 38);
+  const area = { x: x + 12, y: top, w: Math.max(40, w - 24), h: Math.max(30, y + h - top - 10) };
+  const values = list(raw.values);
+  const labels = list(raw.labels).map(cell);
+  const numbers = values.map((value) => (Array.isArray(value) ? value.map((item) => toNumber(item, 0)) : toNumber(value, 0)));
+  switch (kind) {
+    case "line":
+    case "area":
+      parts.push(C.lineChart(area.x, area.y, area.w, area.h, numbers, { labels, colors: seriesColors, area: kind === "area" }));
+      break;
+    case "donut": {
+      const flat = numbers.map((value) => (Array.isArray(value) ? value[0] || 0 : value));
+      const radius = Math.max(12, Math.min(area.h / 2, (labels.length ? area.w * 0.45 : area.w) / 2) - 10);
+      const cx = labels.length ? area.x + radius + 10 : area.x + area.w / 2;
+      const cy = area.y + area.h / 2;
+      const total = flat.reduce((sum, value) => sum + Math.max(0, value), 0);
+      parts.push(C.donutChart(cx, cy, radius, flat.map((value, index) => ({ value, color: seriesColors[index % seriesColors.length] })), {
+        thickness: Math.max(6, radius * 0.28),
+        centerValue: raw.center !== undefined ? String(raw.center) : null,
+      }));
+      const legendX = cx + radius + 22;
+      const rowHeight = Math.min(22, area.h / Math.max(1, labels.length));
+      labels.forEach((item, index) => {
+        const rowY = cy - (labels.length * rowHeight) / 2 + index * rowHeight + rowHeight / 2;
+        const share = total ? Math.round((Math.max(0, flat[index] || 0) / total) * 100) : 0;
+        parts.push(`<circle cx="${legendX}" cy="${rowY.toFixed(1)}" r="4" fill="${seriesColors[index % seriesColors.length]}"/>`);
+        parts.push(C.text(legendX + 12, rowY + 3.5, item, { size: 10, fill: C.theme.text }));
+        parts.push(C.text(x + w - 16, rowY + 3.5, `${share}%`, { size: 10, fill: C.theme.lineStrong, family: "var(--dt-font-mono)", anchor: "end" }));
+      });
+      break;
+    }
+    case "progress": {
+      const max = toNumber(raw.max, 100) || 100;
+      const flat = numbers.map((value) => (Array.isArray(value) ? value[0] || 0 : value));
+      const rowHeight = Math.max(26, area.h / Math.max(1, flat.length));
+      flat.forEach((value, index) => {
+        parts.push(C.progressBar(area.x + 4, area.y + 12 + index * rowHeight, area.w - 8, value, { max, label: labels[index] || null, color: index === 0 ? C.theme.accent : C.theme.lineStrong }));
+      });
+      break;
+    }
+    default: {
+      const flat = numbers.map((value) => (Array.isArray(value) ? value[0] || 0 : value));
+      parts.push(C.barChart(area.x, area.y, flat, { width: area.w, height: area.h, labels, color: C.theme.accent }));
+    }
+  }
+  return `<g>${parts.join("")}</g>`;
+}
+
+function iconNode(n) {
+  const { x, y, width: w, height: h, raw } = n;
+  const name = n.icon || "box";
+  const room = raw.caption ? 20 : 0;
+  const size = Math.max(16, Math.min(w, h - room));
+  const ix = x + (w - size) / 2;
+  const iy = y + (h - room - size) / 2;
+  const variant = raw.variant || "tile";
+  let art;
+  if (variant === "plain") art = C.icon(name, { x: ix, y: iy, size, tone: n.accent ? "accent" : "mono", title: n.label });
+  else if (variant === "badge") art = C.iconBadge(ix + size / 2, iy + size / 2, size / 2, { name, iconSize: Math.round(size * 0.52), stroke: n.accent ? C.theme.accent : C.theme.line });
+  else art = C.iconTile(ix, iy, { name, size, iconSize: Math.round(size * 0.56), accent: n.accent, radius: Math.max(6, size * 0.2) });
+  return `<g>${art}${raw.caption ? caption(x + w / 2, y + h - 4, n.label) : ""}</g>`;
+}
+
+function tableNode(n) {
+  const { x, y, width: w, height: h, raw } = n;
+  const columns = list(raw.columns).map(cell);
+  const data = list(raw.data).map((row) => list(row));
+  const header = 34;
+  const rowHeight = (count) => Math.max(20, (h - header) / Math.max(1, count));
+  switch (n.type) {
+    case "data-table":
+      return C.dataTable(x, y, columns, data.map((row) => row.map(cell)), { width: w, headerHeight: header, rowHeight: rowHeight(data.length) });
+    case "matrix":
+      return C.matrixTable(x, y, {
+        columns: columns.slice(1),
+        corner: columns[0] || "",
+        rows: data.map((row) => ({ label: cell(row[0]), cells: row.slice(1).map(matrixValue) })),
+        width: w,
+        headerHeight: header,
+        rowHeight: rowHeight(data.length),
+        highlight: Number.isInteger(raw.highlight) ? raw.highlight : null,
+        accent: n.accent,
+      });
+    case "raci":
+      return C.raciMatrix(x, y, {
+        roles: columns.slice(1),
+        corner: columns[0] || "Activity",
+        tasks: data.map((row) => ({ label: cell(row[0]), assign: row.slice(1).map(cell) })),
+        width: w,
+        headerHeight: header,
+        rowHeight: rowHeight(data.length) - (raw.legend ? 26 / Math.max(1, data.length) : 0),
+        legend: Boolean(raw.legend),
+        accent: n.accent,
+      });
+    default: {
+      const people = list(raw.people).filter((person) => person && typeof person === "object");
+      const shown = ["role", "team", "location"].filter((key) => people.some((person) => person[key]));
+      return C.rosterTable(x, y, people, { width: w, headerHeight: header, rowHeight: rowHeight(people.length), columns: shown.length ? shown : ["role"], accent: n.accent });
+    }
+  }
 }
 
 function nodeMarkup(n, { delay = 0 } = {}) {
   const { x, y, width: w, height: h } = n;
+  if (geometryIds.includes(n.type)) {
+    return geometry(n.type, x, y, w, h, n.label, { accent: n.accent, subtitle: n.subtitle, direction: n.direction });
+  }
   if (C.shapeIds.includes(n.type)) {
     return C.shape(n.type, x, y, w, h, n.label, {
       accent: n.accent,
@@ -152,6 +283,32 @@ function nodeMarkup(n, { delay = 0 } = {}) {
     });
   }
   switch (n.type) {
+    case "text": {
+      const raw = n.raw;
+      return richText(x, y, w, h, n.label, {
+        size: raw.size,
+        weight: raw.weight,
+        font: raw.font,
+        color: raw.color && textColors[raw.color] ? raw.color : n.accent ? "accent" : "text",
+        align: raw.align,
+        valign: raw.valign,
+        lineHeight: raw.lineHeight,
+        tracking: raw.tracking,
+        uppercase: Boolean(raw.uppercase),
+        marks: raw.marks,
+        motion: raw.textMotion,
+        baseDelay: delay,
+      });
+    }
+    case "icon":
+      return iconNode(n);
+    case "chart":
+      return chartCard(n);
+    case "data-table":
+    case "matrix":
+    case "raci":
+    case "roster":
+      return tableNode(n);
     case "window": {
       const area = C.windowContentBox(x, y, w, h, { os: n.os });
       return C.windowFrame(x, y, w, h, {
@@ -290,8 +447,12 @@ export function buildSequence(nodes, edges, motion) {
  * `interactive: true` wraps every node, edge and group in an addressable
  * `<g>` (`data-node`, `data-edge`, `data-group`) for the interactive export
  * and for editors. The wrappers do not change how the diagram looks.
+ *
+ * `format` ("1:1", "16:9", "9:16", "3:4", "4:5") fits the whole diagram,
+ * centred and unstretched, into that frame (see formats.js). `padding` is in
+ * output pixels.
  */
-export function renderDiagram(spec = {}, { fontFace = "", interactive = false } = {}) {
+export function renderDiagram(spec = {}, { fontFace = "", interactive = false, format = null, padding = null } = {}) {
   const wrap = (kind, attributes, markup) => (interactive && markup ? `<g class="dt-${kind}" ${attributes}>${markup}</g>` : markup);
   const fonts = spec.fonts && typeof spec.fonts === "object" ? spec.fonts : null;
   const width = toNumber(spec.width, 1100);
@@ -366,10 +527,12 @@ export function renderDiagram(spec = {}, { fontFace = "", interactive = false } 
     return wrap("node", `data-node="${escapeXml(node.id)}"`, animated ? C.reveal(markup, { delay }) : markup);
   }).join("");
 
-  const body = groupMarkup + edgeMarkup + nodesMarkup + annotationMarkup + legend;
+  const content = groupMarkup + edgeMarkup + nodesMarkup + annotationMarkup + legend;
+  const frame = format ? fitToFormat(width, height, format, { padding }) : null;
+  const body = frame ? `<g transform="translate(${frame.x} ${frame.y}) scale(${frame.scale})">${content}</g>` : content;
   return C.svg(body, {
-    width,
-    height,
+    width: frame ? frame.width : width,
+    height: frame ? frame.height : height,
     title: spec.title || "Dark Technical diagram",
     description: spec.description || "Generated technical diagram",
     idPrefix: "dt",
@@ -378,10 +541,10 @@ export function renderDiagram(spec = {}, { fontFace = "", interactive = false } 
   });
 }
 
-export function renderHtml(spec = {}, { fontFace = "" } = {}) {
+export function renderHtml(spec = {}, { fontFace = "", format = null } = {}) {
   const title = escapeXml(spec.title || "Dark Technical diagram");
   const description = escapeXml(spec.description || "Diagrama técnico generado con componentes SVG reutilizables.");
-  const diagram = renderDiagram(spec, { fontFace });
+  const diagram = renderDiagram(spec, { fontFace, format });
   const lang = escapeXml(spec.lang || "en");
   const prefix = uniquePrefix("html");
   const css = `

@@ -339,8 +339,11 @@ test("the editor page loads its modules and declares no outside scripts", () => 
   assert.equal(html.match(/<script/g).length, 1);
   const source = read("editor/editor.js");
   for (const [, specifier] of source.matchAll(/from\s+"([^"]+)"/g)) {
-    assert.ok(specifier.startsWith("../src/"), `editor.js may only import the library: ${specifier}`);
+    const local = /^\.\/[a-z0-9-]+\.js$/.test(specifier);
+    assert.ok(specifier.startsWith("../src/") || local, `editor.js may only import the library or its own modules: ${specifier}`);
     assert.ok(fs.existsSync(new URL(`../editor/${specifier}`, import.meta.url)), specifier);
+    // The editor's own modules stand alone: no imports at all.
+    if (local) assert.doesNotMatch(read(`editor/${specifier.slice(2)}`), /^\s*import\s/m, `${specifier} imports nothing`);
   }
   for (const [, file] of source.matchAll(/"([a-z-]+\.json)"/g)) {
     assert.ok(fs.existsSync(new URL(`../examples/${file}`, import.meta.url)), `example ${file}`);

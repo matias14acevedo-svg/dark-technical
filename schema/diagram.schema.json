@@ -161,7 +161,26 @@
             "actor",
             "window",
             "terminal",
-            "table"
+            "table",
+            "ellipse",
+            "circle",
+            "square",
+            "triangle",
+            "right-triangle",
+            "diamond",
+            "pentagon",
+            "star",
+            "cross",
+            "ring",
+            "semicircle",
+            "line-arrow",
+            "text",
+            "icon",
+            "chart",
+            "data-table",
+            "matrix",
+            "raci",
+            "roster"
           ]
         },
         "x": {
@@ -293,6 +312,177 @@
           "description": "Link opened from the details panel. Must start with http:, https:, mailto: or #.",
           "type": "string",
           "pattern": "^([hH][tT][tT][pP][sS]?:|[mM][aA][iI][lL][tT][oO]:|#)"
+        },
+        "size": {
+          "description": "Font size of a text node, in px.",
+          "type": "number",
+          "minimum": 6
+        },
+        "weight": {
+          "description": "Font weight of a text node.",
+          "enum": [
+            400,
+            500,
+            600,
+            700
+          ]
+        },
+        "font": {
+          "description": "Typeface role of a text node.",
+          "enum": [
+            "display",
+            "sans",
+            "body",
+            "mono",
+            "tech"
+          ]
+        },
+        "color": {
+          "description": "Palette colour of a text node.",
+          "enum": [
+            "canvas",
+            "surface",
+            "surfaceRaised",
+            "line",
+            "lineStrong",
+            "text",
+            "accent",
+            "accentSecondary"
+          ]
+        },
+        "align": {
+          "description": "Horizontal alignment of a text node.",
+          "enum": [
+            "start",
+            "middle",
+            "end"
+          ]
+        },
+        "valign": {
+          "description": "Vertical alignment of a text node in its box.",
+          "enum": [
+            "top",
+            "middle",
+            "bottom"
+          ]
+        },
+        "lineHeight": {
+          "description": "Line height of a text node, as a multiple of the size.",
+          "type": "number",
+          "minimum": 0.8
+        },
+        "tracking": {
+          "description": "Letter spacing of a text node, in em.",
+          "type": "number"
+        },
+        "uppercase": {
+          "description": "Set a text node in capitals.",
+          "type": "boolean"
+        },
+        "marks": {
+          "description": "Colour or weight for words or sentences of a text node.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/mark"
+          }
+        },
+        "textMotion": {
+          "$ref": "#/$defs/textMotion"
+        },
+        "variant": {
+          "description": "Frame of an icon node.",
+          "enum": [
+            "tile",
+            "badge",
+            "plain"
+          ]
+        },
+        "caption": {
+          "description": "Show the label under an icon node.",
+          "type": "boolean"
+        },
+        "chart": {
+          "description": "Kind of a chart node.",
+          "enum": [
+            "bar",
+            "line",
+            "area",
+            "donut",
+            "progress"
+          ]
+        },
+        "values": {
+          "description": "Chart data: numbers, or one array of numbers per series for line and area charts.",
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            ]
+          }
+        },
+        "labels": {
+          "description": "Category labels of a chart node.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "max": {
+          "description": "Maximum of a progress chart (default 100).",
+          "type": "number",
+          "minimum": 0
+        },
+        "center": {
+          "description": "Value in the middle of a donut chart.",
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "columns": {
+          "description": "Header row of a data-table, matrix or raci node, first column included.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "data": {
+          "description": "Rows of a data-table, matrix or raci node: one array of cells per row, first cell is the row label.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            }
+          }
+        },
+        "highlight": {
+          "description": "Recommended option column of a matrix node, counted from 0 after the label column.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "legend": {
+          "description": "Draw the R/A/C/I key under a raci node.",
+          "type": "boolean"
+        },
+        "people": {
+          "description": "People of a roster node.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/person"
+          }
         }
       },
       "additionalProperties": true
@@ -863,6 +1053,141 @@
           "description": "Seconds per slide when the presentation plays on its own.",
           "type": "number",
           "minimum": 2
+        }
+      },
+      "additionalProperties": true
+    },
+    "mark": {
+      "type": "object",
+      "properties": {
+        "unit": {
+          "enum": [
+            "word",
+            "sentence"
+          ]
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "match": {
+          "type": "string",
+          "minLength": 1
+        },
+        "color": {
+          "enum": [
+            "canvas",
+            "surface",
+            "surfaceRaised",
+            "line",
+            "lineStrong",
+            "text",
+            "accent",
+            "accentSecondary"
+          ]
+        },
+        "weight": {
+          "enum": [
+            400,
+            500,
+            600,
+            700
+          ]
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "index"
+          ]
+        },
+        {
+          "required": [
+            "match"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    },
+    "textMotion": {
+      "description": "Appear animation of a text node: by word, sentence, line or letter.",
+      "oneOf": [
+        {
+          "enum": [
+            "word",
+            "sentence",
+            "line",
+            "letter",
+            false,
+            null
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "by"
+          ],
+          "properties": {
+            "by": {
+              "enum": [
+                "word",
+                "sentence",
+                "line",
+                "letter"
+              ]
+            },
+            "effect": {
+              "enum": [
+                "fade",
+                "rise",
+                "ink",
+                "type"
+              ]
+            },
+            "step": {
+              "type": "number",
+              "minimum": 0.01
+            },
+            "delay": {
+              "type": "number",
+              "minimum": 0
+            },
+            "duration": {
+              "type": "number",
+              "minimum": 0.01
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "person": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string"
+        },
+        "team": {
+          "type": "string"
+        },
+        "location": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "active",
+            "away"
+          ]
+        },
+        "lead": {
+          "type": "boolean"
         }
       },
       "additionalProperties": true

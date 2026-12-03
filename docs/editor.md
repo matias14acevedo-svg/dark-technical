@@ -13,15 +13,20 @@ It needs the local server because it loads ES modules. There is no build step an
 
 | Area | Behaviour |
 |---|---|
-| Library | Every node type, drawn by the real renderer. Click to add. |
+| Library | Every node type and preset, drawn by the real renderer, with search. Groups: text (heading, subheading, paragraph, eyebrow, animated, typewriter), geometry, basic shapes, cards, charts (bar, line, area, donut, progress), tables (key-value, data, matrix, RACI, roster), connectors, flow, system, notes and windows. Click to add. |
+| Connectors | Fourteen styles. With a connection selected, a click restyles it; with two or more nodes selected, it connects them in order; otherwise it becomes the style of new connections. |
+| Icons | Every registry icon, with search and a category filter. With one node selected, a click sets its icon; otherwise it adds an icon node. |
+| Words | For text: choose Words or Sentences, pick chips, then a colour from the eight palette colours and a weight. Select all and Clear style. Below, appear by word, sentence, line or letter with fade, rise, ink or type, step and delay. |
+| Play | Plays the animations on the canvas once (`P` or the toolbar), then returns to the static view. |
 | Canvas | Select, Shift-select, drag on an 8 px grid, resize from the corner handle, connect from the side handle, pan on empty space, zoom with the wheel. |
-| Properties | Label, subtitle, type, icon, accent, hover text, facts, link, position and size. For a connection: label, hover text, arrowhead, motion, sides, dashed, accent. For the diagram: title, description, size, language, build animation and presentation options. |
+| Properties | Label, subtitle, type, icon, accent, hover text, facts, link, position and size. For a connection: label, hover text, arrowhead, motion, sides, dashed, accent. For the diagram: title, description, size or page format, language, build animation and presentation options. Per type: text style, chart values and labels, table grid, people. Every node: appear on entry and delay. |
 | Slides | Add, rename, reorder, delete. Set a slide's focus from the selection. |
 | Org charts | “Add a direct report” under the selected card, and “Tidy” to arrange the hierarchy as a tree. |
 | History | Undo and redo. The document is kept in the browser's local storage between visits. |
 | Status | Valid, or the number of problems with the list one click away. |
 | Open | A JSON file, or a bundled example. |
-| Export | JSON, SVG, PNG and [interactive HTML](interactive.md). Preview opens the interactive page in a new tab. |
+| Export | JSON, SVG, PNG and [interactive HTML](interactive.md). SVG and PNG at the original size or fitted to 1:1, 16:9, 9:16, 3:4 or 4:5, and one ZIP with every format as SVG and PNG. Preview opens the interactive page in a new tab. |
+| Language | English or Spanish, from the toolbar; the choice is remembered. Default labels of new nodes follow it; your own text never changes. |
 
 | Key | Action |
 |---|---|
@@ -31,6 +36,7 @@ It needs the local server because it loads ES modules. There is no build step an
 | `Delete` | Remove the selection |
 | Arrows, `Shift` + arrows | Move by 8 px, by 40 px |
 | `+` `−` `0` | Zoom in, zoom out, fit |
+| `P` | Play the animations |
 | `Esc` | Close the menu, leave the field, clear the selection |
 
 ## How it is built

@@ -1,0 +1,481 @@
+{
+  "$schema": "../schema/diagram.schema.json",
+  "title": "Content kit: text, charts and tables",
+  "description": "Illustrative layout with sample values: an animated headline with coloured words, geometric shapes, icons, four charts and four tables. Every number is placeholder data.",
+  "width": 1920,
+  "height": 1080,
+  "lang": "en",
+  "nodes": [
+    {
+      "id": "eyebrow",
+      "type": "text",
+      "label": "Dark Technical · Content kit",
+      "x": 96,
+      "y": 72,
+      "width": 640,
+      "height": 24,
+      "size": 14,
+      "font": "mono",
+      "uppercase": true,
+      "tracking": 0.16,
+      "color": "accent",
+      "weight": 500,
+      "animate": "reveal"
+    },
+    {
+      "id": "headline",
+      "type": "text",
+      "label": "Every word can carry meaning. Colour it, weigh it, and let it appear.",
+      "x": 96,
+      "y": 112,
+      "width": 1120,
+      "height": 136,
+      "size": 52,
+      "font": "display",
+      "weight": 700,
+      "lineHeight": 1.15,
+      "marks": [
+        {
+          "unit": "sentence",
+          "index": 1,
+          "color": "lineStrong",
+          "weight": 600
+        },
+        {
+          "match": "meaning",
+          "color": "accent"
+        },
+        {
+          "match": "appear",
+          "color": "accent"
+        }
+      ],
+      "textMotion": {
+        "by": "word",
+        "effect": "rise",
+        "step": 0.09,
+        "delay": 0.3
+      },
+      "info": "A text node with one sentence mark, two phrase marks and a word-by-word rise."
+    },
+    {
+      "id": "lede",
+      "type": "text",
+      "label": "Text nodes wrap inside their box. Marks colour single words, phrases or whole sentences with the eight palette colours, and the appear animation runs by word, sentence, line or letter.",
+      "x": 96,
+      "y": 272,
+      "width": 760,
+      "height": 96,
+      "size": 18,
+      "weight": 400,
+      "lineHeight": 1.5,
+      "color": "lineStrong",
+      "marks": [
+        {
+          "match": "eight palette colours",
+          "color": "text",
+          "weight": 600
+        }
+      ],
+      "textMotion": {
+        "by": "sentence",
+        "effect": "ink",
+        "step": 0.9,
+        "delay": 1.6
+      }
+    },
+    {
+      "id": "type",
+      "type": "text",
+      "label": "$ npm run generate -- spec.json --svg --format all",
+      "x": 96,
+      "y": 392,
+      "width": 760,
+      "height": 28,
+      "size": 16,
+      "font": "mono",
+      "color": "accent",
+      "weight": 500,
+      "textMotion": {
+        "by": "letter",
+        "effect": "type",
+        "step": 0.03,
+        "delay": 3.2
+      }
+    },
+    {
+      "id": "g-circle",
+      "type": "circle",
+      "label": "1",
+      "x": 1240,
+      "y": 96,
+      "width": 96,
+      "height": 96,
+      "accent": true,
+      "animate": "reveal",
+      "delay": 0.4
+    },
+    {
+      "id": "g-triangle",
+      "type": "triangle",
+      "label": "2",
+      "x": 1376,
+      "y": 96,
+      "width": 112,
+      "height": 96,
+      "animate": "reveal",
+      "delay": 0.5
+    },
+    {
+      "id": "g-diamond",
+      "type": "diamond",
+      "label": "3",
+      "x": 1528,
+      "y": 96,
+      "width": 112,
+      "height": 96,
+      "animate": "reveal",
+      "delay": 0.6
+    },
+    {
+      "id": "g-star",
+      "type": "star",
+      "label": "4",
+      "x": 1680,
+      "y": 96,
+      "width": 104,
+      "height": 96,
+      "animate": "reveal",
+      "delay": 0.7
+    },
+    {
+      "id": "arrow",
+      "type": "line-arrow",
+      "label": "Shapes to icons",
+      "x": 1240,
+      "y": 224,
+      "width": 544,
+      "height": 40,
+      "direction": "right",
+      "accent": true
+    },
+    {
+      "id": "i-rocket",
+      "type": "icon",
+      "icon": "rocket",
+      "label": "Launch",
+      "caption": true,
+      "x": 1240,
+      "y": 288,
+      "width": 88,
+      "height": 112,
+      "animate": "reveal",
+      "delay": 0.8
+    },
+    {
+      "id": "i-brain",
+      "type": "icon",
+      "icon": "brain",
+      "label": "Models",
+      "caption": true,
+      "variant": "badge",
+      "x": 1392,
+      "y": 288,
+      "width": 88,
+      "height": 112,
+      "animate": "reveal",
+      "delay": 0.9
+    },
+    {
+      "id": "i-chart",
+      "type": "icon",
+      "icon": "chart-line",
+      "label": "Metrics",
+      "caption": true,
+      "x": 1544,
+      "y": 288,
+      "width": 88,
+      "height": 112,
+      "animate": "reveal",
+      "delay": 1
+    },
+    {
+      "id": "i-shield",
+      "type": "icon",
+      "icon": "shield",
+      "label": "Security",
+      "caption": true,
+      "variant": "plain",
+      "accent": true,
+      "x": 1696,
+      "y": 288,
+      "width": 88,
+      "height": 112,
+      "animate": "reveal",
+      "delay": 1.1
+    },
+    {
+      "id": "c-bar",
+      "type": "chart",
+      "chart": "bar",
+      "label": "Requests",
+      "subtitle": "sample · per week",
+      "values": [
+        12,
+        18,
+        15,
+        22,
+        27,
+        31
+      ],
+      "labels": [
+        "W1",
+        "W2",
+        "W3",
+        "W4",
+        "W5",
+        "W6"
+      ],
+      "x": 96,
+      "y": 480,
+      "width": 400,
+      "height": 240
+    },
+    {
+      "id": "c-line",
+      "type": "chart",
+      "chart": "line",
+      "label": "Response time",
+      "subtitle": "sample · two series",
+      "values": [
+        [
+          320,
+          280,
+          300,
+          240,
+          210,
+          190
+        ],
+        [
+          260,
+          250,
+          240,
+          230,
+          220,
+          200
+        ]
+      ],
+      "labels": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "x": 528,
+      "y": 480,
+      "width": 400,
+      "height": 240
+    },
+    {
+      "id": "c-donut",
+      "type": "chart",
+      "chart": "donut",
+      "label": "Channels",
+      "subtitle": "sample share",
+      "values": [
+        48,
+        32,
+        20
+      ],
+      "labels": [
+        "Web",
+        "Mobile",
+        "API"
+      ],
+      "center": "100%",
+      "x": 960,
+      "y": 480,
+      "width": 400,
+      "height": 240
+    },
+    {
+      "id": "c-progress",
+      "type": "chart",
+      "chart": "progress",
+      "label": "Milestones",
+      "subtitle": "sample progress",
+      "values": [
+        80,
+        55,
+        30
+      ],
+      "labels": [
+        "Design",
+        "Build",
+        "Rollout"
+      ],
+      "x": 1392,
+      "y": 480,
+      "width": 432,
+      "height": 240
+    },
+    {
+      "id": "t-matrix",
+      "type": "matrix",
+      "label": "Options",
+      "columns": [
+        "Capability",
+        "Option A",
+        "Option B"
+      ],
+      "data": [
+        [
+          "Single sign-on",
+          "yes",
+          "partial"
+        ],
+        [
+          "Audit log",
+          "no",
+          "yes"
+        ],
+        [
+          "Offline mode",
+          "yes",
+          "yes"
+        ]
+      ],
+      "highlight": 1,
+      "x": 96,
+      "y": 768,
+      "width": 400,
+      "height": 136
+    },
+    {
+      "id": "t-raci",
+      "type": "raci",
+      "label": "Responsibilities",
+      "columns": [
+        "Activity",
+        "Lead",
+        "Team",
+        "Sponsor"
+      ],
+      "data": [
+        [
+          "Plan",
+          "A",
+          "R",
+          "C"
+        ],
+        [
+          "Build",
+          "I",
+          "A",
+          "I"
+        ],
+        [
+          "Review",
+          "C",
+          "R",
+          "A"
+        ]
+      ],
+      "x": 528,
+      "y": 768,
+      "width": 400,
+      "height": 136
+    },
+    {
+      "id": "t-data",
+      "type": "data-table",
+      "label": "Inventory",
+      "columns": [
+        "Item",
+        "Count",
+        "Owner"
+      ],
+      "data": [
+        [
+          "Servers",
+          "24",
+          "Platform"
+        ],
+        [
+          "Databases",
+          "6",
+          "Data"
+        ],
+        [
+          "Queues",
+          "9",
+          "Platform"
+        ]
+      ],
+      "x": 960,
+      "y": 768,
+      "width": 400,
+      "height": 136
+    },
+    {
+      "id": "t-roster",
+      "type": "roster",
+      "label": "Team",
+      "people": [
+        {
+          "name": "First Last",
+          "role": "Lead",
+          "team": "Platform",
+          "status": "active",
+          "lead": true
+        },
+        {
+          "name": "First Last",
+          "role": "Engineer",
+          "team": "Platform",
+          "status": "active"
+        },
+        {
+          "name": "First Last",
+          "role": "Analyst",
+          "team": "Data"
+        }
+      ],
+      "x": 1392,
+      "y": 768,
+      "width": 432,
+      "height": 142
+    }
+  ],
+  "edges": [
+    {
+      "from": "g-circle",
+      "to": "g-triangle",
+      "animate": "draw",
+      "delay": 0.6
+    },
+    {
+      "from": "g-triangle",
+      "to": "g-diamond",
+      "animate": "draw",
+      "delay": 0.8
+    },
+    {
+      "from": "g-diamond",
+      "to": "g-star",
+      "animate": "draw",
+      "delay": 1
+    }
+  ],
+  "annotations": [
+    {
+      "text": "ILLUSTRATIVE · SAMPLE DATA",
+      "x": 1824,
+      "y": 1000,
+      "anchor": "end",
+      "size": 10
+    }
+  ]
+}

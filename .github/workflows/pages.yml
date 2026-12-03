@@ -37,6 +37,9 @@ jobs:
           cp -r gallery editor examples assets src docs .agents _site/
           cp README.md CHANGELOG.md llms.txt .nojekyll _site/
 
+      - name: Package skills for upload
+        run: node tools/pack-skills.js --out _site/downloads/skills
+
       - name: Configure Pages
         uses: actions/configure-pages@v6
 

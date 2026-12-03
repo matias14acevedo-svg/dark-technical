@@ -28,6 +28,10 @@ Dark Technical is a visual system for software architecture, workflows, organiza
 - `src/svg/fonts.js` — font catalogue with licences; `src/generator/fonts.js` embeds them.
 - `src/svg/icons.js` — icon registry (162 icons).
 - `src/svg/charts.js` — chart primitives.
+- `src/svg/text.js` — `richText`: colour and weight per word or sentence, text that appears by word, sentence, line or letter.
+- `src/svg/geometry.js` — twelve plain geometric shapes: `geometry(id, x, y, w, h, label)`.
+- `src/generator/formats.js` — `exportFormats` and `fitToFormat` for 1:1, 16:9, 9:16, 3:4 and 4:5.
+- `src/generator/zip.js` — dependency-free ZIP writer for format bundles and skill uploads.
 - `src/svg/org-chart.js` — person/team cards and hierarchy connectors.
 - `src/svg/flowchart.js` — process, decision, terminator, swimlane.
 - `src/svg/architecture.js` — service, data store, boundary, external.
@@ -38,13 +42,15 @@ Dark Technical is a visual system for software architecture, workflows, organiza
 - `src/generator/layout.js` — `layoutTree(spec)`: opt-in tidy tree for hierarchies.
 - `src/interactive/runtime.js`, `styles.js` — behaviour and styles of the interactive page.
 - `src/editor/model.js` — pure editing operations and undo history.
-- `editor/` — reference diagram editor, served at `/editor/`.
+- `editor/` — reference diagram editor, served at `/editor/`; English and Spanish (`editor/i18n.js`).
+- `examples/content-kit.json` — every content node: text with marks and motion, geometry, icons, charts, tables.
 - `schema/diagram.schema.json` — JSON Schema for editor completion.
 - `gallery/index.html` — visual overview.
 - `gallery/icons.html` — interactive icon explorer.
 - `.agents/skills/dark-technical/SKILL.md` — canonical agent skill: design system and diagrams.
 - `.agents/skills/dark-technical-interactive/SKILL.md` — skill for interactive diagrams and presentations.
 - `.agents/skills/dark-technical-editor/SKILL.md` — skill for editor-style interfaces.
+- `.claude/skills/`, `.opencode/skills/`, `.github/skills/` — mirrors of the skills for Claude Code, OpenCode and GitHub Copilot; `docs/agent-compatibility.md` lists every agent.
 
 ## Commands
 
@@ -55,6 +61,8 @@ npm run build
 npm run check
 npm run generate -- examples/architecture-advanced.json --svg --out dist/architecture.svg
 npm run generate -- examples/org-chart-interactive.json --interactive
+npm run generate -- examples/content-kit.json --svg --format all
+npm run pack:skills   # dist/skills/<skill>.zip for Claude.ai and ChatGPT
 npm run gallery   # /gallery/ and /editor/
 ```
 
@@ -70,6 +78,7 @@ npm run gallery   # /gallery/ and /editor/
 - Interactive fields are optional: `info`, `details`, `href` on nodes; `info` on edges and groups; top-level `slides` and `presentation`.
 - The interactive page and the editor reuse the existing tokens and icons. Do not restyle them or the gallery.
 - Use CSS tokens in composed SVG; hard-code hex only in standalone exports.
+- Text colours and marks use palette ids only. Text motion ends on the complete text.
 - Run `npm run check` after changes.
 - Motion is opt-in: `reveal()` for nodes, `animate` on connectors and `hierarchyConnector`, or `"motion": "build"` in a JSON spec. Structure plays once; all motion stops under reduced-motion preferences.
 

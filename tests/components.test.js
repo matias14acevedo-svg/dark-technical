@@ -162,7 +162,7 @@ test("connectors support opt-in motion and node markers", () => {
 });
 
 test("icon registry is complete, categorized and renderable", () => {
-  assert.equal(iconCount, 162);
+  assert.equal(iconCount, 163);
   assert.equal(iconCategories.length, 13);
   for (const name of [
     "server-rack", "server-tower", "container", "cluster", "load-balancer",

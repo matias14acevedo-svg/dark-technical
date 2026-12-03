@@ -1,6 +1,6 @@
 # Icons
 
-**162 outline icons** on a 24 × 24 grid. Each icon has a 1.6 px stroke, rounded caps and joins, and one restrained lime detail. Every icon also works in a single colour.
+**163 outline icons** on a 24 × 24 grid. Each icon has a 1.6 px stroke, rounded caps and joins, and one restrained lime detail. Every icon also works in a single colour.
 
 ## Browse
 
@@ -52,7 +52,7 @@ Use mono when the icon sits on a coloured surface, in dense tables, or beside a 
 |---|---|---|
 | Navigation | 13 | `arrow-right`, `arrow-left`, `chevrons-right`, `external-link`, `refresh` |
 | Actions | 12 | `plus`, `search`, `settings`, `download` |
-| Files | 10 | `file`, `folder`, `clipboard`, `archive` |
+| Files | 11 | `file`, `folder`, `image`, `clipboard`, `archive` |
 | Data | 22 | `database`, `bucket`, `cache`, `queue`, `table-rows`, `checklist` |
 | Infrastructure | 11 | `server`, `server-rack`, `container`, `cluster`, `cloud` |
 | Networking | 6 | `load-balancer`, `router`, `switch`, `api`, `gateway`, `cdn` |

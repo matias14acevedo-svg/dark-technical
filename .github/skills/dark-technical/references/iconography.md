@@ -1,6 +1,6 @@
 # Iconography
 
-Dark Technical ships **162 outline icons** on a 24 × 24 grid. Each icon has a 1.6 px stroke, rounded caps and joins, and one restrained lime detail. The set is designed for technical diagrams, not general UI decoration.
+Dark Technical ships **163 outline icons** on a 24 × 24 grid. Each icon has a 1.6 px stroke, rounded caps and joins, and one restrained lime detail. The set is designed for technical diagrams, not general UI decoration.
 
 ## Rules
 
@@ -51,11 +51,11 @@ Use for direction, navigation, outbound links, and retry. Do not use arrows as b
 
 Use for interface actions and editing. `check` means success or approval; `x` means close or reject. Pair both with text when the consequence is destructive.
 
-### Files (10)
+### Files (11)
 
-`file`, `files`, `file-text`, `file-check`, `file-x`, `folder`, `folder-open`, `clipboard`, `book`, `archive`
+`file`, `files`, `file-text`, `file-check`, `file-x`, `folder`, `folder-open`, `clipboard`, `book`, `image`, `archive`
 
-Use for documents, records, validation states, and documentation. Do not use a file icon for a database; use `database`.
+Use for documents, records, validation states, and documentation. `image` is a picture, photo or logo file. Do not use a file icon for a database; use `database`.
 
 ### Data (22)
 

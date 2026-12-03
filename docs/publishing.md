@@ -39,7 +39,7 @@ git config user.email "you@example.com"
 
 ### About
 
-- **Description:** `Dependency-free dark technical design system: SVG diagrams, 162 icons, an eighteen-head connector grammar, charts and a JSON generator.`
+- **Description:** `Dependency-free dark technical design system: SVG diagrams, 163 icons, an eighteen-head connector grammar, charts and a JSON generator.`
 - **Website:** `https://matias14acevedo-svg.github.io/dark-technical/`
 - **Topics:** `design-system`, `svg`, `diagrams`, `icons`, `charts`, `org-chart`, `flowchart`, `architecture`, `technical-documentation`, `zero-dependencies`.
 

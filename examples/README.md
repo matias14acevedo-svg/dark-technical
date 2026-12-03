@@ -31,7 +31,7 @@ The editor at `http://localhost:4173/editor/` opens any of these from its Open m
 
 ## Component showcases
 
-- `library-icons.svg` — 162 icons on a 24 × 24 grid.
+- `library-icons.svg` — 163 icons on a 24 × 24 grid.
 - `library-arrowheads.svg` — eighteen arrowhead shapes, three placements and six motion variants.
 - `library-er.svg` — entity cards, key badges, and one/many/optional cardinality.
 - `library-shapes.svg` — the twenty catalogue shapes by family, block arrows and a chevron step chain.

@@ -3,7 +3,7 @@
   "version": "1.8.0",
   "grid": 24,
   "strokeWidth": 1.6,
-  "count": 162,
+  "count": 163,
   "categories": [
     {
       "id": "navigation",
@@ -383,6 +383,18 @@
         "guide"
       ],
       "file": "assets/icons/book.svg"
+    },
+    {
+      "name": "image",
+      "label": "Image",
+      "category": "files",
+      "keywords": [
+        "picture",
+        "photo",
+        "logo",
+        "upload"
+      ],
+      "file": "assets/icons/image.svg"
     },
     {
       "name": "archive",

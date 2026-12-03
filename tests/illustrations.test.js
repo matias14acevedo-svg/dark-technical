@@ -1,0 +1,139 @@
+// Line illustrations: catalogue, drawing, illustration nodes and the editor model.
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { findIllustrations, illustration, illustrationCategories, illustrationNames, illustrationRegistry, illustrationsIn } from "../src/svg/illustrations.js";
+import { svg } from "../src/svg/components.js";
+import { validateSpec } from "../src/generator/validate.js";
+import { renderDiagram } from "../src/generator/render.js";
+import { dictionaryKeys } from "../editor/i18n.js";
+import * as M from "../src/editor/model.js";
+
+const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
+
+test("illustration catalogue covers computers, components, network and energy", () => {
+  assert.deepEqual(illustrationCategories.map((category) => category.id), ["computers", "components", "network", "energy"]);
+  for (const name of [
+    "monitor", "pc-tower", "laptop", "laptop-slim", "cpu", "cpu-square", "gpu", "gpu-dual", "ram", "motherboard",
+    "hdd", "ssd", "nvme", "psu", "router", "server-rack", "satellite-dish", "satellite", "building", "datacenter",
+    "sun", "solar-panel", "plug", "outlet", "energy", "battery", "power-tower",
+  ]) assert.ok(illustrationNames.includes(name), name);
+  assert.equal(illustrationCategories.reduce((sum, category) => sum + illustrationsIn(category.id).length, 0), illustrationNames.length);
+  for (const name of illustrationNames) {
+    const entry = illustrationRegistry[name];
+    assert.ok(entry.w > 0 && entry.h > 0 && entry.label && entry.keywords.length, name);
+    assert.match(entry.body, /class="[af]"/, `${name} has a lime accent`);
+  }
+  assert.ok(findIllustrations("intel").includes("cpu"));
+  assert.ok(findIllustrations("amd").includes("cpu-square"));
+  assert.ok(findIllustrations("nvidia").includes("gpu"));
+  assert.ok(findIllustrations("starlink").includes("satellite-dish"));
+  assert.ok(findIllustrations("macbook").includes("laptop-slim"));
+});
+
+test("illustrations scale into their box with theme colours and no brand marks", () => {
+  for (const name of illustrationNames) {
+    const markup = illustration(name, 10, 20, 300, 150);
+    assert.match(markup, new RegExp(`data-art="${name}"`));
+    assert.doesNotMatch(markup, /#[0-9a-f]{3,6}\b/i, `${name} paints with theme variables`);
+    assert.match(markup, /vector-effect="non-scaling-stroke"/);
+    assert.doesNotMatch(markup, /class="[sgaf]"/, "art classes become paint");
+    assert.match(markup, /var\(--dt-accent\)/);
+  }
+  const monitor = illustration("monitor", 0, 0, 480, 176);
+  assert.match(monitor, /translate\(120 0\) scale\(1\)/, "kept proportions, centred in a wider box");
+  assert.doesNotMatch(illustration("gpu", 0, 0, 300, 130), /<text/, "no text unless asked");
+  assert.match(illustration("gpu", 0, 0, 300, 130, { text: "RTX 4090" }), /<text[^>]*>RTX 4090<\/text>/);
+  assert.doesNotMatch(illustration("sun", 0, 0, 200, 200, { text: "Sol" }), /<text/, "drawings without room for text skip it");
+  assert.match(illustration("nothing", 0, 0, 100, 100), /stroke-dasharray/);
+});
+
+test("draw traces each line, then lights the accents", () => {
+  const drawn = illustration("monitor", 0, 0, 240, 176, { draw: true, delay: 0.5 });
+  assert.match(drawn, /pathLength="100" class="dt-anim-draw" style="animation-duration:[\d.]+s;animation-delay:0.5s"/);
+  assert.match(drawn, /fill="var\(--dt-accent\)" stroke="none" vector-effect="non-scaling-stroke" class="dt-anim-appear"/);
+  assert.match(svg(drawn, { title: "Draw" }), /@keyframes dt-draw/);
+  assert.doesNotMatch(illustration("monitor", 0, 0, 240, 176), /dt-anim/);
+});
+
+test("illustration nodes validate, render and come from the editor library", () => {
+  const spec = {
+    title: "Hardware",
+    nodes: [
+      { id: "gpu", type: "illustration", art: "gpu", label: "Graphics card", subtitle: "RTX 4090", caption: true, draw: true, x: 40, y: 40, width: 300, height: 152 },
+      { id: "sun", type: "illustration", art: "sun", label: "Sun", accent: true, x: 400, y: 40, width: 160, height: 160 },
+    ],
+    edges: [{ from: "sun", to: "gpu" }],
+  };
+  assert.deepEqual(validateSpec(spec).errors, []);
+  const out = renderDiagram(spec);
+  assert.match(out, /data-art="gpu"/);
+  assert.match(out, />RTX 4090</);
+  assert.match(out, />Graphics card</, "caption under the drawing");
+  assert.match(out, /dt-anim-draw/);
+
+  const errors = validateSpec({ title: "t", nodes: [{ id: "a", type: "illustration" }, { id: "b", type: "illustration", art: "toaster", draw: "yes" }] }).errors.join(" ");
+  assert.match(errors, /nodes\[0\]\.art: is required/);
+  assert.match(errors, /nodes\[1\]\.art/);
+  assert.match(errors, /nodes\[1\]\.draw/);
+
+  const schema = JSON.parse(read("schema/diagram.schema.json"));
+  assert.ok(schema.$defs.node.properties.type.enum.includes("illustration"));
+  assert.deepEqual(schema.$defs.node.properties.art.enum, illustrationNames);
+
+  assert.deepEqual(M.illustrationPatch("gpu"), { art: "gpu", width: 200, height: 88 });
+  assert.deepEqual(M.illustrationPatch("pc-tower"), { art: "pc-tower", width: 120, height: 200 });
+  assert.equal(M.illustrationPatch("toaster").art, "monitor");
+  const added = M.addNode({ title: "t", nodes: [] }, "illustration", { x: 200, y: 200 }, { patch: M.illustrationPatch("satellite") });
+  assert.deepEqual(validateSpec(added.spec).errors, []);
+  const retyped = M.retype({ title: "t", nodes: [{ id: "a", label: "A", x: 0, y: 0, width: 100, height: 60 }] }, "a", "illustration");
+  assert.equal(retyped.nodes[0].art, "monitor", "a node turned into an illustration gets a drawing");
+
+  for (const key of ["f.art", "f.artText", "f.captionArt", "f.draw", ...illustrationCategories.map((category) => `group.art-${category.id}`)]) {
+    assert.ok(dictionaryKeys.en.includes(key) && dictionaryKeys.es.includes(key), key);
+  }
+  const editor = read("editor/editor.js");
+  assert.match(editor, /illustrationsIn\(category\.id\)\.map\(drawing\)/, "each category is a library group");
+});
+
+test("live illustrations move their parts, and text replaces the decoration", async () => {
+  const { artMotions, artMotionStyles, illustrationsWithMotion, illustrationsWithText } = await import("../src/svg/illustrations.js");
+  assert.deepEqual(artMotions, ["spin", "slow", "blink", "pulse", "float", "sweep", "charge"]);
+  assert.equal(illustrationsWithMotion.length, illustrationNames.length, "every drawing has a moving part");
+  for (const name of ["monitor", "laptop", "laptop-slim", "smartphone", "pc-tower", "cpu", "gpu", "ssd", "battery", "router", "satellite-dish", "ram"]) {
+    assert.ok(illustrationsWithText.includes(name), `${name} takes text`);
+  }
+
+  const still = illustration("gpu", 0, 0, 300, 130);
+  assert.doesNotMatch(still, /dt-anim/, "no motion unless asked");
+  assert.doesNotMatch(still, /class="m-|<!--/, "markers never reach the output");
+  const live = illustration("gpu", 0, 0, 300, 130, { live: true });
+  assert.match(live, /<g class="dt-anim-art-spin">/);
+  assert.match(live, /fill="none" stroke="none"/, "an invisible pivot sets the turning centre");
+  assert.match(illustration("router", 0, 0, 240, 150, { live: true }), /class="dt-anim-art-pulse" style="animation-delay:0.4s"/, "signals pulse one after another");
+  assert.match(illustration("gpu", 0, 0, 300, 130, { live: true, draw: true, delay: 1 }), /class="dt-anim-art-spin" style="animation-delay:2.8s"/, "loops start after the lines are traced");
+  for (const name of illustrationNames) assert.match(illustration(name, 0, 0, 200, 150, { live: true }), /dt-anim-art-/, name);
+
+  const document = svg(live, { title: "Live" });
+  assert.match(document, /@keyframes dt-art-spin/);
+  assert.match(document, /prefers-reduced-motion: reduce\) \{ \[class\*="dt-anim-art-"\] \{ animation: none !important; \}/);
+  assert.doesNotMatch(svg(still, { title: "Still" }), /dt-art-spin/);
+  assert.match(artMotionStyles, /transform-box: fill-box; transform-origin: center/);
+
+  const monitor = illustration("monitor", 0, 0, 240, 176, { text: "CPU 98%" });
+  assert.match(monitor, />CPU 98%</);
+  assert.doesNotMatch(monitor, /var\(--dt-accent\)/, "the grid and pixels give way to the text");
+  assert.match(illustration("battery", 0, 0, 230, 120, { text: "85%" }), />85%</);
+  assert.equal((illustration("battery", 0, 0, 230, 120).match(/var\(--dt-accent\)/g) || []).length, 3, "three charged cells without text");
+
+  const spec = { title: "t", nodes: [{ id: "f", type: "illustration", art: "fan", label: "Fan", live: true, x: 0, y: 0, width: 160, height: 160 }] };
+  assert.deepEqual(validateSpec(spec).errors, []);
+  assert.match(renderDiagram(spec), /dt-anim-art-spin/);
+  assert.match(validateSpec({ title: "t", nodes: [{ ...spec.nodes[0], live: 1 }] }).errors.join(" "), /live: must be a boolean/);
+  const schema = JSON.parse(read("schema/diagram.schema.json"));
+  assert.equal(schema.$defs.node.properties.live.type, "boolean");
+  const calm = M.staticSpec({ title: "t", nodes: [{ ...spec.nodes[0], draw: true }] }).nodes[0];
+  assert.equal(calm.live, undefined, "the editing canvas stays still");
+  assert.equal(calm.draw, undefined);
+  assert.ok(dictionaryKeys.en.includes("f.live") && dictionaryKeys.es.includes("f.live"));
+});

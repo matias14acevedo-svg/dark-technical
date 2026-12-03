@@ -763,6 +763,29 @@ export const motionStyles = `
 `.replace(/\s+/g, " ").trim();
 
 /**
+ * Loops for the moving parts of `live` illustrations. Added to a document only
+ * when it uses them. A turning part turns around the centre of its invisible
+ * pivot square. Reduced motion and a still presentation stop them all.
+ */
+export const artMotionStyles = `
+  @keyframes dt-art-spin { to { transform: rotate(360deg); } }
+  @keyframes dt-art-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.12; } }
+  @keyframes dt-art-pulse { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+  @keyframes dt-art-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  @keyframes dt-art-sweep { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-16deg); } }
+  @keyframes dt-art-charge { 0%, 12% { opacity: 0.12; } 28%, 100% { opacity: 1; } }
+  .dt-anim-art-spin, .dt-anim-art-slow, .dt-anim-art-sweep { transform-box: fill-box; transform-origin: center; }
+  .dt-anim-art-spin { animation: dt-art-spin 2.4s linear infinite; }
+  .dt-anim-art-slow { animation: dt-art-spin 36s linear infinite; }
+  .dt-anim-art-blink { animation: dt-art-blink 1.8s ease-in-out infinite; }
+  .dt-anim-art-pulse { animation: dt-art-pulse 2.4s ease-in-out infinite; }
+  .dt-anim-art-float { animation: dt-art-float 4s ease-in-out infinite; }
+  .dt-anim-art-sweep { animation: dt-art-sweep 3.2s ease-in-out infinite; }
+  .dt-anim-art-charge { animation: dt-art-charge 3s ease-out infinite; }
+  @media (prefers-reduced-motion: reduce) { [class*="dt-anim-art-"] { animation: none !important; } }
+`.replace(/\s+/g, " ").trim();
+
+/**
  * Appear animations for rich text (see `richText` in text.js). Added to a
  * document only when it uses them, so other outputs are unchanged.
  * Word, sentence and letter units animate `fill-opacity` and `fill`, which
@@ -821,6 +844,6 @@ export function svg(content, {
     ${own ? `svg[data-dt-palette="${prefix}"]{${themeVariables(own)}}` : ""}
     text{font-kerning:normal}
   `.replace(/\s+/g, " ").trim();
-  const motion = source.includes("dt-anim-") ? motionStyles + (source.includes("dt-anim-text") ? textMotionStyles : "") : "";
+  const motion = source.includes("dt-anim-") ? motionStyles + (source.includes("dt-anim-text") ? textMotionStyles : "") + (source.includes("dt-anim-art-") ? artMotionStyles : "") : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="${prefix}-title ${prefix}-desc"${own ? ` data-dt-palette="${prefix}"` : ""}${className ? ` class="${escapeXml(className)}"` : ""}><title id="${prefix}-title">${escapeXml(title)}</title><desc id="${prefix}-desc">${escapeXml(description)}</desc><defs>${markerDefs}</defs><style>${style}${motion}</style><rect width="100%" height="100%" fill="${background}"/>${scoped}</svg>`;
 }

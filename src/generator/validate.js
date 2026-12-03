@@ -12,15 +12,17 @@ import { textAligns, textColorIds, textEffectIds, textFonts, textMarkUnits, text
 import { formatIds } from "./formats.js";
 import { hexPattern, themeKeys, themeModes } from "../svg/theme.js";
 import { imageSourcePattern } from "../svg/utils.js";
+import { illustrationNames } from "../svg/illustrations.js";
 
 export const nodeTypes = [
   "rect", "decision", "event", "database", "hexagon", "service", "person", "metric", "entity",
   ...shapeIds,
   "window", "terminal", "table",
   ...geometryIds,
-  "text", "icon", "image", "chart", "data-table", "matrix", "raci", "roster",
+  "text", "icon", "image", "illustration", "chart", "data-table", "matrix", "raci", "roster",
 ];
 export const imageFits = ["contain", "cover"];
+export { illustrationNames };
 export { themeKeys, themeModes };
 export const chartKinds = ["bar", "line", "area", "donut", "progress"];
 export const iconVariants = ["tile", "badge", "plain"];
@@ -204,6 +206,10 @@ function checkContent(node, at, errors) {
   if (node.src !== undefined && (!isString(node.src) || !imageSourcePattern.test(node.src))) {
     fail(errors, `${at}.src`, "must be a base64 data:image URI (png, jpeg, gif, webp, svg+xml) or an https link");
   }
+  if (type === "illustration" && node.art === undefined) fail(errors, `${at}.art`, "is required for an illustration node");
+  checkEnum(node.art, `${at}.art`, errors, illustrationNames);
+  checkOptionalBoolean(node.draw, `${at}.draw`, errors);
+  checkOptionalBoolean(node.live, `${at}.live`, errors);
   checkEnum(node.fit, `${at}.fit`, errors, imageFits);
   checkOptionalBoolean(node.border, `${at}.border`, errors);
   checkEnum(node.variant, `${at}.variant`, errors, iconVariants);

@@ -34,6 +34,7 @@ if (failures) process.exit(1);
 
 const showcases = [
   "library-icons.svg",
+  "library-illustrations.svg",
   "library-arrowheads.svg",
   "library-shapes.svg",
   "library-tables.svg",

@@ -382,7 +382,7 @@ test("new showcases stay inside the main palette", () => {
   // so it is the one extra colour a showcase page may carry.
   paletteVariables.add("--dt-text-muted");
   // Showcases embed fonts as base64, which can contain "#" sequences: strip them first.
-  for (const name of ["library-shapes.svg", "library-tables.svg", "library-windows.svg", "library-typography.svg", "library-palette.svg"]) {
+  for (const name of ["library-shapes.svg", "library-tables.svg", "library-windows.svg", "library-typography.svg", "library-palette.svg", "library-illustrations.svg"]) {
     const source = read(`examples/${name}`).replace(/@font-face\{[^}]*\}/g, "").replace(/svg\{[^}]*\}/, "");
     assertPaletteOnly(source, name);
   }

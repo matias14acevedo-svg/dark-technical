@@ -196,3 +196,30 @@ test("the editor strings for images, palettes and animation exist in both langua
     assert.ok(dictionaryKeys.en.includes(key) && dictionaryKeys.es.includes(key), key);
   }
 });
+
+test("library text styles restyle a text that already exists", () => {
+  assert.deepEqual(M.textStyleKeys, ["text-heading", "text-subheading", "text-paragraph", "text-eyebrow", "text-animated", "text-typewriter"]);
+  const spec = { title: "t", nodes: [{ id: "t1", type: "text", label: "Las palabras aparecen una a una", x: 40, y: 80, width: 600, height: 24, size: 11, weight: 500, font: "mono", uppercase: true, tracking: 0.16, color: "accent" }] };
+  assert.equal(M.textStyleOf(spec.nodes[0]), "text-eyebrow");
+
+  const animated = M.applyTextStyle(spec, "t1", "text-animated").nodes[0];
+  assert.equal(animated.label, "Las palabras aparecen una a una", "the words stay");
+  assert.deepEqual([animated.x, animated.y, animated.width], [40, 80, 600], "position and width stay");
+  assert.deepEqual([animated.size, animated.weight, animated.font], [36, 700, "display"]);
+  assert.equal(animated.uppercase, undefined, "values of the old style are cleared");
+  assert.equal(animated.color, undefined);
+  assert.deepEqual(animated.textMotion, { by: "word", effect: "rise" });
+  assert.deepEqual(animated.marks, [{ unit: "word", index: 1, color: "accent" }], "the second word takes the accent");
+  assert.ok(animated.height >= 36 * 1.3, "the box grows to fit one line");
+  assert.equal(M.textStyleOf(animated), "text-animated");
+
+  const heading = M.applyTextStyle({ title: "t", nodes: [animated] }, "t1", "text-heading").nodes[0];
+  assert.equal(heading.textMotion, undefined);
+  assert.deepEqual(heading.marks, animated.marks, "words coloured by hand keep their colour");
+  assert.equal(M.textStyleOf(heading), "text-heading");
+  assert.equal(M.textStyleOf({ ...heading, size: 50 }), null, "a change by hand is no longer a style");
+  assert.equal(spec.nodes[0].size, 11, "input is not mutated");
+  assert.deepEqual(M.applyTextStyle(spec, "t1", "chart-bar"), spec, "only text styles apply");
+  assert.deepEqual(validateSpec({ title: "t", nodes: [heading] }).errors, []);
+  for (const key of ["tstyle.title", "tstyle.hint"]) assert.ok(dictionaryKeys.en.includes(key) && dictionaryKeys.es.includes(key), key);
+});

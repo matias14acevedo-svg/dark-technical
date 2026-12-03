@@ -91,7 +91,7 @@ Toolbar icons come from the registry with `iconInline(name, { size: 16, tone: "m
 | Zoom out, zoom in, fit | `minus`, `plus`, `expand` |
 | Snap to grid | `grid` |
 | Tidy the hierarchy, add a report | `org-chart` |
-| Open, export, preview | `folder-open`, `download`, `monitor` |
+| Insert image, open, export, preview | `image`, `folder-open`, `download`, `monitor` |
 | Duplicate, delete | `copy`, `trash` |
 | Slide focus from selection, show focus | `target`, `eye` |
 | Move a slide | `arrow-up`, `arrow-down` |

@@ -1,6 +1,6 @@
 # Dark Technical
 
-> Dependency-free dark technical design system: 162 SVG icons, composable diagram components, a eighteen-head connector grammar, entity relationship diagrams, statistical charts, and a validated JSON-to-SVG generator.
+> Dependency-free dark technical design system: 163 SVG icons, composable diagram components, a eighteen-head connector grammar, entity relationship diagrams, statistical charts, and a validated JSON-to-SVG generator.
 
 Dark Technical is a visual system for software architecture, workflows, organization charts, dashboards, technical infographics, and statistical charts. The palette is a near-black canvas with silver linework and one electric lime accent. Output is portable SVG or standalone HTML with no runtime dependencies.
 
@@ -26,10 +26,11 @@ Dark Technical is a visual system for software architecture, workflows, organiza
 - `src/svg/tables.js` — `matrixTable`, `raciMatrix`, `keyValueTable`, `rosterTable`.
 - `src/svg/windows.js` — `windowFrame` and `terminal` for macOS and Windows, with typing.
 - `src/svg/fonts.js` — font catalogue with licences; `src/generator/fonts.js` embeds them.
-- `src/svg/icons.js` — icon registry (162 icons).
+- `src/svg/icons.js` — icon registry (163 icons).
 - `src/svg/charts.js` — chart primitives.
 - `src/svg/text.js` — `richText`: colour and weight per word or sentence, text that appears by word, sentence, line or letter.
 - `src/svg/geometry.js` — twelve plain geometric shapes: `geometry(id, x, y, w, h, label)`.
+- `src/svg/illustrations.js` — 31 line illustrations of hardware, networks, buildings and energy: `illustration(name, x, y, w, h, options)`; nodes use `"type": "illustration"` with `art`.
 - `src/generator/formats.js` — `exportFormats` and `fitToFormat` for 1:1, 16:9, 9:16, 3:4 and 4:5.
 - `src/generator/zip.js` — dependency-free ZIP writer for format bundles and skill uploads.
 - `src/generator/pages.js` — documents with several sheets (`pages`): `pageSpec`, `mergePages`.
@@ -88,7 +89,7 @@ npm run gallery   # /gallery/ and /editor/
 
 ## Icon categories
 
-Navigation (13), Actions (12), Files (10), Data (22), Infrastructure (11), Networking (6), Security & connectivity (11), Development (9), AI & models (9), People & organization (19), Flow (17), Status (13), Devices (10). Total: 162.
+Navigation (13), Actions (12), Files (11), Data (22), Infrastructure (11), Networking (6), Security & connectivity (11), Development (9), AI & models (9), People & organization (19), Flow (17), Status (13), Devices (10). Total: 163.
 
 ## Gallery
 

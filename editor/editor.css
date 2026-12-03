@@ -102,9 +102,16 @@ a { color: inherit; text-decoration: none; }
 .ed-side { min-height: 0; display: flex; flex-direction: column; background: var(--dt-surface); }
 .ed-side--left { border-right: 1px solid var(--dt-line-subtle); }
 .ed-side--right { border-left: 1px solid var(--dt-line-subtle); }
-.ed-tabs { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-bottom: 1px solid var(--dt-line-subtle); }
+/* Each tab takes the width of its word, so a long one (Diapositivas) stays inside the panel. */
+.ed-tabs { flex: none; display: flex; border-bottom: 1px solid var(--dt-line-subtle); }
 .ed-tab {
+  flex: 1 1 auto;
+  min-width: 0;
   height: 44px;
+  padding: 0 6px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   border: 0;
   border-bottom: 2px solid transparent;
   background: transparent;
@@ -284,6 +291,8 @@ textarea.ed-input--tall { min-height: 120px; font: 12px/1.5 var(--dt-font-mono);
 .ed-swatch { aspect-ratio: 1; padding: 0; border: 1px solid var(--dt-line); border-radius: 6px; }
 .ed-swatch:hover { border-color: var(--dt-accent); outline: 1px solid var(--dt-accent); }
 .ed-palette { margin: 0 0 4px; }
+.ed-tstyle { margin: 0 0 4px; }
+.ed-tstyle .ed-shapes { margin: 0 0 8px; }
 .ed-term { margin: 0 0 4px; }
 .ed-term__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; margin: 0 0 6px; }
 .ed-term__text { overflow: hidden; font: 400 11px/1.3 var(--dt-font-mono); white-space: nowrap; text-overflow: ellipsis; }

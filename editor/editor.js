@@ -17,6 +17,7 @@ import { iconInline, iconNames, iconCategories, findIcons } from "../src/svg/ico
 import { arrowheadShapes, connectorMotions, connector, palette, svg as svgDocument, theme } from "../src/svg/components.js";
 import { shapeCatalog, shapeDirections } from "../src/svg/shapes.js";
 import { geometryIds } from "../src/svg/geometry.js";
+import { illustrationCategories, illustrationNames, illustrationRegistry, illustrationsIn, illustrationsWithMotion } from "../src/svg/illustrations.js";
 import { resolveMarks, textColors, textMotionDuration, textSentences, textWords } from "../src/svg/text.js";
 import { fontFaceRule, getFont } from "../src/svg/fonts.js";
 import { cleanTheme, extractPalette, harmonize, presetOf, themePresets } from "../src/svg/theme.js";
@@ -37,11 +38,13 @@ const EXAMPLES = [
   "terminal-windows.json",
 ];
 const preset = (key) => `preset:${key}`;
+const drawing = (name) => `art:${name}`;
 const PALETTE = [
   ["text", ["text-heading", "text-subheading", "text-paragraph", "text-eyebrow", "text-animated", "text-typewriter"].map(preset)],
   ["geometry", geometryIds],
   ["basic", ["rect", "decision", "event", "database", "hexagon"]],
   ["cards", ["person", "service", "metric", "entity", "icon", "image"]],
+  ...illustrationCategories.map((category) => [`art-${category.id}`, illustrationsIn(category.id).map(drawing)]),
   ["charts", ["chart-bar", "chart-line", "chart-area", "chart-donut", "chart-progress"].map(preset)],
   ["tables", ["table", "data-table", "matrix", "raci", "roster"]],
   ["connectors", null],
@@ -304,6 +307,8 @@ function motionLength(spec) {
     if (sequence || node.animate === "reveal") end = Math.max(end, base + 0.7);
     if (node.textMotion) end = Math.max(end, base + textMotionDuration(node.label, node.textMotion));
     if (node.typing) end = Math.max(end, base + 5);
+    if (node.draw) end = Math.max(end, base + 1.8);
+    if (node.live) loops = true;
   }
   for (const edge of edges) {
     if (!edge.animate && !sequence) continue;
@@ -328,6 +333,25 @@ function play() {
 // Terminal lines keep their colour as a prefix: see M.formatTerminal.
 const terminalText = (lines) => M.formatTerminal(lines);
 const parseTerminal = (text) => M.parseTerminal(text);
+
+/** The text styles of the library, to restyle the selected text. */
+function textStyleBlock(node) {
+  const block = el("section", "ed-tstyle");
+  block.append(el("span", "ed-label", t("tstyle.title")));
+  const active = M.textStyleOf(node);
+  const list = el("div", "ed-shapes");
+  for (const key of M.textStyleKeys) {
+    const button = el("button", "ed-shape");
+    button.type = "button";
+    button.dataset.textStyle = key;
+    button.title = nameOf(key);
+    button.setAttribute("aria-pressed", String(active === key));
+    button.append(art(thumbnail(`preset:${key}`)), el("span", "ed-shape__name", nameOf(key)));
+    list.append(button);
+  }
+  block.append(list, el("p", "ed-hint ed-hint--small", t("tstyle.hint")));
+  return block;
+}
 
 /** One row per output line with its colour: normal, accent, strong or muted. */
 function terminalBlock(node) {
@@ -410,11 +434,13 @@ function nodeFields(node) {
     fields.push([t("f.text"), "label", node.label || "", { type: "textarea" }]);
   } else {
     fields.push([t("f.label"), "label", node.label || ""]);
-    if (!["line-arrow", "icon"].includes(type)) fields.push([t("f.subtitle"), "subtitle", node.subtitle || ""]);
+    if (type === "illustration") {
+      if ((illustrationRegistry[node.art] || {}).slot) fields.push([t("f.artText"), "subtitle", node.subtitle || ""]);
+    } else if (!["line-arrow", "icon"].includes(type)) fields.push([t("f.subtitle"), "subtitle", node.subtitle || ""]);
   }
   if (type === "service") fields.push([t("f.technology"), "technology", node.technology || ""]);
   fields.push([t("f.type"), "type", type, { type: "select", options: typeOptions }]);
-  if (!["text", "line-arrow", "chart", "data-table", "matrix", "raci", "roster"].includes(type)) {
+  if (!["text", "line-arrow", "chart", "data-table", "matrix", "raci", "roster", "illustration"].includes(type)) {
     fields.push([t("f.icon"), "icon", node.icon || "", { list: "ed-icons" }]);
   }
   if (type !== "text") fields.push([t("f.accent"), "accent", Boolean(node.accent), { type: "checkbox" }]);
@@ -422,6 +448,7 @@ function nodeFields(node) {
   if (type === "text") {
     const motion = typeof node.textMotion === "string" ? { by: node.textMotion } : node.textMotion || {};
     fields.push(
+      ["custom", "textStyle"],
       [t("f.size"), "size", number(node.size, 18), { type: "number", half: true, min: 6 }],
       [t("f.weight"), "weight", String(node.weight || 500), { type: "select", half: true, options: options(textWeights, (value) => t(weightName[value])) }],
       [t("f.font"), "font", node.font || "body", { type: "select", options: options(textFontNames, (value) => t(`font.${value}`)) }],
@@ -448,6 +475,14 @@ function nodeFields(node) {
     fields.push(
       [t("f.variant"), "variant", node.variant || "tile", { type: "select", options: options(iconVariants, (value) => t(`opt.${value}`)) }],
       [t("f.caption"), "caption", Boolean(node.caption), { type: "checkbox" }],
+    );
+  }
+  if (type === "illustration") {
+    fields.push(
+      [t("f.art"), "art", node.art || "monitor", { type: "select", options: illustrationNames.map((name) => [name, artName(name)]) }],
+      [t("f.captionArt"), "caption", Boolean(node.caption), { type: "checkbox" }],
+      [t("f.draw"), "draw", Boolean(node.draw), { type: "checkbox" }],
+      ...(illustrationsWithMotion.includes(node.art) ? [[t("f.live"), "live", Boolean(node.live), { type: "checkbox" }]] : []),
     );
   }
   if (type === "image") {
@@ -885,6 +920,8 @@ function renderInspector() {
     if (block && model.scope === "node") block.replaceWith(wordsBlock(nodeById(model.id)));
     const colours = $(".ed-palette", inspector);
     if (colours) colours.replaceWith(paletteBlock());
+    const style = $(".ed-tstyle", inspector);
+    if (style && model.scope === "node") style.replaceWith(textStyleBlock(nodeById(model.id)));
     const lines = $(".ed-term", inspector);
     if (lines && model.scope === "node") lines.replaceWith(terminalBlock(nodeById(model.id)));
     return;
@@ -902,7 +939,12 @@ function renderInspector() {
     }
     if (label === "custom") {
       row = null;
-      inspector.append(key === "palette" ? paletteBlock() : key === "terminal" ? terminalBlock(nodeById(model.id)) : wordsBlock(nodeById(model.id)));
+      inspector.append(
+        key === "palette" ? paletteBlock()
+          : key === "terminal" ? terminalBlock(nodeById(model.id))
+            : key === "textStyle" ? textStyleBlock(nodeById(model.id))
+              : wordsBlock(nodeById(model.id)),
+      );
       continue;
     }
     const field = control(label, key, value, opts);
@@ -1056,6 +1098,12 @@ function markWords(style) {
   commit(M.markText(pageNow(), id, { unit: ui.words.unit, indexes: [...ui.words.picked], style }));
 }
 inspector.addEventListener("click", (event) => {
+  const styleButton = event.target.closest("[data-text-style]");
+  if (!styleButton) return;
+  const id = [...ui.selection][0];
+  if (id) commit(M.applyTextStyle(pageNow(), id, styleButton.dataset.textStyle));
+});
+inspector.addEventListener("click", (event) => {
   const toneButton = event.target.closest("[data-term-tone]");
   if (!toneButton) return;
   const id = [...ui.selection][0];
@@ -1113,10 +1161,11 @@ inspector.addEventListener("click", (event) => {
 });
 
 // ── Library: shapes, connectors, icons and slides ─────────────────────────
-const itemName = (item) => (item.startsWith("preset:") ? nameOf(item.slice(7)) : nameOf(item));
+const artName = (name) => nameOf(`art-${name}`, (illustrationRegistry[name] || {}).label);
+const itemName = (item) => (item.startsWith("preset:") ? nameOf(item.slice(7)) : item.startsWith("art:") ? artName(item.slice(4)) : nameOf(item));
 function thumbnail(item) {
   const key = item.startsWith("preset:") ? item.slice(7) : null;
-  const entry = key ? M.presets[key] : null;
+  const entry = key ? M.presets[key] : item.startsWith("art:") ? { type: "illustration", patch: M.illustrationPatch(item.slice(4)) } : null;
   const type = entry ? entry.type : item;
   const node = M.createNode({ nodes: [] }, type, { x: 0, y: 0 }, { grid: 1, patch: entry ? entry.patch : null });
   delete node.textMotion;
@@ -1183,7 +1232,8 @@ function renderShapes() {
       const button = el("button", "ed-shape");
       button.type = "button";
       button.dataset.add = item;
-      button.dataset.name = `${item} ${itemName(item)}`.toLowerCase();
+      const keywords = item.startsWith("art:") ? (illustrationRegistry[item.slice(4)] || { keywords: [] }).keywords.join(" ") : "";
+      button.dataset.name = `${item} ${itemName(item)} ${keywords}`.toLowerCase();
       button.title = item === "image" ? t("library.upload") : t("library.add", { name: itemName(item) });
       button.append(art(thumbnail(item)), el("span", "ed-shape__name", itemName(item)));
       list.append(button);
@@ -1570,6 +1620,7 @@ function addAtCentre(type, extra = {}) {
   commit(result.spec);
 }
 function addItem(item) {
+  if (item.startsWith("art:")) return addAtCentre("illustration", { patch: M.illustrationPatch(item.slice(4)), label: itemName(item) });
   if (item.startsWith("preset:")) {
     const key = item.slice(7);
     const entry = M.presets[key];
@@ -1589,6 +1640,7 @@ function addIcon(name) {
   addAtCentre("icon", { patch: { icon: name }, label: name.replace(/-/g, " ") });
 }
 const actions = {
+  image: () => pickImage("add"),
   "image-replace": () => pickImage("replace"),
   async "image-palette"() {
     const node = nodeById([...ui.selection][0]);
@@ -2021,6 +2073,7 @@ document.addEventListener("keydown", (event) => {
   if (key === "-") return zoomAt(0.8);
   if (key === "0") return fit();
   if (key === "p" || key === "P") return play();
+  if (key === "i" || key === "I") return pickImage("add");
 });
 
 // ── Start ─────────────────────────────────────────────────────────────────

@@ -1,9 +1,9 @@
 # Dark Technical
 
-**A dependency-free design system for technical clarity.** Dark canvas, silver linework, electric lime accent, 162 outline icons, twenty flowchart shapes, tables, macOS and Windows terminal windows, statistical charts, entity relationship diagrams, and a validated JSON-to-SVG generator.
+**A dependency-free design system for technical clarity.** Dark canvas, silver linework, electric lime accent, 163 outline icons, twenty flowchart shapes, tables, macOS and Windows terminal windows, statistical charts, entity relationship diagrams, and a validated JSON-to-SVG generator.
 
 [![Version](https://img.shields.io/badge/version-1.8.0-B9F21D?style=flat-square&labelColor=101214)](CHANGELOG.md)
-[![Icons](https://img.shields.io/badge/icons-162-B9F21D?style=flat-square&labelColor=101214)](docs/icons.md)
+[![Icons](https://img.shields.io/badge/icons-163-B9F21D?style=flat-square&labelColor=101214)](docs/icons.md)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-C7CCCE?style=flat-square&labelColor=101214)](package.json)
 [![License](https://img.shields.io/badge/license-MIT-C7CCCE?style=flat-square&labelColor=101214)](LICENSE)
 
@@ -13,7 +13,8 @@ Dark Technical is a reusable visual system for software architecture, workflows,
 
 ## What's included
 
-- **162 outline icons** on a 24 × 24 grid, each with one restrained lime detail. Accent and mono tones, inline fragments, tiles, badges, standalone SVGs, a sprite, and a JSON manifest.
+- **163 outline icons** on a 24 × 24 grid, each with one restrained lime detail. Accent and mono tones, inline fragments, tiles, badges, standalone SVGs, a sprite, and a JSON manifest.
+- **31 line illustrations**: monitors, desktop towers, laptops, processors, graphics cards, memory, motherboards, drives, routers, satellites, buildings, sun, solar panels, plugs, batteries and power lines. They scale to any size, carry a model name as text, and can trace their lines when they appear.
 - **SVG component library** for nodes, connectors, groups, org charts, flowcharts, architecture maps, entity relationship diagrams, and dashboards.
 - **Shape catalogue**: twenty shapes with fixed meanings — documents, manual steps, subprocesses, delays, queues, clouds, notes, callouts, block arrows, chevron steps and actors.
 - **Tables**: comparison matrix, RACI matrix, key-value sheet and people roster.
@@ -261,7 +262,7 @@ assets/css/tokens.css            CSS custom properties
 assets/fonts/chakra-petch/       Display face (OFL 1.1)
 assets/fonts/lazenby-computer/   Tech face (CC BY-SA 4.0)
 assets/fonts/local/              Local-only faces; ignored by git
-assets/icons/                    162 SVGs, sprite and index.json
+assets/icons/                    163 SVGs, sprite and index.json
 assets/tokens/tokens.json        Token source of truth
 src/svg/components.js            Core primitives, palette, arrowheads, motion
 src/svg/shapes.js                Extended shape catalogue
@@ -269,6 +270,7 @@ src/svg/tables.js                Matrix, RACI, key-value and roster tables
 src/svg/windows.js               macOS and Windows frames, terminals
 src/svg/fonts.js                 Font catalogue and licences
 src/svg/icons.js                 Icon registry and renderers
+src/svg/illustrations.js         Line illustrations of hardware, networks and energy
 src/svg/charts.js                Statistical chart primitives
 src/svg/org-chart.js             Organizational components
 src/svg/flowchart.js             Flowchart and swimlane components

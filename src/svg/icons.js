@@ -1,4 +1,4 @@
-// Dark Technical icon system — 162 outline icons on a 24×24 grid.
+// Dark Technical icon system — 163 outline icons on a 24×24 grid.
 // Each icon is a fragment with one restrained lime accent detail.
 import { attrs, compact, escapeXml } from "./utils.js";
 
@@ -97,6 +97,9 @@ export const iconRegistry = {
   "book": defineIcon("files", "Book", ["reference", "documentation", "guide"], `
     <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v18H6.5A2.5 2.5 0 0 0 4 23"/>
     <path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v18h4.5A2.5 2.5 0 0 1 20 23"/><path class="a" d="M12 3v18"/>`),
+  "image": defineIcon("files", "Image", ["picture", "photo", "logo", "upload"], `
+    <rect x="3" y="4" width="18" height="16" rx="2"/>
+    <path d="m3 17 5-5 4 4 3-3 6 6"/><circle class="a" cx="16" cy="9" r="1.6"/>`),
   "archive": defineIcon("files", "Archive", ["box", "storage", "backup"], `
     <rect x="3" y="4" width="18" height="4" rx="1"/>
     <path d="M5 8v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><path class="a" d="M10 12h4"/>`),

@@ -249,6 +249,27 @@ function imageNode(n) {
   return `<g><image x="${x}" y="${y}" width="${w}" height="${h}" href="${escapeXml(src)}" preserveAspectRatio="${fit}"><title>${escapeXml(n.label)}</title></image>${frame}</g>`;
 }
 
+/**
+ * A line illustration (monitor, processor, satellite…). The subtitle is written
+ * on the drawing where it has room for it; `caption` puts the label under it;
+ * `draw` traces the lines when the node appears; `live` keeps its moving parts going.
+ */
+function illustrationNode(n, delay) {
+  const { x, y, width: w, height: h, raw } = n;
+  const room = raw.caption ? 22 : 0;
+  const drawing = C.illustration(raw.art, x, y, w, Math.max(16, h - room), {
+    accent: n.accent,
+    title: n.label,
+    text: n.subtitle,
+    draw: raw.draw === true,
+    live: raw.live === true,
+    delay,
+  });
+  // A transparent box so a click inside the open line art still picks the node.
+  const hit = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent" stroke="none"/>`;
+  return `<g>${hit}${drawing}${raw.caption ? caption(x + w / 2, y + h - 4, n.label) : ""}</g>`;
+}
+
 function tableNode(n) {
   const { x, y, width: w, height: h, raw } = n;
   const columns = list(raw.columns).map(cell);
@@ -323,6 +344,8 @@ function nodeMarkup(n, { delay = 0 } = {}) {
       return iconNode(n);
     case "image":
       return imageNode(n);
+    case "illustration":
+      return illustrationNode(n, delay);
     case "chart":
       return chartCard(n);
     case "data-table":

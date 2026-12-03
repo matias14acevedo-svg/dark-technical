@@ -4,7 +4,7 @@ When generating or editing diagrams with this repository:
 
 1. Read the canonical skill at `.agents/skills/dark-technical/SKILL.md`. For an interactive page read `.agents/skills/dark-technical-interactive/SKILL.md` as well; for an editor-style interface, `.agents/skills/dark-technical-editor/SKILL.md`.
 2. Use the design tokens in `assets/tokens/tokens.json` and `assets/css/tokens.css`.
-3. Prefer reusable components from `src/svg/index.js`; use `icons.js` for the 162-icon set, `shapes.js` for flowchart shapes, `tables.js` for matrices and rosters, `windows.js` for windows and terminals, `charts.js` for statistical charts, `text.js` for text with coloured words and appear animations, and `geometry.js` for plain geometric shapes.
+3. Prefer reusable components from `src/svg/index.js`; use `icons.js` for the 163-icon set, `shapes.js` for flowchart shapes, `tables.js` for matrices and rosters, `windows.js` for windows and terminals, `charts.js` for statistical charts, `text.js` for text with coloured words and appear animations, and `geometry.js` for plain geometric shapes.
 4. Use the skill templates in `.agents/skills/dark-technical/templates/` and the JSON templates in `templates/` as structural starting points, not rigid layouts.
 5. Keep connectors orthogonal and attach them to node borders.
 6. Keep labels editable, escaped, and readable; never invent facts, metrics, or reporting lines.

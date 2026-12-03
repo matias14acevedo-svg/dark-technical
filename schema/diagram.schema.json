@@ -187,6 +187,7 @@
             "text",
             "icon",
             "image",
+            "illustration",
             "chart",
             "data-table",
             "matrix",
@@ -409,7 +410,51 @@
           ]
         },
         "caption": {
-          "description": "Show the label under an icon node.",
+          "description": "Show the label under an icon or illustration node.",
+          "type": "boolean"
+        },
+        "art": {
+          "description": "Drawing of an illustration node (see src/svg/illustrations.js).",
+          "enum": [
+            "monitor",
+            "pc-tower",
+            "laptop",
+            "laptop-slim",
+            "smartphone",
+            "keyboard",
+            "mouse",
+            "cpu",
+            "cpu-square",
+            "gpu",
+            "gpu-dual",
+            "ram",
+            "motherboard",
+            "hdd",
+            "ssd",
+            "nvme",
+            "psu",
+            "fan",
+            "router",
+            "server-rack",
+            "satellite-dish",
+            "satellite",
+            "building",
+            "datacenter",
+            "sun",
+            "solar-panel",
+            "plug",
+            "outlet",
+            "energy",
+            "battery",
+            "power-tower"
+          ]
+        },
+        "draw": {
+          "description": "Trace the lines of an illustration node when it appears.",
+          "type": "boolean"
+        },
+        "live": {
+          "description": "Keep the moving parts of an illustration node going: fans turn, lights blink, signals pulse. Stops under reduced motion and in a still presentation.",
           "type": "boolean"
         },
         "src": {

@@ -7,6 +7,7 @@
 import { nodeTypes } from "../generator/validate.js";
 import { shapeIds } from "../svg/shapes.js";
 import { geometryIds } from "../svg/geometry.js";
+import { illustrationRegistry } from "../svg/illustrations.js";
 import { flattenSingle, isPaged, pageCount, pageName, pageSpec, setPageSpec, toPaged } from "../generator/pages.js";
 
 export const GRID = 8;
@@ -42,6 +43,7 @@ export const nodeDefaults = {
   text: { width: 480, height: 48, size: 28, weight: 600, font: "display" },
   icon: { width: 64, height: 64, icon: "sparkles" },
   image: { width: 240, height: 160 },
+  illustration: { width: 200, height: 152, art: "monitor" },
   chart: { width: 320, height: 200, chart: "bar", values: [4, 7, 5, 9, 12], labels: ["1", "2", "3", "4", "5"] },
   "data-table": { width: 360, height: 136, columns: ["Item", "Value", "Owner"], data: [["Item", "42", "Team"], ["Item", "18", "Team"], ["Item", "7", "Team"]] },
   matrix: { width: 400, height: 136, columns: ["Capability", "Option A", "Option B"], data: [["Capability", "yes", "partial"], ["Capability", "no", "yes"], ["Capability", "yes", "yes"]], highlight: 1 },
@@ -83,10 +85,21 @@ export const presets = {
 const labels = {
   rect: "Step", decision: "Decision?", event: "Start", database: "Database", hexagon: "External",
   service: "Service", person: "Name", metric: "42", entity: "ENTITY", table: "Sheet",
-  window: "Window", terminal: "Terminal", text: "Write your message", icon: "Icon", image: "Image", chart: "Chart",
+  window: "Window", terminal: "Terminal", text: "Write your message", icon: "Icon", image: "Image", illustration: "Illustration", chart: "Chart",
   "data-table": "Data", matrix: "Comparison", raci: "Responsibilities", roster: "Team", "line-arrow": "Flow",
 };
 const labelFor = (type) => labels[type] || type.replace(/-/g, " ").replace(/^./, (letter) => letter.toUpperCase());
+
+/** Starting values of an illustration: its art, sized to its proportions (longest side 200 px). */
+export function illustrationPatch(name) {
+  const entry = illustrationRegistry[name] || illustrationRegistry.monitor;
+  const art = illustrationRegistry[name] ? name : "monitor";
+  const long = 200;
+  const short = (value) => Math.max(48, Math.round((long * value) / GRID) * GRID);
+  return entry.w >= entry.h
+    ? { art, width: long, height: short(entry.h / entry.w) }
+    : { art, width: short(entry.w / entry.h), height: long };
+}
 
 export function emptySpec() {
   return { title: "Untitled diagram", description: "", width: 1280, height: 720, nodes: [], edges: [] };
@@ -436,6 +449,8 @@ export function staticSpec(spec) {
     delete node.delay;
     delete node.typing;
     delete node.textMotion;
+    delete node.draw;
+    delete node.live;
   }
   for (const edge of list(next.edges)) {
     delete edge.animate;
@@ -592,4 +607,35 @@ export function setLineTone(spec, id, index, tone) {
   const text = typeof line === "string" ? line : (line && line.text) || "";
   node.lines[index] = tone && tone !== "output" && terminalLineTones.includes(tone) ? { text, tone } : text;
   return next;
+}
+
+// ── Text styles ───────────────────────────────────────────────────────────
+// The text presets of the library, applied to a text that already exists:
+// its words, position and width stay; its look changes.
+export const textStyleKeys = Object.keys(presets).filter((key) => presets[key].type === "text");
+const textStyleFields = ["size", "weight", "font", "color", "uppercase", "tracking", "lineHeight", "textMotion"];
+
+export function applyTextStyle(spec, id, key) {
+  const next = clone(spec);
+  const preset = presets[key];
+  const node = list(next.nodes).find((item) => item.id === id);
+  if (!preset || preset.type !== "text" || !node || node.type !== "text") return next;
+  for (const field of textStyleFields) delete node[field];
+  const patch = clone(preset.patch);
+  for (const field of textStyleFields) if (patch[field] !== undefined) node[field] = patch[field];
+  // A styled word comes with the preset only when the text has none of its own.
+  if (patch.marks && !(Array.isArray(node.marks) && node.marks.length)) node.marks = patch.marks;
+  const lineHeight = Math.ceil((node.size || 18) * (node.lineHeight || 1.3));
+  if (!(node.height >= lineHeight)) node.height = lineHeight;
+  return next;
+}
+
+/** The text style a text node has, or null when it was changed by hand. */
+export function textStyleOf(node) {
+  if (!node || node.type !== "text") return null;
+  const motion = (value) => JSON.stringify(typeof value === "string" ? { by: value } : value || null);
+  return textStyleKeys.find((key) => {
+    const patch = presets[key].patch;
+    return textStyleFields.every((field) => (field === "textMotion" ? motion(node[field]) === motion(patch[field]) : node[field] === patch[field]));
+  }) || null;
 }

@@ -200,7 +200,21 @@ terminal(60, 120, 520, 230, {
 | `iconCategories` | array | id, label, description |
 | `iconRegistry` | object | metadata and body |
 
-162 icons in 13 categories. See [icons](icons.md).
+163 icons in 13 categories. See [icons](icons.md).
+
+## Illustrations — `illustrations.js`
+
+| Function | Returns | Notes |
+|---|---|---|
+| `illustration(name, x, y, w, h, options)` | fragment | scaled into the box with its proportions; `accent`, `title`, `text` (written on the drawing's slot), `draw`, `live`, `delay`, `duration` |
+| `findIllustrations(query)` | string[] | search names, labels, keywords |
+| `illustrationNames` / `illustrationsIn(category)` | string[] | registry order |
+| `illustrationCategories` | array | computers, components, network, energy |
+| `illustrationsWithText` / `illustrationsWithMotion` | string[] | drawings that take text / have moving parts |
+| `artMotions` / `artMotionStyles` | string[] / CSS | spin, slow, blink, pulse, float, sweep, charge |
+| `illustrationRegistry` | object | label, keywords, grid size, body, text slot |
+
+31 line illustrations of hardware, networks, buildings and energy. Strokes keep the same width at any size. Inside an art, no class is the main white line, `s` silver, `g` fine grey detail, `a` a lime line, `f` a lime fill and `n` an invisible pivot; `<g class="m-…">` marks a moving part and `<!--d-->…<!--/d-->` decoration that gives way to text. No brand logos: the make or model goes in the text.
 
 ## Charts — `charts.js`
 

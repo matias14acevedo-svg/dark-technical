@@ -7,6 +7,7 @@
 import { nodeTypes } from "../generator/validate.js";
 import { shapeIds } from "../svg/shapes.js";
 import { geometryIds } from "../svg/geometry.js";
+import { flattenSingle, isPaged, pageCount, pageName, pageSpec, setPageSpec, toPaged } from "../generator/pages.js";
 
 export const GRID = 8;
 export const snap = (value, grid = GRID) => (grid > 0 ? Math.round(value / grid) * grid : Math.round(value));
@@ -40,6 +41,7 @@ export const nodeDefaults = {
   "block-arrow": { width: 168, height: 64 },
   text: { width: 480, height: 48, size: 28, weight: 600, font: "display" },
   icon: { width: 64, height: 64, icon: "sparkles" },
+  image: { width: 240, height: 160 },
   chart: { width: 320, height: 200, chart: "bar", values: [4, 7, 5, 9, 12], labels: ["1", "2", "3", "4", "5"] },
   "data-table": { width: 360, height: 136, columns: ["Item", "Value", "Owner"], data: [["Item", "42", "Team"], ["Item", "18", "Team"], ["Item", "7", "Team"]] },
   matrix: { width: 400, height: 136, columns: ["Capability", "Option A", "Option B"], data: [["Capability", "yes", "partial"], ["Capability", "no", "yes"], ["Capability", "yes", "yes"]], highlight: 1 },
@@ -81,7 +83,7 @@ export const presets = {
 const labels = {
   rect: "Step", decision: "Decision?", event: "Start", database: "Database", hexagon: "External",
   service: "Service", person: "Name", metric: "42", entity: "ENTITY", table: "Sheet",
-  window: "Window", terminal: "Terminal", text: "Write your message", icon: "Icon", chart: "Chart",
+  window: "Window", terminal: "Terminal", text: "Write your message", icon: "Icon", image: "Image", chart: "Chart",
   "data-table": "Data", matrix: "Comparison", raci: "Responsibilities", roster: "Team", "line-arrow": "Flow",
 };
 const labelFor = (type) => labels[type] || type.replace(/-/g, " ").replace(/^./, (letter) => letter.toUpperCase());
@@ -479,4 +481,75 @@ export function createHistory(initial, limit = 100) {
       return present;
     },
   };
+}
+
+// ── Sheets: several independent pages in one document ────────────────────
+// A document without `pages` is one sheet. Adding a sheet moves its content
+// into `pages`; deleting down to one sheet makes it a plain specification
+// again, so simple files stay simple. See src/generator/pages.js.
+export { isPaged, pageCount, pageName };
+
+/** Sheet `index` as a standalone specification the editor can work on. */
+export const pageAt = (doc, index) => pageSpec(doc, index);
+
+/** Write the edited specification of sheet `index` back into the document. */
+export const setPage = (doc, index, spec) => setPageSpec(clone(doc), index, clone(spec));
+
+const sheetIndex = (doc, index) => Math.max(0, Math.min(pageCount(doc) - 1, Number.isInteger(index) ? index : 0));
+
+/**
+ * Add an empty sheet after sheet `after`, the size of that sheet.
+ * `name` names the new sheet; `firstName` names the first one when the
+ * document had no sheets yet. Returns `{ spec, index }`.
+ */
+export function addPage(doc, { after = pageCount(doc) - 1, name = null, firstName = null } = {}) {
+  const paged = clone(toPaged(doc, firstName));
+  const at = sheetIndex(paged, after);
+  const source = paged.pages[at] || {};
+  const page = { width: source.width ?? 1280, height: source.height ?? 720, nodes: [], edges: [] };
+  if (name) page.name = name;
+  paged.pages.splice(at + 1, 0, page);
+  return { spec: paged, index: at + 1 };
+}
+
+/** Copy sheet `index` right after it. Returns `{ spec, index }`. */
+export function duplicatePage(doc, index, { name = null, firstName = null } = {}) {
+  const paged = clone(toPaged(doc, firstName));
+  const at = sheetIndex(paged, index);
+  const copy = clone(paged.pages[at]);
+  if (name) copy.name = name;
+  else delete copy.name;
+  paged.pages.splice(at + 1, 0, copy);
+  return { spec: paged, index: at + 1 };
+}
+
+/** Remove sheet `index`; the last sheet cannot be removed. */
+export function removePage(doc, index) {
+  if (!isPaged(doc) || doc.pages.length < 2) return clone(doc);
+  const next = clone(doc);
+  next.pages.splice(sheetIndex(next, index), 1);
+  return flattenSingle(next);
+}
+
+/** Move sheet `index` by `delta` places. */
+export function movePage(doc, index, delta) {
+  if (!isPaged(doc)) return clone(doc);
+  const next = clone(doc);
+  const from = sheetIndex(next, index);
+  const to = from + delta;
+  if (to < 0 || to >= next.pages.length) return next;
+  const [page] = next.pages.splice(from, 1);
+  next.pages.splice(to, 0, page);
+  return next;
+}
+
+/** Rename sheet `index`; an empty name removes it. Naming a one-sheet specification makes it a document with one sheet. */
+export function renamePage(doc, index, name) {
+  const value = String(name ?? "").trim();
+  if (!isPaged(doc)) return value ? clone(toPaged(doc, value)) : clone(doc);
+  const next = clone(doc);
+  const page = next.pages[sheetIndex(next, index)];
+  if (value) page.name = value;
+  else delete page.name;
+  return next;
 }

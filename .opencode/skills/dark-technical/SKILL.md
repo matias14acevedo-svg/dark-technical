@@ -196,6 +196,7 @@ Specs can carry content blocks as nodes, so a slide, a social post or a poster i
 | `text` | headlines, paragraphs, eyebrows, quotes | `size`, `weight`, `font` (display, sans, body, mono, tech), `color` (palette id), `align`, `valign`, `lineHeight`, `tracking`, `uppercase`, `marks`, `textMotion` |
 | `ellipse`, `circle`, `square`, `triangle`, `right-triangle`, `diamond`, `pentagon`, `star`, `cross`, `ring`, `semicircle`, `line-arrow` | plain geometry | `accent`, `direction` for `line-arrow` |
 | `icon` | one registry icon as a tile, badge or plain glyph | `icon`, `variant`, `caption` (show the label) |
+| `image` | a logo, photo or screenshot the user supplied | `src` (base64 `data:image` URI or `https`), `label` (alternative text), `fit` (`contain`, `cover`), `border` |
 | `chart` | bar, line, area, donut, progress | `chart`, `values`, `labels`, `max`, `center` |
 | `data-table`, `matrix`, `raci` | grid tables | `columns`, `data`, `highlight`, `legend` (raci) |
 | `roster` | a list of people | `people` (`name`, `role`, `team`, `location`, `status`, `lead`) |
@@ -212,6 +213,10 @@ Specs can carry content blocks as nodes, so a slide, a social post or a poster i
 ```
 
 **Formats.** `renderDiagram(spec, { format })` and `npm run generate -- spec.json --svg --format all` fit the whole spec, centred and unstretched, into 1:1 (1080×1080), 16:9 (1920×1080), 9:16 (1080×1920), 3:4 (1080×1440) or 4:5 (1080×1350). Compose for the narrowest target you need instead of relying on the fit to rescue a crowded layout.
+
+**Custom palette.** When the user asks for other colours (a brand, a client, a light version), set `theme` on the specification instead of changing components: every colour of the drawing follows it, and nothing else on the page changes. `harmonize()` in `src/svg/theme.js` builds a legible palette from one or two colours, and `extractPalette()` reads them from an image. Never pick brand colours yourself; take them from the user or their image. See “Custom palette” in `references/generator.md`.
+
+**Sheets.** A document can hold several independent sheets in `pages`, each with its own size, content and slides, sharing `title`, `lang`, `fonts`, `theme` and `presentation`. Use it for a deck or a multi-page report; `--svg` writes one file per sheet and `--interactive` presents them in order. See “Documents with sheets” in `references/generator.md`.
 
 The full field list is in `references/generator.md`; `examples/content-kit.json` uses every one of these nodes.
 

@@ -35,6 +35,8 @@ Consequences you must keep:
 | Reference editor | `editor/index.html`, `editor/editor.css`, `editor/editor.js` |
 | Interface text (English, Spanish) | `editor/i18n.js` |
 | Export formats and ZIP | `src/generator/formats.js`, `src/generator/zip.js` |
+| Documents with sheets | `src/generator/pages.js` (`pageSpec`, `mergePages`) |
+| Custom palettes | `src/svg/theme.js` (`extractPalette`, `harmonize`, `cleanTheme`) |
 | Editing operations and history | `src/editor/model.js` |
 | Tree layout | `src/generator/layout.js` |
 | Canvas renderer | `src/generator/render.js` (`renderDiagram(spec, { interactive: true })`) |
@@ -62,6 +64,10 @@ Run it with `npm run gallery` (or `npm run editor`) and open `http://localhost:4
 | Words | For a text node: pick words or sentences as chips, then set their colour (the eight palette colours) and weight; Select all and Clear style. Saved as `marks`. Below, how the text appears: by word, sentence, line or letter, with effect, step and delay. |
 | Play | Plays every animation of the document on the canvas once (`P`), then returns to the static view used for editing. |
 | Slides | Add, rename, reorder and delete slides; set a slide's focus from the current selection; the canvas outlines the focus of the open slide. |
+| Images | The Image card in the library uploads a PNG, JPEG, GIF, WebP or SVG file; dropping files on the canvas or pasting one does the same. Pictures are embedded as data URIs, scaled to 1600 px on the long side. The image inspector sets fit (whole image or fill and crop), frame, Replace image and Palette from this image. |
+| Palette | With nothing selected, “Diagram palette” edits the colours of the open document only: eight colour fields, Dark or Light, From an image… (extracts the main colours and builds a harmonic palette), the colours found (click: main accent, Shift+click: second accent) and Original palette. Saved as `theme`; the editor's own interface and selection marks keep their colours. |
+| Presentation animations | “Animations in the presentation” off saves `presentation.animate: false`: Preview and the interactive page change slides without motion. |
+| Sheets | Tabs under the canvas switch between independent sheets; `+` adds one the size of the open sheet. The diagram inspector names, duplicates, moves and deletes the open sheet. SVG and PNG export the open sheet; the ZIP holds every sheet in every format; the interactive page presents all sheets. |
 | Org charts | “Add report” places a card under the selected one with a reporting line. “Tidy” arranges the hierarchy as a centred tree. |
 | History | Undo and redo of every change. The document is saved in the browser between visits. |
 | Status bar | Valid or the number of problems (click to list them), selection, pointer position. |
@@ -95,6 +101,7 @@ Keyboard: `Ctrl Z` / `Ctrl Shift Z` undo and redo, `Ctrl D` duplicate, `Ctrl A` 
 - **Opening a file is untrusted input.** Parse it, validate it, and show the problems. Do not run anything from it.
 - **Facts stay the user's.** Starter content in a new node is a placeholder (“New role”), never invented data.
 - **Every interface string is translated.** A new label, title or toast goes into both dictionaries in `editor/i18n.js` with the same key; tests check that English and Spanish have the same keys.
+- **The history holds documents; the canvas edits one sheet.** Sheet operations (`addPage`, `duplicatePage`, `movePage`, `renamePage`, `removePage`) change the document; every other operation works on `pageAt(doc, index)` and is written back with `setPage`. One sheet left makes the file a plain specification again.
 - **Edit static, play on demand.** The canvas renders the specification without motion so nodes can be picked; animations play only from Play and in the exports.
 
 ## Extending: three common requests

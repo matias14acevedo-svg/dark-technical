@@ -1,11 +1,12 @@
 import * as C from "../svg/index.js";
 import { getIcon } from "../svg/icons.js";
-import { clamp, escapeXml, toNumber, uniquePrefix } from "../svg/utils.js";
+import { clamp, escapeXml, imageSourcePattern, toNumber, uniquePrefix } from "../svg/utils.js";
 import { geometry, geometryIds, geometryInsets } from "../svg/geometry.js";
 import { caption, richText, textColors } from "../svg/text.js";
 import { fitToFormat } from "./formats.js";
+import { isPaged, mergePages } from "./pages.js";
 
-export const VERSION = "1.7.0";
+export const VERSION = "1.8.0";
 
 const box = (node) => ({
   x: toNumber(node.x, 0),
@@ -230,6 +231,23 @@ function iconNode(n) {
   return `<g>${art}${raw.caption ? caption(x + w / 2, y + h - 4, n.label) : ""}</g>`;
 }
 
+/**
+ * An uploaded or linked picture. `fit` is "contain" (whole image, default)
+ * or "cover" (fills the box, cropped); `border` draws a frame. A missing or
+ * unsupported source draws an empty frame with the label.
+ */
+function imageNode(n) {
+  const { x, y, width: w, height: h, raw } = n;
+  const src = typeof raw.src === "string" && imageSourcePattern.test(raw.src) ? raw.src : null;
+  const stroke = n.accent ? C.theme.accent : C.theme.line;
+  if (!src) {
+    return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${C.theme.surface}" stroke="${stroke}" stroke-width="1.5" stroke-dasharray="6 5"/>${C.text(x + w / 2, y + h / 2 + 4, n.label, { size: 11, fill: C.theme.lineStrong, family: "var(--dt-font-mono)", anchor: "middle" })}</g>`;
+  }
+  const fit = raw.fit === "cover" ? "xMidYMid slice" : "xMidYMid meet";
+  const frame = raw.border ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="none" stroke="${stroke}" stroke-width="1.5"/>` : "";
+  return `<g><image x="${x}" y="${y}" width="${w}" height="${h}" href="${escapeXml(src)}" preserveAspectRatio="${fit}"><title>${escapeXml(n.label)}</title></image>${frame}</g>`;
+}
+
 function tableNode(n) {
   const { x, y, width: w, height: h, raw } = n;
   const columns = list(raw.columns).map(cell);
@@ -302,6 +320,8 @@ function nodeMarkup(n, { delay = 0 } = {}) {
     }
     case "icon":
       return iconNode(n);
+    case "image":
+      return imageNode(n);
     case "chart":
       return chartCard(n);
     case "data-table":
@@ -452,7 +472,24 @@ export function buildSequence(nodes, edges, motion) {
  * centred and unstretched, into that frame (see formats.js). `padding` is in
  * output pixels.
  */
-export function renderDiagram(spec = {}, { fontFace = "", interactive = false, format = null, padding = null } = {}) {
+/** Frames and names of the sheets of a merged document, drawn behind its content. */
+function sheetMarkup(sheets) {
+  return sheets.map((sheet) => {
+    const name = sheet.name ? `${String(sheet.index + 1).padStart(2, "0")} · ${sheet.name}` : String(sheet.index + 1).padStart(2, "0");
+    return `<g class="dt-sheet" data-sheet="${sheet.index}"><rect x="${sheet.x}" y="${sheet.y}" width="${sheet.width}" height="${sheet.height}" fill="${C.theme.canvas}" stroke="${C.theme.line}" stroke-width="1"/>${C.text(sheet.x, sheet.y - 14, name.toUpperCase(), { size: 12, fill: C.theme.lineStrong, family: "var(--dt-font-mono)", "letter-spacing": "0.12em" })}</g>`;
+  }).join("");
+}
+
+/**
+ * Render a specification as one SVG document. A document with `pages` renders
+ * every sheet on one canvas (see pages.js); render one sheet with
+ * `renderDiagram(pageSpec(doc, index))`.
+ */
+export function renderDiagram(spec = {}, { fontFace = "", interactive = false, format = null, padding = null, sheets = null } = {}) {
+  if (isPaged(spec)) {
+    const merged = mergePages(spec, { buildSequence });
+    return renderDiagram(merged.spec, { fontFace, interactive, format, padding, sheets: merged.sheets });
+  }
   const wrap = (kind, attributes, markup) => (interactive && markup ? `<g class="dt-${kind}" ${attributes}>${markup}</g>` : markup);
   const fonts = spec.fonts && typeof spec.fonts === "object" ? spec.fonts : null;
   const width = toNumber(spec.width, 1100);
@@ -511,14 +548,16 @@ export function renderDiagram(spec = {}, { fontFace = "", interactive = false, f
       },
     )).join("");
 
-  const legend = spec.legend && Array.isArray(spec.legend.items) && spec.legend.items.length
-    ? C.legend(
-      toNumber(spec.legend.x, 40),
-      toNumber(spec.legend.y, height - 32),
-      spec.legend.items,
-      { direction: spec.legend.direction || "horizontal" },
-    )
-    : "";
+  // One legend per specification; a merged document carries one per sheet.
+  const legend = (Array.isArray(spec.legend) ? spec.legend : [spec.legend])
+    .filter((item) => item && Array.isArray(item.items) && item.items.length)
+    .map((item) => C.legend(
+      toNumber(item.x, 40),
+      toNumber(item.y, height - 32),
+      item.items,
+      { direction: item.direction || "horizontal" },
+    ))
+    .join("");
 
   const nodesMarkup = nodes.map((node) => {
     const animated = sequence || node.animate === "reveal";
@@ -527,7 +566,7 @@ export function renderDiagram(spec = {}, { fontFace = "", interactive = false, f
     return wrap("node", `data-node="${escapeXml(node.id)}"`, animated ? C.reveal(markup, { delay }) : markup);
   }).join("");
 
-  const content = groupMarkup + edgeMarkup + nodesMarkup + annotationMarkup + legend;
+  const content = (sheets ? sheetMarkup(sheets) : "") + groupMarkup + edgeMarkup + nodesMarkup + annotationMarkup + legend;
   const frame = format ? fitToFormat(width, height, format, { padding }) : null;
   const body = frame ? `<g transform="translate(${frame.x} ${frame.y}) scale(${frame.scale})">${content}</g>` : content;
   return C.svg(body, {
@@ -535,9 +574,13 @@ export function renderDiagram(spec = {}, { fontFace = "", interactive = false, f
     height: frame ? frame.height : height,
     title: spec.title || "Dark Technical diagram",
     description: spec.description || "Generated technical diagram",
+    // Sheets sit on a slightly lighter desk so their edges read.
+    ...(sheets ? { background: C.theme.surface } : {}),
     idPrefix: "dt",
     fontFace,
     fonts,
+    // A custom palette recolours this diagram only.
+    palette: spec.theme || null,
   });
 }
 

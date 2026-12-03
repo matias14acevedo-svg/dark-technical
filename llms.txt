@@ -32,6 +32,9 @@ Dark Technical is a visual system for software architecture, workflows, organiza
 - `src/svg/geometry.js` — twelve plain geometric shapes: `geometry(id, x, y, w, h, label)`.
 - `src/generator/formats.js` — `exportFormats` and `fitToFormat` for 1:1, 16:9, 9:16, 3:4 and 4:5.
 - `src/generator/zip.js` — dependency-free ZIP writer for format bundles and skill uploads.
+- `src/generator/pages.js` — documents with several sheets (`pages`): `pageSpec`, `mergePages`.
+- `examples/sheets-deck.json` — a document with three sheets.
+- `src/svg/theme.js` — custom palettes for one diagram (`theme`): `extractPalette` from image pixels, `harmonize` into a legible palette.
 - `src/svg/org-chart.js` — person/team cards and hierarchy connectors.
 - `src/svg/flowchart.js` — process, decision, terminator, swimlane.
 - `src/svg/architecture.js` — service, data store, boundary, external.
@@ -78,6 +81,7 @@ npm run gallery   # /gallery/ and /editor/
 - Interactive fields are optional: `info`, `details`, `href` on nodes; `info` on edges and groups; top-level `slides` and `presentation`.
 - The interactive page and the editor reuse the existing tokens and icons. Do not restyle them or the gallery.
 - Use CSS tokens in composed SVG; hard-code hex only in standalone exports.
+- `theme` recolours one diagram (brand colours the user gives); components still paint with palette tokens. `"type": "image"` embeds a picture (`src` data URI or https). `presentation.animate: false` presents without motion.
 - Text colours and marks use palette ids only. Text motion ends on the complete text.
 - Run `npm run check` after changes.
 - Motion is opt-in: `reveal()` for nodes, `animate` on connectors and `hierarchyConnector`, or `"motion": "build"` in a JSON spec. Structure plays once; all motion stops under reduced-motion preferences.

@@ -25,6 +25,7 @@ export function runtime() {
   const W = data.width;
   const H = data.height;
   const SVG_NS = "http://www.w3.org/2000/svg";
+  let still = !data.presentation.animate;
   const STILL = "[class*=dt-anim-]{animation:none!important}.dt-anim-draw{stroke-dasharray:none!important;stroke-dashoffset:0!important;opacity:1}.dt-anim-draw-head{opacity:1}.dt-anim-flow,.dt-anim-travel,.dt-anim-type,.dt-anim-caret,.dt-anim-caret-rest{display:none}";
 
   const nodes = new Map(data.nodes.map((node) => [node.id, node]));
@@ -106,7 +107,7 @@ export function runtime() {
   }
   function moveTo(target, animate = true) {
     window.cancelAnimationFrame(state.frame);
-    if (!animate || reduce.matches) return applyView(target);
+    if (!animate || reduce.matches || still) return applyView(target);
     const from = state.view;
     const started = window.performance.now();
     const duration = 560;
@@ -146,8 +147,10 @@ export function runtime() {
   }
   function fit(animate = true) {
     const slide = state.presenting ? slides[state.slide] : null;
+    if (slide && slide.box) return moveTo(frame(slide.box, 24), animate);
     const box = slide && slide.focus.length ? unionBox(slide.focus) : null;
-    moveTo(box ? frame(box, 90, scaleOf(fullView()) * 1.9) : fullView(), animate);
+    const base = slide && slide.within ? scaleOf(frame(slide.within, 24)) : scaleOf(fullView());
+    moveTo(box ? frame(box, 90, base * 1.9) : fullView(), animate);
   }
   function ensureVisible(id) {
     const node = nodes.get(id);
@@ -480,6 +483,26 @@ export function runtime() {
     if (doc.fullscreenElement) doc.exitFullscreen();
     else if (doc.documentElement.requestFullscreen) doc.documentElement.requestFullscreen().catch(() => {});
   }
+  // Animations on or off: off, the camera jumps and nothing in the diagram moves.
+  function setMotion(on, announce = false) {
+    still = !on;
+    let rule = $("style[data-dti-still]", svg);
+    if (still && !rule) {
+      rule = doc.createElementNS(SVG_NS, "style");
+      rule.setAttribute("data-dti-still", "");
+      rule.textContent = STILL;
+      svg.append(rule);
+    } else if (!still && rule) {
+      rule.remove();
+      replay();
+    }
+    $$("[data-act=motion]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(on));
+      button.setAttribute("aria-label", on ? L.motionOn : L.motionOff);
+      button.title = on ? L.motionOn : L.motionOff;
+    });
+    if (announce) toast(on ? L.motionOn : L.motionOff);
+  }
   function replay() {
     svg.classList.add("dti-reset");
     svg.getBoundingClientRect();
@@ -489,7 +512,7 @@ export function runtime() {
   // ── Export ──────────────────────────────────────────────────────────────
   function cleanSvg(still, scale) {
     const copy = svg.cloneNode(true);
-    $$(".dti-flow,.dti-hit", copy).forEach((node) => node.remove());
+    $$(".dti-flow,.dti-hit,style[data-dti-still]", copy).forEach((node) => node.remove());
     for (const node of [copy, ...$$("[data-node],[data-edge],[data-group]", copy)]) {
       node.classList.remove("is-dim", "is-off", "is-hot", "is-live", "dti-reset");
       for (const name of ["tabindex", "role", "aria-label", "style"]) if (node !== copy) node.removeAttribute(name);
@@ -638,6 +661,7 @@ export function runtime() {
     prev: () => step(-1),
     next: () => step(1),
     play: () => setPlaying(!state.playing),
+    motion: () => setMotion(still, true),
     fullscreen,
     exit: leave,
   };
@@ -804,7 +828,7 @@ export function runtime() {
     }
     const shortcut = {
       "+": "zoom-in", "=": "zoom-in", "-": "zoom-out", "0": "fit", f: "fullscreen", p: "present",
-      r: "replay", e: "export", "?": "help", "/": "search",
+      r: "replay", e: "export", "?": "help", "/": "search", a: "motion",
     }[key.length === 1 ? key.toLowerCase() : key];
     if (!shortcut) return;
     event.preventDefault();
@@ -820,6 +844,7 @@ export function runtime() {
     window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(() => fit(false), 80);
   });
+  if (still) setMotion(false);
   applyView(fullView());
   paint();
   function readHash() {

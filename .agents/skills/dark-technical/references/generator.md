@@ -14,6 +14,7 @@ npm run generate -- examples/content-kit.json --svg --format all
 - `--svg`: render a standalone SVG document.
 - `--interactive`: render one interactive HTML page, `dist/<name>.interactive.html`.
 - `--format <id>`: fit the diagram into `1:1`, `16:9`, `9:16`, `3:4` or `4:5`; a comma list or `all` writes one file per format, `dist/<name>.9x16.svg` and so on. Applies to static SVG and HTML, not to `--interactive`.
+- `--sheet <n>`: for a document with sheets, render only sheet `n` (from 1). Without it, `--svg` writes one file per sheet.
 - `--out <path>`: explicit destination.
 - The CLI validates the spec first. An invalid spec prints one line per problem with its path and exits with status 1.
 
@@ -281,6 +282,52 @@ Words are counted from 0 across the whole text, ignoring spaces and line breaks.
 
 The whole canvas is scaled to fit, centred, never stretched, with a margin of 4 % of the shorter side; the background fills the frame. The spec keeps its own size, so one spec yields every format. A layout composed for 16:9 becomes small in 9:16: compose for the narrowest format you will publish.
 
+## Custom palette
+
+`theme` gives one diagram its own colours, for example a client's brand. It holds new `#RRGGBB` values for the palette colours: `canvas`, `surface`, `surfaceRaised`, `line`, `lineStrong`, `text`, `accent`, `accentSecondary`, and optionally `textMuted`; `mode` (`dark` or `light`) is a note for editors. Every component paints with the palette's CSS variables, so shapes, connectors, arrowheads, text, icons, charts and tables all follow. The rule is keyed to that SVG, so other drawings on the same page keep their colours. In a document with sheets, `theme` is shared by every sheet.
+
+```js
+import { extractPalette, harmonize } from "../src/svg/theme.js";
+
+const colours = extractPalette(imageData.data);        // main colours of an image, most common first
+const theme = harmonize(colours, { mode: "dark" });   // full palette; accents kept readable
+renderDiagram({ ...spec, theme });
+```
+
+`harmonize` takes the most common colour with a hue as the accent (or `accent` / `secondary` you choose), tints the neutrals with that hue, and lightens or darkens each accent until it reaches 4.5:1 (accent) and 3:1 (second accent) against the background. Keep the main palette as the default; use `theme` only when the user asks for other colours.
+
+## Image nodes
+
+`"type": "image"` places a picture: `src` is a base64 `data:image/…` URI (PNG, JPEG, GIF, WebP or SVG) or an `https` link, `label` is its alternative text, `fit` is `contain` (default, whole image) or `cover` (fills the box and crops), and `border` draws a frame. Any other source draws an empty dashed frame. Embed data URIs when the file must work offline or be exported to PNG; an outside link may not load or may block PNG export.
+
+## Documents with sheets
+
+A document can hold several independent sheets, each with its own canvas, size, content, build animation and slides. Shared fields stay at the top level; everything else goes in `pages`:
+
+```json
+{
+  "title": "Release review",
+  "lang": "en",
+  "presentation": { "loop": false },
+  "pages": [
+    { "name": "Cover", "width": 1280, "height": 720, "nodes": [] },
+    { "name": "Flow", "width": 1280, "height": 720, "motion": "build", "nodes": [], "edges": [], "slides": [] }
+  ]
+}
+```
+
+| Level | Fields |
+|---|---|
+| Document | `title`, `description`, `lang`, `fonts`, `presentation`, `pages` |
+| Sheet | `name`, `width`, `height`, `motion`, `nodes`, `edges`, `groups`, `annotations`, `legend`, `slides` |
+
+- Use `pages` or top-level `nodes`, never both. A shared field on a sheet, or a sheet field on the document, is a validation error. Errors carry the sheet: `pages[1].nodes[0].label: is required`.
+- Node ids only need to be unique within their sheet; edges and slide focus refer to the same sheet.
+- `pageSpec(doc, index)` from `src/generator/pages.js` gives one sheet as an ordinary specification: render, validate or export it like any spec.
+- `renderDiagram(doc)` and the default HTML output show every sheet on one canvas, one under another, each framed and named.
+- `npm run generate -- doc.json --svg` writes one file per sheet (`dist/doc.p1.svg`, `doc.p2.svg`…); `--sheet 2` writes only that sheet; `--format` applies to each.
+- `--interactive` presents the sheets in order. A sheet without slides gets one slide that frames it; a sheet's own slides keep their focus and zoom within that sheet. `examples/sheets-deck.json` has three sheets.
+
 ## Groups
 
 ```json
@@ -318,7 +365,8 @@ Optional, read by `--interactive` and ignored by the static outputs. The `dark-t
 | `details` | node | facts as `[key, value]` pairs or `{ key, value }` objects |
 | `href` | node | link in the panel; must start with `http:`, `https:`, `mailto:` or `#` |
 | `slides` | diagram | `{ title, notes, focus }`; `title` is required, `focus` lists existing node ids |
-| `presentation` | diagram | `{ progressive, loop, autoplay }`; `autoplay` is seconds per slide, 2 or more |
+| `presentation` | diagram | `{ progressive, loop, autoplay, animate }`; `autoplay` is seconds per slide, 2 or more; `animate: false` presents without motion |
+| `theme` | diagram | custom palette for this diagram (see Custom palette) |
 
 `layoutTree(spec)` in `src/generator/layout.js` is the one layout helper: it reads the edges as parent-to-child links and returns the specification with a centred top-down tree. Call it on purpose, for hierarchies; the generator never moves nodes on its own.
 

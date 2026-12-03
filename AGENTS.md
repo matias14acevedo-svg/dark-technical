@@ -22,3 +22,5 @@ When generating or editing diagrams with this repository:
 18. Do not restyle or restructure the existing gallery pages when adding a tool. A new tool is a new folder that reuses the tokens and the registry icons.
 19. Every editor interface string lives in `editor/i18n.js`, in English and Spanish under the same key.
 20. Text colours and marks use palette ids only; text motion ends on the complete text and stops under `prefers-reduced-motion`.
+21. A document with several sheets keeps shared fields (`title`, `description`, `lang`, `fonts`, `theme`, `presentation`) at the top level and the rest in `pages`; work on one sheet with `pageSpec` from `src/generator/pages.js`.
+22. Other colours for one diagram go in `theme` (`src/svg/theme.js`); components keep painting with palette tokens, never with a theme hex value, so a theme recolours everything. Take brand colours from the user or their image, never invent them, and leave examples and the gallery on the main palette.

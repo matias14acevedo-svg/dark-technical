@@ -2,6 +2,7 @@
 // The JSON Schema in schema/diagram.schema.json mirrors these rules for editors;
 // this module is the runtime check used by the CLI and tests.
 import { arrowheadShapes, connectorMotions, nodeMotions } from "../svg/components.js";
+import { documentKeys, pageKeys, pageSpec } from "./pages.js";
 import { getIcon } from "../svg/icons.js";
 import { fontIds, fontRoles } from "../svg/fonts.js";
 import { shapeIds, shapeDirections } from "../svg/shapes.js";
@@ -9,14 +10,18 @@ import { terminalTones, windowSystems } from "../svg/windows.js";
 import { geometryIds } from "../svg/geometry.js";
 import { textAligns, textColorIds, textEffectIds, textFonts, textMarkUnits, textMotionUnits, textValigns, textWeights } from "../svg/text.js";
 import { formatIds } from "./formats.js";
+import { hexPattern, themeKeys, themeModes } from "../svg/theme.js";
+import { imageSourcePattern } from "../svg/utils.js";
 
 export const nodeTypes = [
   "rect", "decision", "event", "database", "hexagon", "service", "person", "metric", "entity",
   ...shapeIds,
   "window", "terminal", "table",
   ...geometryIds,
-  "text", "icon", "chart", "data-table", "matrix", "raci", "roster",
+  "text", "icon", "image", "chart", "data-table", "matrix", "raci", "roster",
 ];
+export const imageFits = ["contain", "cover"];
+export { themeKeys, themeModes };
 export const chartKinds = ["bar", "line", "area", "donut", "progress"];
 export const iconVariants = ["tile", "badge", "plain"];
 export const gridTableTypes = ["data-table", "matrix", "raci"];
@@ -195,6 +200,12 @@ function checkContent(node, at, errors) {
   checkMarks(node.marks, `${at}.marks`, errors);
   checkTextMotion(node.textMotion, `${at}.textMotion`, errors);
   if (type === "icon" && node.icon === undefined) fail(errors, `${at}.icon`, "is required for an icon node");
+  if (type === "image" && node.src === undefined) fail(errors, `${at}.src`, "is required for an image node");
+  if (node.src !== undefined && (!isString(node.src) || !imageSourcePattern.test(node.src))) {
+    fail(errors, `${at}.src`, "must be a base64 data:image URI (png, jpeg, gif, webp, svg+xml) or an https link");
+  }
+  checkEnum(node.fit, `${at}.fit`, errors, imageFits);
+  checkOptionalBoolean(node.border, `${at}.border`, errors);
   checkEnum(node.variant, `${at}.variant`, errors, iconVariants);
   checkOptionalBoolean(node.caption, `${at}.caption`, errors);
   checkEnum(node.chart, `${at}.chart`, errors, chartKinds);
@@ -241,10 +252,38 @@ function checkInfo(item, at, errors) {
 }
 
 /**
- * Validate a diagram specification before rendering.
- * Returns `{ ok, errors }`; errors are human-readable paths.
+ * Validate a diagram specification, or a document with `pages`, before
+ * rendering. Returns `{ ok, errors }`; errors are human-readable paths
+ * (`pages[1].nodes[0].label: is required`).
  */
 export function validateSpec(spec) {
+  if (!isObject(spec) || spec.pages === undefined) return validateSheet(spec);
+  const errors = [];
+  if (!Array.isArray(spec.pages) || spec.pages.length === 0) {
+    fail(errors, "pages", "must be a non-empty array");
+    return { ok: false, errors };
+  }
+  for (const key of pageKeys) {
+    if (spec[key] !== undefined) fail(errors, key, "belongs inside a page when the document has pages");
+  }
+  const shared = new Set();
+  spec.pages.forEach((page, index) => {
+    const at = `pages[${index}]`;
+    if (!isObject(page)) return fail(errors, at, "must be an object");
+    for (const key of documentKeys) {
+      if (page[key] !== undefined) fail(errors, `${at}.${key}`, "is shared by every page; set it on the document");
+    }
+    if (page.name !== undefined && (!isString(page.name) || !page.name.trim())) fail(errors, `${at}.name`, "must be a non-empty string");
+    for (const problem of validateSheet(pageSpec(spec, index)).errors) {
+      // Errors in shared fields are reported once, at the top level.
+      if (documentKeys.some((key) => problem === key || problem.startsWith(`${key}:`) || problem.startsWith(`${key}.`))) shared.add(problem);
+      else errors.push(`${at}.${problem}`);
+    }
+  });
+  return { ok: errors.length + shared.size === 0, errors: [...shared, ...errors] };
+}
+
+function validateSheet(spec) {
   const errors = [];
   if (!isObject(spec)) return { ok: false, errors: ["spec: must be an object"] };
 
@@ -260,6 +299,17 @@ export function validateSpec(spec) {
       for (const [role, id] of Object.entries(spec.fonts)) {
         if (!fontRoleNames.includes(role)) fail(errors, `fonts.${role}`, `unknown role; use one of ${fontRoleNames.join(", ")}`);
         else checkEnum(id, `fonts.${role}`, errors, fontIds);
+      }
+    }
+  }
+  if (spec.theme !== undefined && spec.theme !== null) {
+    if (!isObject(spec.theme)) {
+      fail(errors, "theme", "must be an object");
+    } else {
+      for (const [key, value] of Object.entries(spec.theme)) {
+        if (key === "mode") checkEnum(value, "theme.mode", errors, themeModes);
+        else if (!themeKeys.includes(key)) fail(errors, `theme.${key}`, `unknown colour; use one of ${themeKeys.join(", ")}`);
+        else if (!isString(value) || !hexPattern.test(value)) fail(errors, `theme.${key}`, "must be a #RRGGBB colour");
       }
     }
   }
@@ -468,6 +518,7 @@ export function validateSpec(spec) {
     } else {
       checkOptionalBoolean(spec.presentation.progressive, "presentation.progressive", errors);
       checkOptionalBoolean(spec.presentation.loop, "presentation.loop", errors);
+      checkOptionalBoolean(spec.presentation.animate, "presentation.animate", errors);
       checkOptionalNumber(spec.presentation.autoplay, "presentation.autoplay", errors, { min: 2 });
     }
   }

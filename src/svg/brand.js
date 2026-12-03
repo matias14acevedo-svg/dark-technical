@@ -83,7 +83,7 @@ export function brandBoard({
       <text x="0" y="38" fill="${theme.text}" font-size="24" font-weight="600" font-family="var(--dt-font-display)" letter-spacing="0.08em">CHAKRA PETCH / SPACE GROTESK</text>
       <text x="620" y="38" fill="${theme.textMuted}" font-size="13" font-family="var(--dt-font-body)">Inter for reading · IBM Plex Mono for metadata</text>
     </g>
-    <text x="${width - 80}" y="${height - 54}" fill="${theme.textMuted}" font-size="10" font-family="var(--dt-font-mono)" text-anchor="end">DARK TECHNICAL · V1.7.0</text>
+    <text x="${width - 80}" y="${height - 54}" fill="${theme.textMuted}" font-size="10" font-family="var(--dt-font-mono)" text-anchor="end">DARK TECHNICAL · V1.8.0</text>
   `;
   return svg(content, { width, height, title, description, background: "transparent", fontFace });
 }

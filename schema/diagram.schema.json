@@ -4,8 +4,7 @@
   "description": "A JSON diagram specification accepted by tools/dt-generate.js and renderDiagram().",
   "type": "object",
   "required": [
-    "title",
-    "nodes"
+    "title"
   ],
   "properties": {
     "$schema": {
@@ -31,6 +30,9 @@
     },
     "fonts": {
       "$ref": "#/$defs/fonts"
+    },
+    "theme": {
+      "$ref": "#/$defs/theme"
     },
     "motion": {
       "$ref": "#/$defs/motion"
@@ -72,6 +74,14 @@
     },
     "presentation": {
       "$ref": "#/$defs/presentation"
+    },
+    "pages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/page"
+      },
+      "description": "Several independent sheets. Use either pages or nodes at the top level, not both."
     }
   },
   "additionalProperties": true,
@@ -176,6 +186,7 @@
             "line-arrow",
             "text",
             "icon",
+            "image",
             "chart",
             "data-table",
             "matrix",
@@ -399,6 +410,22 @@
         },
         "caption": {
           "description": "Show the label under an icon node.",
+          "type": "boolean"
+        },
+        "src": {
+          "description": "Picture of an image node: a base64 data:image URI (png, jpeg, gif, webp, svg+xml) or an https link.",
+          "type": "string",
+          "pattern": "^(?:data:image/(?:png|jpeg|jpg|gif|webp|svg+xml);base64,[A-Za-z0-9+/=]+|https://[^s\"'<>]+)$"
+        },
+        "fit": {
+          "description": "How an image fills its box: contain shows all of it, cover fills the box and crops.",
+          "enum": [
+            "contain",
+            "cover"
+          ]
+        },
+        "border": {
+          "description": "Draw a frame around an image node.",
           "type": "boolean"
         },
         "chart": {
@@ -1013,6 +1040,65 @@
       },
       "additionalProperties": false
     },
+    "theme": {
+      "description": "A custom palette for this diagram only: new values for the palette colours. Every shape, line, text, icon, chart and table follows it.",
+      "type": "object",
+      "properties": {
+        "canvas": {
+          "description": "Main background",
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "surface": {
+          "description": "Surfaces and panels",
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "surfaceRaised": {
+          "description": "Grids and dividers",
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "line": {
+          "description": "Secondary lines",
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "lineStrong": {
+          "description": "Main outlines",
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "text": {
+          "description": "Main text",
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "accent": {
+          "description": "Main accent",
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "accentSecondary": {
+          "description": "Secondary accent",
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "textMuted": {
+          "description": "Muted text",
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "mode": {
+          "description": "Whether the palette is dark or light; for editors, it does not change the colours.",
+          "enum": [
+            "dark",
+            "light"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
     "slide": {
       "type": "object",
       "required": [
@@ -1053,6 +1139,10 @@
           "description": "Seconds per slide when the presentation plays on its own.",
           "type": "number",
           "minimum": 2
+        },
+        "animate": {
+          "description": "false: slides change without camera moves and nothing in the diagram moves. The viewer can switch it with A.",
+          "type": "boolean"
         }
       },
       "additionalProperties": true
@@ -1191,6 +1281,79 @@
         }
       },
       "additionalProperties": true
+    },
+    "page": {
+      "type": "object",
+      "description": "One sheet of a document with pages: its own canvas, content and slides. Shared fields (title, description, lang, fonts, presentation) stay on the document.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Name of the sheet, shown on its tab and in file names."
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "motion": {
+          "$ref": "#/$defs/motion"
+        },
+        "nodes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/edge"
+          }
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/group"
+          }
+        },
+        "annotations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/annotation"
+          }
+        },
+        "legend": {
+          "$ref": "#/$defs/legend"
+        },
+        "slides": {
+          "description": "Slides of the interactive HTML export. Without them the export builds one slide per level.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/slide"
+          }
+        }
+      },
+      "required": [
+        "nodes"
+      ],
+      "additionalProperties": false
     }
-  }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "nodes"
+      ]
+    },
+    {
+      "required": [
+        "pages"
+      ]
+    }
+  ]
 }

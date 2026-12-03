@@ -14,3 +14,4 @@ export * from "./tables.js";
 export * from "./windows.js";
 export * from "./text.js";
 export * from "./geometry.js";
+export * from "./theme.js";

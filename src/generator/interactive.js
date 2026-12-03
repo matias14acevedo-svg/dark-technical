@@ -7,6 +7,8 @@ import { iconInline } from "../svg/icons.js";
 import { escapeXml, toNumber } from "../svg/utils.js";
 import { interactiveStyles } from "../interactive/styles.js";
 import { runtime } from "../interactive/runtime.js";
+import { isPaged, mergePages } from "./pages.js";
+import { cleanTheme } from "../svg/theme.js";
 
 export const interactiveLanguages = ["en", "es"];
 
@@ -41,6 +43,9 @@ const LABELS = {
     fullscreen: "Full screen",
     play: "Autoplay",
     pause: "Pause",
+    motion: "Animations",
+    motionOn: "Animations on",
+    motionOff: "Animations off",
     slide: "Slide",
     of: "of",
     overview: "Overview",
@@ -67,6 +72,7 @@ const LABELS = {
       ["1 – 9  ·  Home  End", "Jump to a slide"],
       ["F", "Full screen"],
       ["R", "Replay the animation"],
+      ["A", "Turn animations on or off"],
       ["E", "Export"],
       ["Esc", "Close the panel, then leave the presentation"],
     ],
@@ -101,6 +107,9 @@ const LABELS = {
     fullscreen: "Pantalla completa",
     play: "Reproducir",
     pause: "Pausar",
+    motion: "Animaciones",
+    motionOn: "Animaciones activadas",
+    motionOff: "Animaciones desactivadas",
     slide: "Diapositiva",
     of: "de",
     overview: "Vista general",
@@ -127,6 +136,7 @@ const LABELS = {
       ["1 – 9  ·  Inicio  Fin", "Ir a una diapositiva"],
       ["F", "Pantalla completa"],
       ["R", "Repetir la animación"],
+      ["A", "Activar o quitar las animaciones"],
       ["E", "Exportar"],
       ["Esc", "Cerrar el panel y luego salir de la presentación"],
     ],
@@ -230,6 +240,12 @@ export function interactiveData(spec = {}) {
     title: text(slide && slide.title),
     notes: text(slide && slide.notes),
     focus: (Array.isArray(slide && slide.focus) ? slide.focus : []).map(String).filter((id) => known.has(id)),
+    // A sheet of a document with pages: the frame the camera fits.
+    ...["box", "within"].reduce((out, key) => {
+      const value = slide && slide[key];
+      if (value && ["x", "y", "w", "h"].every((side) => Number.isFinite(value[side]))) out[key] = { x: value.x, y: value.y, w: value.w, h: value.h };
+      return out;
+    }, {}),
   }));
   const options = spec.presentation && typeof spec.presentation === "object" ? spec.presentation : {};
   return {
@@ -248,6 +264,8 @@ export function interactiveData(spec = {}) {
       progressive: Boolean(options.progressive),
       autoplay: Math.max(0, toNumber(options.autoplay, 0)),
       loop: Boolean(options.loop),
+      // false: slides change without camera moves and nothing in the diagram moves.
+      animate: options.animate !== false,
     },
     labels,
     spec,
@@ -265,7 +283,9 @@ function button(action, label, name, { extra = "" } = {}) {
  * `fontFace` takes data-URI `@font-face` rules, as `renderDiagram` does.
  */
 export function renderInteractive(spec = {}, { fontFace = "" } = {}) {
-  const data = interactiveData(spec);
+  // A document with pages is presented sheet by sheet on one canvas; the
+  // JSON export still gives back the document as written.
+  const data = isPaged(spec) ? { ...interactiveData(mergePages(spec, { buildSequence }).spec), spec } : interactiveData(spec);
   const L = data.labels;
   const diagram = renderDiagram(spec, { fontFace, interactive: true });
   const json = JSON.stringify(data).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
@@ -304,6 +324,7 @@ export function renderInteractive(spec = {}, { fontFace = "" } = {}) {
     data.presentation.autoplay
       ? `<button class="dti-btn dti-play" type="button" data-act="play" aria-pressed="false" aria-label="${escapeXml(L.play)}" title="${escapeXml(L.play)}">${icon("start", "dti-ico--start")}${icon("stop", "dti-ico--stop")}</button>`
       : `<button class="dti-btn dti-play" type="button" data-act="play" aria-pressed="false" hidden></button>`,
+    button("motion", data.presentation.animate ? L.motionOn : L.motionOff, "sparkles", { extra: ` aria-pressed="${data.presentation.animate}"` }),
     button("fullscreen", L.fullscreen, "expand"),
     button("exit", L.exit, "x"),
     `</div><div class="dti-dots">${dots}</div></footer>`,
@@ -313,5 +334,8 @@ export function renderInteractive(spec = {}, { fontFace = "" } = {}) {
     `<script>(${runtime.toString()})();</script>`,
   ].join("");
 
-  return `<!doctype html><html lang="${escapeXml(data.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="generator" content="Dark Technical ${VERSION}"><title>${title}</title>${data.description ? `<meta name="description" content="${escapeXml(data.description)}">` : ""}<style>${interactiveStyles}${motionStyles.replace(/\s+/g, " ").trim()}</style></head><body>${body}</body></html>`;
+  // A custom palette paints the stage too, so a light diagram never sits on the dark page.
+  const palette = cleanTheme(spec.theme);
+  const stage = palette && palette.canvas ? `.dti-stage{background:${palette.canvas}}` : "";
+  return `<!doctype html><html lang="${escapeXml(data.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="generator" content="Dark Technical ${VERSION}"><title>${title}</title>${data.description ? `<meta name="description" content="${escapeXml(data.description)}">` : ""}<style>${interactiveStyles}${motionStyles.replace(/\s+/g, " ").trim()}${stage}</style></head><body>${body}</body></html>`;
 }

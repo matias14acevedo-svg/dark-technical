@@ -7,7 +7,7 @@ npm run generate -- examples/org-chart-interactive.json --interactive
 # dist/org-chart-interactive.interactive.html
 ```
 
-Any specification works. A diagram without hover text still gets names, types, connections, search, zoom, automatic slides and exports. Text nodes keep their appear animations on the page. The page fills the browser window, so `--format` does not apply to it; use `--svg --format` or the editor for 1:1, 16:9, 9:16, 3:4 and 4:5 files.
+Any specification works. A diagram without hover text still gets names, types, connections, search, zoom, automatic slides and exports. Text nodes keep their appear animations on the page. The page fills the browser window, so `--format` does not apply to it; use `--svg --format` or the editor for 1:1, 16:9, 9:16, 3:4 and 4:5 files. A document with several sheets (`pages`) shows every sheet and presents them in order, one slide per sheet unless a sheet declares its own.
 
 ## What the page does
 
@@ -63,6 +63,7 @@ All optional, and ignored by the static outputs.
 | `presentation.progressive` | diagram | Hide nodes until a slide focuses them. |
 | `presentation.loop` | diagram | Return to the first slide after the last. |
 | `presentation.autoplay` | diagram | Seconds per slide, 2 or more. |
+| `presentation.animate` | diagram | `false`: slides change without camera moves and nothing in the diagram moves. The sparkles button in the presentation bar, or `A`, turns animations on or off. |
 | `lang` | diagram | `en` or `es` for the page controls. |
 
 Without `slides`, the page builds an overview slide and one slide per level of the graph.
@@ -105,6 +106,7 @@ const placed = layoutTree(spec, { gapY: 96 });   // tidy tree for hierarchies
 
 - Every node is reachable with Tab and announces its name, type and hover text. Enter pins it.
 - The panel, menus and presentation bar are operable from the keyboard, and `Esc` always backs out one level.
+- `A` or the sparkles button turns every animation on or off; `presentation.animate: false` starts with them off.
 - Under `prefers-reduced-motion` the camera jumps instead of gliding, lines do not animate, and autoplay does not start.
 - Printing shows the complete static diagram.
 

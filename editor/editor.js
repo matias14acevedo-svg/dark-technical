@@ -19,6 +19,7 @@ import { shapeCatalog, shapeDirections } from "../src/svg/shapes.js";
 import { geometryIds } from "../src/svg/geometry.js";
 import { resolveMarks, textColors, textMotionDuration, textSentences, textWords } from "../src/svg/text.js";
 import { fontFaceRule, getFont } from "../src/svg/fonts.js";
+import { cleanTheme, extractPalette, harmonize } from "../src/svg/theme.js";
 import * as M from "../src/editor/model.js";
 import { getLang, labelOf, languages, nameOf, setLang, t, translatePage } from "./i18n.js";
 
@@ -28,6 +29,7 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 const EXAMPLES = [
   "org-chart-interactive.json",
   "content-kit.json",
+  "sheets-deck.json",
   "org-chart-advanced.json",
   "flowchart-shapes.json",
   "architecture-advanced.json",
@@ -39,7 +41,7 @@ const PALETTE = [
   ["text", ["text-heading", "text-subheading", "text-paragraph", "text-eyebrow", "text-animated", "text-typewriter"].map(preset)],
   ["geometry", geometryIds],
   ["basic", ["rect", "decision", "event", "database", "hexagon"]],
-  ["cards", ["person", "service", "metric", "entity", "icon"]],
+  ["cards", ["person", "service", "metric", "entity", "icon", "image"]],
   ["charts", ["chart-bar", "chart-line", "chart-area", "chart-donut", "chart-progress"].map(preset)],
   ["tables", ["table", "data-table", "matrix", "raci", "roster"]],
   ["connectors", null],
@@ -93,7 +95,7 @@ const menu = $(".ed-menu");
 function load() {
   try {
     const saved = JSON.parse(window.localStorage.getItem(STORAGE));
-    if (saved && Array.isArray(saved.nodes)) return saved;
+    if (saved && (Array.isArray(saved.nodes) || Array.isArray(saved.pages))) return saved;
   } catch (error) {
     // A broken or blocked store only means starting from the example.
   }
@@ -115,6 +117,7 @@ const ui = {
   view: null,
   snap: true,
   slide: null,
+  page: 0,
   draft: null,
   gesture: null,
   wire: null,
@@ -124,7 +127,11 @@ const ui = {
   connector: CONNECTORS[0],
   words: { node: null, unit: "word", picked: new Set() },
 };
-const current = () => ui.draft || history.current();
+// The history keeps whole documents; the canvas edits one sheet of it.
+const docNow = () => history.current();
+const pageNow = () => M.pageAt(history.current(), ui.page);
+const current = () => ui.draft || pageNow();
+const sheetLabel = (index) => M.pageName(docNow(), index) || t("sheets.default", { n: index + 1 });
 const grid = () => (ui.snap ? M.GRID : 1);
 const boxOf = (node) => ({
   x: number(node.x, 0),
@@ -142,25 +149,43 @@ function toast(message) {
   toast.timer = window.setTimeout(() => { note.hidden = true; }, 2200);
 }
 
+/** Commit an edited sheet: write it back into the document. */
 function commit(next) {
+  commitDoc(M.setPage(docNow(), ui.page, next));
+}
+/** Commit a whole document (sheet operations, undo, opening a file). */
+function commitDoc(doc) {
   ui.draft = null;
-  history.push(next);
+  history.push(doc);
+  ui.page = clamp(ui.page, 0, M.pageCount(docNow()) - 1);
   try {
-    window.localStorage.setItem(STORAGE, JSON.stringify(history.current()));
+    window.localStorage.setItem(STORAGE, JSON.stringify(docNow()));
   } catch (error) {
     // Saving is a convenience; the editor works without it.
   }
-  const ids = new Set((history.current().nodes || []).map((node) => node.id));
+  const ids = new Set((pageNow().nodes || []).map((node) => node.id));
   for (const id of [...ui.selection]) if (!ids.has(id)) ui.selection.delete(id);
-  if (ui.edge !== null && !(history.current().edges || [])[ui.edge]) ui.edge = null;
+  if (ui.edge !== null && !(pageNow().edges || [])[ui.edge]) ui.edge = null;
   renderAll();
 }
 function replace(spec) {
   history.reset(spec);
+  ui.page = 0;
   ui.selection.clear();
   ui.edge = null;
   ui.slide = null;
-  commit(spec);
+  commitDoc(spec);
+  fit();
+}
+/** Show sheet `index`: clear the selection and frame the sheet. */
+function openPage(index) {
+  ui.page = clamp(index, 0, M.pageCount(docNow()) - 1);
+  ui.selection.clear();
+  ui.edge = null;
+  ui.slide = null;
+  ui.draft = null;
+  ui.view = null;
+  renderAll();
   fit();
 }
 
@@ -288,7 +313,7 @@ function motionLength(spec) {
   return loops ? Math.max(end, 4) : end;
 }
 function play() {
-  const length = motionLength(history.current());
+  const length = motionLength(pageNow());
   if (!length) return toast(t("toast.noMotion"));
   ui.playing = true;
   renderCanvas();
@@ -337,6 +362,11 @@ const weightName = { 400: "opt.regular", 500: "opt.medium", 600: "opt.semibold",
 const unitName = { word: "opt.byWord", sentence: "opt.bySentence", line: "opt.byLine", letter: "opt.byLetter" };
 const alignName = { start: "opt.textStart", middle: "opt.textMiddle", end: "opt.textEnd" };
 const paletteName = (id) => (palette.find((item) => item.id === id) || {}).name || id;
+/** A palette colour as this document paints it: its own palette first. */
+function paletteHex(id) {
+  const own = cleanTheme(docNow().theme);
+  return (own && own[id]) || (palette.find((item) => item.id === id) || {}).hex || id;
+}
 
 function nodeFields(node) {
   const type = node.type || "rect";
@@ -384,6 +414,12 @@ function nodeFields(node) {
     fields.push(
       [t("f.variant"), "variant", node.variant || "tile", { type: "select", options: options(iconVariants, (value) => t(`opt.${value}`)) }],
       [t("f.caption"), "caption", Boolean(node.caption), { type: "checkbox" }],
+    );
+  }
+  if (type === "image") {
+    fields.push(
+      [t("f.fit"), "fit", node.fit || "contain", { type: "select", options: [["contain", t("opt.contain")], ["cover", t("opt.cover")]] }],
+      [t("f.border"), "border", Boolean(node.border), { type: "checkbox" }],
     );
   }
   if (type === "chart") {
@@ -464,7 +500,10 @@ function inspectorModel() {
       heading: nameOf(node.type || "rect"),
       hint: "",
       fields: nodeFields(node),
-      actions: [["play", "start", t("act.play")], ["report", "org-chart", t("act.report")], ["duplicate", "copy", t("act.duplicate")], ["delete", "trash", t("act.delete")]],
+      actions: [
+        ...(node.type === "image" ? [["image-replace", "refresh", t("act.imageReplace")], ["image-palette", "sparkles", t("act.imagePalette")]] : []),
+        ["play", "start", t("act.play")], ["report", "org-chart", t("act.report")], ["duplicate", "copy", t("act.duplicate")], ["delete", "trash", t("act.delete")],
+      ],
     };
   }
   if (ui.selection.size > 1) {
@@ -481,14 +520,18 @@ function inspectorModel() {
   const width = number(spec.width, 1100);
   const height = number(spec.height, 680);
   const page = exportFormats.find((format) => format.width === width && format.height === height);
+  const paged = M.isPaged(docNow());
+  const sheets = M.pageCount(docNow());
   return {
     scope: "diagram",
-    id: "diagram",
+    id: `diagram:${ui.page}`,
     heading: t("insp.diagram"),
     hint: t("insp.diagramHint"),
     fields: [
       [t("f.title"), "title", spec.title || ""],
       [t("f.description"), "description", spec.description || "", { type: "textarea" }],
+      ["rule"],
+      [t("f.sheetName", { n: ui.page + 1, total: sheets }), "sheetName", paged ? M.pageName(docNow(), ui.page) || "" : "", { placeholder: sheetLabel(ui.page) }],
       [t("f.page"), "page", page ? page.id : "", { type: "select", options: [["", t("opt.custom")], ...exportFormats.map((format) => [format.id, `${format.id} · ${nameOf(`format-${format.id}`, format.label)} · ${format.width}×${format.height}`])] }],
       [t("f.width"), "width", width, { type: "number", half: true, min: 200 }],
       [t("f.height"), "height", height, { type: "number", half: true, min: 200 }],
@@ -498,8 +541,20 @@ function inspectorModel() {
       [t("f.progressive"), "progressive", Boolean(presentation.progressive), { type: "checkbox" }],
       [t("f.loop"), "loop", Boolean(presentation.loop), { type: "checkbox" }],
       [t("f.autoplay"), "autoplay", number(presentation.autoplay, 0), { type: "number", min: 0 }],
+      [t("f.presentationAnimate"), "presentationAnimate", presentation.animate !== false, { type: "checkbox" }],
+      ["rule"],
+      ["custom", "palette"],
     ],
-    actions: [["play", "start", t("act.play")]],
+    actions: [
+      ["play", "start", t("act.play")],
+      ["sheet-add", "plus", t("sheets.add")],
+      ["sheet-duplicate", "copy", t("sheets.duplicate")],
+      ...(paged ? [
+        ["sheet-left", "arrow-left", t("sheets.left")],
+        ["sheet-right", "arrow-right", t("sheets.right")],
+        ["sheet-delete", "trash", t("sheets.delete")],
+      ] : []),
+    ],
   };
 }
 
@@ -568,7 +623,7 @@ function wordsBlock(node) {
     chip.dataset.chip = String(index);
     chip.setAttribute("aria-pressed", String(ui.words.picked.has(index)));
     const style = unit === "word" ? styles[index] : styles[words.findIndex((word) => word.sentence === index)] || {};
-    if (style.color) chip.style.color = textColors[style.color];
+    if (style.color) chip.style.color = textColors[style.color] ? paletteHex(style.color) : style.color;
     if (style.weight) chip.style.fontWeight = String(style.weight);
     chips.append(chip);
   });
@@ -580,7 +635,7 @@ function wordsBlock(node) {
     swatch.dataset.swatch = item.id;
     swatch.title = item.name;
     swatch.setAttribute("aria-label", item.name);
-    swatch.style.background = textColors[item.id];
+    swatch.style.background = paletteHex(item.id);
     swatches.append(swatch);
   }
   block.append(swatches);
@@ -604,6 +659,163 @@ function wordsBlock(node) {
   return block;
 }
 
+// ── Palette of the document being edited ─────────────────────────────────
+// A theme recolours the diagram only; the editor keeps its own colours.
+let extracted = [];
+let paletteSource = { accent: null, secondary: null };
+function paletteBlock() {
+  const own = cleanTheme(docNow().theme) || {};
+  const block = el("section", "ed-palette");
+  block.append(el("span", "ed-label", t("pal.title")));
+  const seg = el("div", "ed-seg");
+  for (const mode of ["dark", "light"]) {
+    const button = el("button", "ed-seg__btn", t(`pal.${mode}`));
+    button.type = "button";
+    button.dataset.themeMode = mode;
+    button.setAttribute("aria-pressed", String((own.mode || "dark") === mode));
+    seg.append(button);
+  }
+  block.append(seg);
+  const grid = el("div", "ed-palette__grid");
+  for (const item of palette) {
+    const wrap = el("label", "ed-palette__item");
+    const input = el("input", "ed-palette__color");
+    input.type = "color";
+    input.value = (own[item.id] || item.hex).toLowerCase();
+    input.dataset.themeKey = item.id;
+    wrap.append(input, el("span", null, t(`pal.${item.id}`)));
+    grid.append(wrap);
+  }
+  block.append(grid);
+  if (extracted.length) {
+    block.append(el("span", "ed-label", t("pal.picked")));
+    const row = el("div", "ed-swatches");
+    for (const hex of extracted) {
+      const swatch = el("button", "ed-swatch");
+      swatch.type = "button";
+      swatch.dataset.themePick = hex;
+      swatch.title = hex;
+      swatch.setAttribute("aria-label", hex);
+      swatch.setAttribute("aria-pressed", String(hex === paletteSource.accent || hex === paletteSource.secondary));
+      swatch.style.background = hex;
+      row.append(swatch);
+    }
+    block.append(row, el("p", "ed-hint ed-hint--small", t("pal.pickHint")));
+  }
+  const buttons = el("div", "ed-words__row");
+  const fromImage = el("button", "ed-btn ed-btn--text", t("pal.fromImage"));
+  fromImage.type = "button";
+  fromImage.dataset.themeImage = "";
+  const reset = el("button", "ed-btn ed-btn--text", t("pal.reset"));
+  reset.type = "button";
+  reset.dataset.themeReset = "";
+  reset.disabled = !docNow().theme;
+  buttons.append(fromImage, reset);
+  block.append(buttons, el("p", "ed-hint", t("pal.hint")));
+  return block;
+}
+function setTheme(next) {
+  const spec = clone(pageNow());
+  const own = cleanTheme(next);
+  if (own) spec.theme = own;
+  else delete spec.theme;
+  commit(spec);
+}
+function themeFromPicks(mode) {
+  const own = cleanTheme(docNow().theme) || {};
+  const accent = paletteSource.accent || own.accent || "#B9F21D";
+  const secondary = paletteSource.secondary || (extracted.length ? null : own.accentSecondary || null);
+  return harmonize(extracted.length ? extracted : [accent], { mode, accent, secondary });
+}
+function applyExtracted(colours) {
+  if (!colours.length) return toast(t("toast.image"));
+  extracted = colours;
+  paletteSource = { accent: null, secondary: null };
+  setTheme(harmonize(colours, { mode: (cleanTheme(docNow().theme) || {}).mode || "dark" }));
+  toast(t("toast.paletteApplied"));
+}
+
+// ── Images: upload, drop, paste ───────────────────────────────────────────
+const IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp", "image/svg+xml"];
+const imageInput = el("input");
+imageInput.type = "file";
+imageInput.accept = IMAGE_TYPES.join(",");
+imageInput.hidden = true;
+document.body.append(imageInput);
+let imageTarget = "add";
+function pickImage(target) {
+  imageTarget = target;
+  imageInput.click();
+}
+const readDataUrl = (file) => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(String(reader.result));
+  reader.onerror = reject;
+  reader.readAsDataURL(file);
+});
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    if (/^https:/i.test(src)) image.crossOrigin = "anonymous";
+    image.onload = () => resolve(image);
+    image.onerror = reject;
+    image.src = src;
+  });
+}
+/** A file as an embeddable image, scaled down to 1600 px on its long side. */
+async function readImage(file) {
+  if (!IMAGE_TYPES.includes(file.type)) throw new Error("type");
+  if (file.size > 12 * 1024 * 1024) throw new Error("big");
+  const original = await readDataUrl(file);
+  const image = await loadImage(original);
+  const width = image.naturalWidth || 320;
+  const height = image.naturalHeight || 240;
+  const MAX = 1600;
+  if (file.type === "image/svg+xml" || (Math.max(width, height) <= MAX && file.size < 900 * 1024)) return { src: original, width, height, image };
+  const k = Math.min(1, MAX / Math.max(width, height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(width * k));
+  canvas.height = Math.max(1, Math.round(height * k));
+  canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+  const type = file.type === "image/jpeg" ? "image/jpeg" : file.type === "image/webp" ? "image/webp" : "image/png";
+  const scaled = canvas.toDataURL(type, 0.88);
+  return { src: scaled.length < original.length ? scaled : original, width, height, image };
+}
+/** The main colours of a loaded image. */
+function coloursOf(image) {
+  const width = image.naturalWidth || 160;
+  const height = image.naturalHeight || 160;
+  const k = Math.min(1, 160 / Math.max(width, height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(width * k));
+  canvas.height = Math.max(1, Math.round(height * k));
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return extractPalette(context.getImageData(0, 0, canvas.width, canvas.height).data, { count: 8 }).map((colour) => colour.hex);
+}
+async function useImage(file, target = "add", at = null) {
+  try {
+    const picture = await readImage(file);
+    if (target === "palette") return applyExtracted(coloursOf(picture.image));
+    const selected = nodeById([...ui.selection][0]);
+    if (target === "replace" && selected && selected.type === "image") return commit(M.updateNode(pageNow(), selected.id, { src: picture.src }));
+    const k = Math.min(1, 320 / picture.width, 240 / picture.height);
+    const patch = { src: picture.src, width: Math.max(48, Math.round(picture.width * k)), height: Math.max(48, Math.round(picture.height * k)) };
+    const label = file.name.replace(/\.[a-z0-9]+$/i, "").trim() || labelOf("image") || "Image";
+    if (!at) return addAtCentre("image", { label, patch });
+    const result = M.addNode(pageNow(), "image", at, { grid: grid(), label, patch });
+    selectOnly([result.id]);
+    commit(result.spec);
+  } catch (error) {
+    toast(t(error && error.message === "big" ? "toast.imageBig" : "toast.image"));
+  }
+}
+imageInput.addEventListener("change", () => {
+  const file = imageInput.files[0];
+  imageInput.value = "";
+  if (file) useImage(file, imageTarget);
+});
+
 function renderInspector() {
   const model = inspectorModel();
   const signature = `${getLang()}:${model.scope}:${model.id}:${model.fields.map((field) => field[1] || "-").join(",")}`;
@@ -617,6 +829,8 @@ function renderInspector() {
     }
     const block = $(".ed-words", inspector);
     if (block && model.scope === "node") block.replaceWith(wordsBlock(nodeById(model.id)));
+    const colours = $(".ed-palette", inspector);
+    if (colours) colours.replaceWith(paletteBlock());
     return;
   }
   inspector.dataset.signature = signature;
@@ -632,7 +846,7 @@ function renderInspector() {
     }
     if (label === "custom") {
       row = null;
-      inspector.append(wordsBlock(nodeById(model.id)));
+      inspector.append(key === "palette" ? paletteBlock() : wordsBlock(nodeById(model.id)));
       continue;
     }
     const field = control(label, key, value, opts);
@@ -683,10 +897,14 @@ function changeTextMotion(node, key, value) {
 
 inspector.addEventListener("change", (event) => {
   const input = event.target;
+  if (input.dataset.themeKey) {
+    const own = cleanTheme(docNow().theme) || {};
+    return setTheme({ ...own, [input.dataset.themeKey]: input.value.toUpperCase() });
+  }
   if (input.dataset.wordsWeight !== undefined) return markWords({ weight: input.value ? Number(input.value) : null });
   const key = input.dataset.key;
   if (!key) return;
-  const spec = history.current();
+  const spec = pageNow();
   const scope = inspector.dataset.scope;
   let value = input.type === "checkbox" ? input.checked : input.value;
   if (input.type === "number") value = number(value, 0);
@@ -719,7 +937,8 @@ inspector.addEventListener("change", (event) => {
     if (key === "delay" && !value) value = undefined;
     if (key === "color" && value === "text") value = undefined;
     if (key === "tracking" && !value) value = undefined;
-    if (["accent", "typing", "uppercase", "caption", "legend"].includes(key) && !value) value = undefined;
+    if (["accent", "typing", "uppercase", "caption", "legend", "border"].includes(key) && !value) value = undefined;
+    if (key === "fit" && value === "contain") value = undefined;
     return commit(M.updateNode(spec, id, { [key]: value }));
   }
   if (scope === "edge") {
@@ -736,11 +955,17 @@ inspector.addEventListener("change", (event) => {
     if (key === "delay" && !value) value = undefined;
     return commit(M.updateEdge(spec, ui.edge, { [key]: value }));
   }
+  if (scope === "diagram" && key === "sheetName") {
+    return commitDoc(M.renamePage(docNow(), ui.page, value));
+  }
   if (scope === "diagram") {
     const next = clone(spec);
-    if (["progressive", "loop", "autoplay"].includes(key)) {
+    if (["progressive", "loop", "autoplay", "presentationAnimate"].includes(key)) {
       const presentation = { ...(next.presentation || {}) };
-      if (key === "autoplay") {
+      if (key === "presentationAnimate") {
+        if (value) delete presentation.animate;
+        else presentation.animate = false;
+      } else if (key === "autoplay") {
         if (value >= 2) presentation.autoplay = value;
         else delete presentation.autoplay;
       } else if (value) presentation[key] = true;
@@ -772,8 +997,26 @@ inspector.addEventListener("change", (event) => {
 function markWords(style) {
   const id = [...ui.selection][0];
   if (!id || !ui.words.picked.size) return toast(t("words.pick"));
-  commit(M.markText(history.current(), id, { unit: ui.words.unit, indexes: [...ui.words.picked], style }));
+  commit(M.markText(pageNow(), id, { unit: ui.words.unit, indexes: [...ui.words.picked], style }));
 }
+inspector.addEventListener("click", (event) => {
+  const pick = event.target.closest("[data-theme-mode],[data-theme-pick],[data-theme-image],[data-theme-reset]");
+  if (!pick) return;
+  if (pick.dataset.themeImage !== undefined) return pickImage("palette");
+  if (pick.dataset.themeReset !== undefined) {
+    extracted = [];
+    paletteSource = { accent: null, secondary: null };
+    setTheme(null);
+    return toast(t("toast.paletteReset"));
+  }
+  const mode = pick.dataset.themeMode || (cleanTheme(docNow().theme) || {}).mode || "dark";
+  if (pick.dataset.themePick) {
+    const hex = pick.dataset.themePick;
+    if (event.shiftKey) paletteSource.secondary = hex === paletteSource.accent ? null : hex;
+    else paletteSource = { accent: hex, secondary: paletteSource.secondary === hex ? null : paletteSource.secondary };
+  }
+  setTheme(themeFromPicks(mode));
+});
 inspector.addEventListener("click", (event) => {
   const target = event.target.closest("[data-chip],[data-swatch],[data-words-unit],[data-words-clear],[data-words-all]");
   if (!target) return;
@@ -808,6 +1051,7 @@ function thumbnail(item) {
   const type = entry ? entry.type : item;
   const node = M.createNode({ nodes: [] }, type, { x: 0, y: 0 }, { grid: 1, patch: entry ? entry.patch : null });
   delete node.textMotion;
+  if (type === "image") node.label = itemName(item);
   if (type === "text") {
     node.label = itemName(item);
     node.width = Math.max(60, node.label.length * number(node.size, 18) * 0.6);
@@ -871,7 +1115,7 @@ function renderShapes() {
       button.type = "button";
       button.dataset.add = item;
       button.dataset.name = `${item} ${itemName(item)}`.toLowerCase();
-      button.title = t("library.add", { name: itemName(item) });
+      button.title = item === "image" ? t("library.upload") : t("library.add", { name: itemName(item) });
       button.append(art(thumbnail(item)), el("span", "ed-shape__name", itemName(item)));
       list.append(button);
     }
@@ -979,7 +1223,7 @@ function renderSlides() {
 }
 $('[data-pane="slides"]').addEventListener("change", (event) => {
   const key = event.target.dataset.key;
-  if (key && ui.slide !== null) commit(M.updateSlide(history.current(), ui.slide, { [key]: event.target.value }));
+  if (key && ui.slide !== null) commit(M.updateSlide(pageNow(), ui.slide, { [key]: event.target.value }));
 });
 $('[data-pane="shapes"]').addEventListener("input", (event) => {
   if (event.target.dataset.librarySearch !== undefined) filterShapes(event.target.value);
@@ -999,7 +1243,7 @@ $('[data-pane="icons"]').addEventListener("input", (event) => {
 // ── Status ────────────────────────────────────────────────────────────────
 function renderStatus() {
   const spec = current();
-  const result = validateSpec(spec);
+  const result = validateSpec(docNow());
   const state = $(".ed-status__state");
   state.classList.toggle("is-invalid", !result.ok);
   $("[data-status]").textContent = result.ok ? t("status.valid") : t(result.errors.length === 1 ? "status.problem" : "status.problems", { n: result.errors.length });
@@ -1018,6 +1262,7 @@ function renderAll() {
   renderCanvas();
   renderInspector();
   renderSlides();
+  renderSheets();
   renderStatus();
 }
 
@@ -1059,11 +1304,15 @@ function download(name, content, type) {
   window.setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 function guard() {
-  const result = validateSpec(history.current());
+  const result = validateSpec(docNow());
   if (!result.ok) toast(t("toast.fix", { n: result.errors.length }));
   return result.ok;
 }
-const fileName = (spec, format, extension) => `${slugify(spec.title)}${format ? `-${formatSlug(format)}` : ""}.${extension}`;
+/** File name for a sheet: title, then the sheet number and name when there are several, then the format. */
+const fileName = (spec, format, extension, index = ui.page) => {
+  const sheet = M.isPaged(docNow()) ? `-${String(index + 1).padStart(2, "0")}-${slugify(sheetLabel(index))}` : "";
+  return `${slugify(spec.title)}${sheet}${format ? `-${formatSlug(format)}` : ""}.${extension}`;
+};
 
 /** A still PNG of the diagram, optionally fitted to a format. Resolves to a Blob. */
 async function pngBlob(spec, format) {
@@ -1094,16 +1343,16 @@ async function pngBlob(spec, format) {
 }
 const exporters = {
   json() {
-    download(`${slugify(history.current().title)}.json`, `${JSON.stringify(history.current(), null, 2)}\n`, "application/json");
+    download(`${slugify(docNow().title)}.json`, `${JSON.stringify(docNow(), null, 2)}\n`, "application/json");
   },
   async svg() {
     if (!guard()) return;
-    const spec = history.current();
+    const spec = pageNow();
     download(fileName(spec, ui.format, "svg"), renderDiagram(spec, { fontFace: await fontCss(renderDiagram(spec)), format: ui.format }), "image/svg+xml");
   },
   async png() {
     if (!guard()) return;
-    const spec = history.current();
+    const spec = pageNow();
     try {
       const blob = await pngBlob(spec, ui.format);
       if (blob) download(fileName(spec, ui.format, "png"), blob);
@@ -1113,30 +1362,36 @@ const exporters = {
   },
   async zip() {
     if (!guard()) return;
-    const spec = history.current();
-    toast(t("toast.zip", { n: exportFormats.length * 2 }));
-    const fontFace = await fontCss(renderDiagram(spec));
+    // Every sheet, each in its original size and in every format.
+    const doc = docNow();
+    const count = M.pageCount(doc);
+    const formats = [null, ...exportFormats.map((format) => format.id)];
+    toast(t("toast.zip", { n: count * formats.length * 2 }));
+    const fontFace = await fontCss(renderDiagram(doc));
     const files = [];
     try {
-      for (const format of exportFormats) {
-        files.push({ name: fileName(spec, format.id, "svg"), data: renderDiagram(spec, { fontFace, format: format.id }) });
-        const blob = await pngBlob(spec, format.id);
-        if (blob) files.push({ name: fileName(spec, format.id, "png"), data: new Uint8Array(await blob.arrayBuffer()) });
+      for (let index = 0; index < count; index += 1) {
+        const spec = M.pageAt(doc, index);
+        for (const format of formats) {
+          files.push({ name: fileName(spec, format, "svg", index), data: renderDiagram(spec, { fontFace, format }) });
+          const blob = await pngBlob(spec, format);
+          if (blob) files.push({ name: fileName(spec, format, "png", index), data: new Uint8Array(await blob.arrayBuffer()) });
+        }
       }
     } catch (error) {
       return toast(t("toast.image"));
     }
-    download(`${slugify(spec.title)}-formats.zip`, new Blob([createZip(files)], { type: "application/zip" }));
+    download(`${slugify(doc.title)}${count > 1 ? "-sheets" : "-formats"}.zip`, new Blob([createZip(files)], { type: "application/zip" }));
   },
   async html() {
     if (!guard()) return;
-    const spec = history.current();
+    const spec = docNow();
     download(`${slugify(spec.title)}.html`, renderInteractive(spec, { fontFace: await fontCss(renderDiagram(spec)) }), "text/html");
   },
 };
 async function preview() {
   if (!guard()) return;
-  const spec = history.current();
+  const spec = docNow();
   const page = renderInteractive(spec, { fontFace: await fontCss(renderDiagram(spec)) });
   const url = URL.createObjectURL(new Blob([page], { type: "text/html" }));
   if (!window.open(url, "_blank")) toast(t("toast.popup"));
@@ -1199,16 +1454,16 @@ function removeSelection() {
   if (ui.edge !== null) {
     const index = ui.edge;
     ui.edge = null;
-    return commit(M.removeEdge(history.current(), index));
+    return commit(M.removeEdge(pageNow(), index));
   }
   if (!ui.selection.size) return;
   const ids = [...ui.selection];
   ui.selection.clear();
-  commit(M.removeNodes(history.current(), ids));
+  commit(M.removeNodes(pageNow(), ids));
 }
 function duplicateSelection() {
   if (!ui.selection.size) return;
-  const result = M.duplicateNodes(history.current(), [...ui.selection]);
+  const result = M.duplicateNodes(pageNow(), [...ui.selection]);
   selectOnly(result.ids);
   commit(result.spec);
 }
@@ -1216,7 +1471,7 @@ function useConnector(key) {
   const entry = CONNECTORS.find(([name]) => name === key);
   if (!entry) return;
   const style = entry[1];
-  const spec = history.current();
+  const spec = pageNow();
   if (ui.edge !== null) {
     const patch = Object.fromEntries(STYLE_KEYS.map((name) => [name, undefined]));
     const next = M.updateEdge(spec, ui.edge, patch);
@@ -1241,7 +1496,7 @@ function addAtCentre(type, extra = {}) {
   const centre = toDiagram(size.left + size.w / 2, size.top + size.h / 2);
   const offset = (ui.added % 6) * 24;
   ui.added += 1;
-  const result = M.addNode(history.current(), type, { x: centre.x + offset, y: centre.y + offset }, { grid: grid(), ...extra });
+  const result = M.addNode(pageNow(), type, { x: centre.x + offset, y: centre.y + offset }, { grid: grid(), ...extra });
   selectOnly([result.id]);
   commit(result.spec);
 }
@@ -1259,19 +1514,29 @@ function addIcon(name) {
     const node = nodeById(id);
     if (node && !["text", "line-arrow", "chart", "data-table", "matrix", "raci", "roster"].includes(node.type)) {
       toast(t("icons.set"));
-      return commit(M.updateNode(history.current(), id, { icon: name }));
+      return commit(M.updateNode(pageNow(), id, { icon: name }));
     }
   }
   addAtCentre("icon", { patch: { icon: name }, label: name.replace(/-/g, " ") });
 }
 const actions = {
+  "image-replace": () => pickImage("replace"),
+  async "image-palette"() {
+    const node = nodeById([...ui.selection][0]);
+    if (!node || !node.src) return toast(t("toast.image"));
+    try {
+      applyExtracted(coloursOf(await loadImage(node.src)));
+    } catch (error) {
+      toast(t("toast.image"));
+    }
+  },
   undo() {
     history.undo();
-    commit(history.current());
+    commitDoc(docNow());
   },
   redo() {
     history.redo();
-    commit(history.current());
+    commitDoc(docNow());
   },
   "zoom-in": () => zoomAt(1.25),
   "zoom-out": () => zoomAt(0.8),
@@ -1282,8 +1547,8 @@ const actions = {
     renderStatus();
   },
   tidy() {
-    const next = layoutTree(history.current());
-    if (JSON.stringify(next) === JSON.stringify(history.current())) return toast(t("toast.tidy"));
+    const next = layoutTree(pageNow());
+    if (JSON.stringify(next) === JSON.stringify(pageNow())) return toast(t("toast.tidy"));
     commit(next);
     fit();
   },
@@ -1295,6 +1560,7 @@ const actions = {
     target.append(
       el("p", "ed-menu__label", t("menu.format")),
       formatChips(),
+      ...(M.isPaged(docNow()) ? [el("p", "ed-hint ed-hint--small", t("menu.sheetNote", { name: sheetLabel(ui.page) }))] : []),
       item("HTML", t("menu.html"), { export: "html" }),
       item("SVG", t("menu.svg"), { export: "svg" }),
       item("PNG", t("menu.png"), { export: "png" }),
@@ -1311,42 +1577,106 @@ const actions = {
   delete: removeSelection,
   duplicate: duplicateSelection,
   report() {
-    const result = M.addReport(history.current(), [...ui.selection][0]);
+    const result = M.addReport(pageNow(), [...ui.selection][0]);
     if (!result.id) return;
     selectOnly([result.id]);
     commit(result.spec);
   },
   slide() {
     const focus = [...ui.selection];
-    const count = (history.current().slides || []).length;
-    const next = M.addSlide(history.current(), { focus, title: focus.length === 1 ? nodeById(focus[0]).label : t("slides.default", { n: count + 1 }) });
+    const count = (pageNow().slides || []).length;
+    const next = M.addSlide(pageNow(), { focus, title: focus.length === 1 ? nodeById(focus[0]).label : t("slides.default", { n: count + 1 }) });
     ui.slide = next.slides.length - 1;
     setTab("slides");
     commit(next);
   },
-  "slide-focus": () => commit(M.updateSlide(history.current(), ui.slide, { focus: [...ui.selection] })),
+  "slide-focus": () => commit(M.updateSlide(pageNow(), ui.slide, { focus: [...ui.selection] })),
   "slide-select"() {
-    selectOnly(((history.current().slides || [])[ui.slide] || {}).focus || []);
+    selectOnly(((pageNow().slides || [])[ui.slide] || {}).focus || []);
     renderAll();
   },
   "slide-up"() {
     if (ui.slide === 0) return;
-    const next = M.moveSlide(history.current(), ui.slide, -1);
+    const next = M.moveSlide(pageNow(), ui.slide, -1);
     ui.slide -= 1;
     commit(next);
   },
   "slide-down"() {
-    if (ui.slide >= (history.current().slides || []).length - 1) return;
-    const next = M.moveSlide(history.current(), ui.slide, 1);
+    if (ui.slide >= (pageNow().slides || []).length - 1) return;
+    const next = M.moveSlide(pageNow(), ui.slide, 1);
     ui.slide += 1;
     commit(next);
   },
   "slide-delete"() {
-    const next = M.removeSlide(history.current(), ui.slide);
+    const next = M.removeSlide(pageNow(), ui.slide);
     ui.slide = null;
     commit(next);
   },
+  sheet: (button) => openPage(Number(button.dataset.sheet)),
+  "sheet-add"() {
+    const doc = docNow();
+    const result = M.addPage(doc, { after: ui.page, name: t("sheets.default", { n: M.pageCount(doc) + 1 }), firstName: t("sheets.default", { n: 1 }) });
+    commitDoc(result.spec);
+    openPage(result.index);
+    toast(t("toast.sheetAdded", { name: sheetLabel(result.index) }));
+  },
+  "sheet-duplicate"() {
+    const doc = docNow();
+    const result = M.duplicatePage(doc, ui.page, { name: t("sheets.copy", { name: sheetLabel(ui.page) }), firstName: t("sheets.default", { n: 1 }) });
+    commitDoc(result.spec);
+    openPage(result.index);
+  },
+  "sheet-left"() {
+    if (ui.page === 0) return;
+    commitDoc(M.movePage(docNow(), ui.page, -1));
+    openPage(ui.page - 1);
+  },
+  "sheet-right"() {
+    if (ui.page >= M.pageCount(docNow()) - 1) return;
+    commitDoc(M.movePage(docNow(), ui.page, 1));
+    openPage(ui.page + 1);
+  },
+  "sheet-delete"() {
+    if (M.pageCount(docNow()) < 2) return;
+    const name = sheetLabel(ui.page);
+    const index = ui.page;
+    commitDoc(M.removePage(docNow(), index));
+    openPage(Math.max(0, index - 1));
+    toast(t("toast.sheetDeleted", { name }));
+  },
 };
+
+// ── Sheets: tabs under the canvas ─────────────────────────────────────────
+function renderSheets() {
+  const bar = $(".ed-sheets");
+  if (!bar) return;
+  const count = M.pageCount(docNow());
+  bar.replaceChildren();
+  for (let index = 0; index < count; index += 1) {
+    const tab = el("button", "ed-sheet", sheetLabel(index));
+    tab.type = "button";
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-selected", String(index === ui.page));
+    tab.dataset.act = "sheet";
+    tab.dataset.sheet = String(index);
+    tab.title = t("sheets.open", { name: sheetLabel(index) });
+    tab.addEventListener("dblclick", () => {
+      const field = $('[data-key="sheetName"]', inspector);
+      if (field) {
+        field.focus();
+        field.select();
+      }
+    });
+    bar.append(tab);
+  }
+  const add = el("button", "ed-sheet ed-sheet--add");
+  add.type = "button";
+  add.dataset.act = "sheet-add";
+  add.setAttribute("aria-label", t("sheets.add"));
+  add.title = t("sheets.add");
+  add.innerHTML = icon("plus", 14);
+  bar.append(add);
+}
 
 function setTab(name) {
   for (const tab of $$(".ed-tab")) tab.setAttribute("aria-selected", String(tab.dataset.tab === name));
@@ -1419,7 +1749,28 @@ document.addEventListener("click", (event) => {
   }
   if (target.dataset.connector) return useConnector(target.dataset.connector);
   if (target.dataset.addIcon) return addIcon(target.dataset.addIcon);
-  if (target.dataset.add) return addItem(target.dataset.add);
+  if (target.dataset.add) return target.dataset.add === "image" ? pickImage("add") : addItem(target.dataset.add);
+});
+
+// Image files dropped on the canvas or pasted become image nodes.
+host.addEventListener("dragover", (event) => {
+  if (![...((event.dataTransfer && event.dataTransfer.items) || [])].some((item) => item.kind === "file")) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "copy";
+});
+host.addEventListener("drop", async (event) => {
+  const files = [...((event.dataTransfer && event.dataTransfer.files) || [])].filter((file) => IMAGE_TYPES.includes(file.type));
+  if (!files.length) return;
+  event.preventDefault();
+  const at = toDiagram(event.clientX, event.clientY);
+  for (const [index, file] of files.entries()) await useImage(file, "add", { x: at.x + index * 24, y: at.y + index * 24 });
+});
+document.addEventListener("paste", (event) => {
+  if (event.target && event.target.closest && event.target.closest("input,textarea,select,[contenteditable]")) return;
+  const file = [...((event.clipboardData && event.clipboardData.files) || [])].find((item) => IMAGE_TYPES.includes(item.type));
+  if (!file) return;
+  event.preventDefault();
+  useImage(file, "add");
 });
 
 $("[data-file]").addEventListener("change", async (event) => {
@@ -1428,7 +1779,7 @@ $("[data-file]").addEventListener("change", async (event) => {
   if (!file) return;
   try {
     const spec = JSON.parse(await file.text());
-    if (!spec || !Array.isArray(spec.nodes)) throw new Error("nodes");
+    if (!spec || !(Array.isArray(spec.nodes) || Array.isArray(spec.pages))) throw new Error("nodes");
     delete spec.$schema;
     replace(spec);
   } catch (error) {
@@ -1436,7 +1787,7 @@ $("[data-file]").addEventListener("change", async (event) => {
   }
 });
 $("[data-field=title]").addEventListener("change", (event) => {
-  commit({ ...clone(history.current()), title: event.target.value.trim() || t("doc.untitled") });
+  commit({ ...clone(pageNow()), title: event.target.value.trim() || t("doc.untitled") });
 });
 
 // ── Pointer on the canvas ─────────────────────────────────────────────────
@@ -1494,10 +1845,10 @@ host.addEventListener("pointermove", (event) => {
   } else if (gesture.kind === "move") {
     if (!gesture.moved && Math.hypot(dx, dy) * scale() < 4) return;
     gesture.moved = true;
-    ui.draft = M.moveNodes(history.current(), [...ui.selection], dx, dy, { grid: grid() });
+    ui.draft = M.moveNodes(pageNow(), [...ui.selection], dx, dy, { grid: grid() });
     renderCanvas();
   } else if (gesture.kind === "resize") {
-    ui.draft = M.resizeNode(history.current(), gesture.id, gesture.box.w + dx, gesture.box.h + dy, { grid: grid() });
+    ui.draft = M.resizeNode(pageNow(), gesture.id, gesture.box.w + dx, gesture.box.h + dy, { grid: grid() });
     renderCanvas();
   } else if (gesture.kind === "connect") {
     ui.wire = { from: { x: gesture.box.x + gesture.box.w / 2, y: gesture.box.y + gesture.box.h / 2 }, to: point };
@@ -1522,7 +1873,7 @@ function endGesture(event) {
     const targetEl = under && under.closest("[data-node]");
     const target = targetEl && stage.contains(targetEl) ? targetEl.getAttribute("data-node") : null;
     if (target && target !== gesture.id) {
-      const next = M.connect(history.current(), gesture.id, target, clone(ui.connector[1]));
+      const next = M.connect(pageNow(), gesture.id, target, clone(ui.connector[1]));
       ui.selection.clear();
       ui.edge = next.edges.findIndex((edge) => edge.from === gesture.id && edge.to === target);
       commit(next);
@@ -1580,7 +1931,7 @@ document.addEventListener("keydown", (event) => {
     }
     if (letter === "a") {
       event.preventDefault();
-      selectOnly((history.current().nodes || []).map((node) => node.id));
+      selectOnly((pageNow().nodes || []).map((node) => node.id));
       return renderAll();
     }
     return;
@@ -1595,7 +1946,7 @@ document.addEventListener("keydown", (event) => {
     const stepSize = (event.shiftKey ? 5 : 1) * M.GRID;
     const dx = key === "ArrowLeft" ? -stepSize : key === "ArrowRight" ? stepSize : 0;
     const dy = key === "ArrowUp" ? -stepSize : key === "ArrowDown" ? stepSize : 0;
-    return commit(M.moveNodes(history.current(), [...ui.selection], dx, dy, { grid: 1 }));
+    return commit(M.moveNodes(pageNow(), [...ui.selection], dx, dy, { grid: 1 }));
   }
   if (key === "+" || key === "=") return zoomAt(1.25);
   if (key === "-") return zoomAt(0.8);

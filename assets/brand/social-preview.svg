@@ -11,7 +11,7 @@
     <path d="M22 44V20l20 24" stroke="var(--dt-text)" stroke-width="2.4"/>
     <path d="M42 44V20" stroke="var(--dt-accent)" stroke-width="2.4"/>
   </g><text x="161.4" y="102.2" fill="var(--dt-text)" font-size="22" font-weight="600" font-family="var(--dt-font-display)" text-anchor="start" letter-spacing="0.18em">DARK</text><text x="230.7" y="102.2" fill="var(--dt-accent)" font-size="22" font-weight="600" font-family="var(--dt-font-display)" text-anchor="start" letter-spacing="0.18em">TECHNICAL</text><text x="161.4" y="122" fill="var(--dt-text-muted)" font-size="9.350000000000001" font-weight="500" font-family="var(--dt-font-mono)" text-anchor="start" letter-spacing="0.16em">DESIGN SYSTEM FOR TECHNICAL CLARITY</text></g>
-    <text x="80" y="214" fill="var(--dt-accent)" font-size="10" font-weight="500" font-family="var(--dt-font-mono)" text-anchor="start" letter-spacing="0.16em">DESIGN SYSTEM / V1.7.0</text>
+    <text x="80" y="214" fill="var(--dt-accent)" font-size="10" font-weight="500" font-family="var(--dt-font-mono)" text-anchor="start" letter-spacing="0.16em">DESIGN SYSTEM / V1.8.0</text>
     <text x="80" y="286" fill="var(--dt-text)" font-size="58" font-weight="600" font-family="var(--dt-font-display)" text-anchor="start" letter-spacing="0.04em">TECHNICAL CLARITY</text>
     <text x="80" y="330" fill="var(--dt-text-muted)" font-size="17" font-weight="500" font-family="var(--dt-font-body)" text-anchor="start">Diagrams, org charts, icons and statistical charts for dark technical products.</text>
     <text x="80" y="386" fill="var(--dt-accent)" font-size="11" font-weight="500" font-family="var(--dt-font-mono)" text-anchor="start" letter-spacing="0.14em">100+ ICONS  ·  7 TEMPLATES  ·  0 DEPENDENCIES</text>

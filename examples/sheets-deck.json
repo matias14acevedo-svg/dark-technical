@@ -1,0 +1,60 @@
+{
+  "$schema": "../schema/diagram.schema.json",
+  "title": "Release review, three sheets",
+  "description": "A document with three independent sheets: a cover, a release flow and the results. Illustrative content.",
+  "lang": "en",
+  "presentation": { "progressive": false },
+  "pages": [
+    {
+      "name": "Cover",
+      "width": 1280,
+      "height": 720,
+      "nodes": [
+        { "id": "eyebrow", "type": "text", "label": "Release review · sample", "x": 96, "y": 248, "width": 480, "height": 24, "size": 13, "font": "mono", "uppercase": true, "tracking": 0.16, "color": "accent" },
+        { "id": "headline", "type": "text", "label": "One document, several sheets.", "x": 96, "y": 288, "width": 980, "height": 72, "size": 60, "weight": 700, "font": "display", "marks": [{ "match": "several sheets", "color": "accent" }], "textMotion": { "by": "word", "effect": "rise" } },
+        { "id": "lede", "type": "text", "label": "Each sheet has its own canvas, size and slides. Present them in order, or export each one on its own.", "x": 96, "y": 392, "width": 760, "height": 64, "size": 20, "weight": 400, "color": "lineStrong", "lineHeight": 1.5 }
+      ],
+      "annotations": [
+        { "text": "ILLUSTRATIVE · SAMPLE CONTENT", "x": 1184, "y": 680, "anchor": "end" }
+      ]
+    },
+    {
+      "name": "Release flow",
+      "width": 1280,
+      "height": 720,
+      "motion": "build",
+      "nodes": [
+        { "id": "title", "type": "text", "label": "How a change ships", "x": 96, "y": 96, "width": 720, "height": 56, "size": 40, "weight": 700, "font": "display" },
+        { "id": "commit", "type": "event", "label": "Commit", "x": 112, "y": 328, "width": 112, "height": 112 },
+        { "id": "build", "label": "Build and test", "subtitle": "CI", "icon": "server", "x": 304, "y": 344, "width": 200, "height": 80 },
+        { "id": "review", "type": "decision", "label": "Approved?", "x": 584, "y": 324, "width": 168, "height": 120 },
+        { "id": "release", "label": "Release", "subtitle": "Production", "accent": true, "x": 832, "y": 344, "width": 200, "height": 80 },
+        { "id": "rework", "label": "Rework", "x": 584, "y": 528, "width": 168, "height": 72 }
+      ],
+      "edges": [
+        { "from": "commit", "to": "build" },
+        { "from": "build", "to": "review" },
+        { "from": "review", "to": "release", "label": "YES", "accent": true },
+        { "from": "review", "to": "rework", "label": "NO", "dashed": true },
+        { "from": "rework", "to": "build", "toPort": "bottom", "fromPort": "left", "dashed": true }
+      ],
+      "slides": [
+        { "title": "From commit to review", "notes": "Every change is built and tested before review.", "focus": ["commit", "build", "review"] },
+        { "title": "Release or rework", "notes": "Approved changes ship; the rest go back to the build.", "focus": ["review", "release", "rework"] }
+      ]
+    },
+    {
+      "name": "Results",
+      "width": 1280,
+      "height": 720,
+      "nodes": [
+        { "id": "title", "type": "text", "label": "Results", "x": 96, "y": 96, "width": 720, "height": 56, "size": 40, "weight": 700, "font": "display" },
+        { "id": "lead", "type": "chart", "chart": "bar", "label": "Lead time", "subtitle": "sample · days per release", "values": [9, 7, 6, 4, 3], "labels": ["R1", "R2", "R3", "R4", "R5"], "x": 96, "y": 200, "width": 520, "height": 320 },
+        { "id": "checks", "type": "data-table", "label": "Release checks", "columns": ["Check", "Owner", "Status"], "data": [["Tests", "Engineering", "Done"], ["Security review", "Security", "Done"], ["Rollback plan", "Operations", "Open"]], "highlight": 2, "x": 664, "y": 200, "width": 520, "height": 200 }
+      ],
+      "annotations": [
+        { "text": "ILLUSTRATIVE · SAMPLE DATA", "x": 1184, "y": 680, "anchor": "end" }
+      ]
+    }
+  ]
+}

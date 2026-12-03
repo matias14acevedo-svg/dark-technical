@@ -80,3 +80,9 @@ export function uniquePrefix(seed = "dt") {
   const safeSeed = String(seed || "dt").toLowerCase().replace(/[^a-z0-9_-]+/g, "-");
   return `${safeSeed}-${documentSequence.toString(36)}`;
 }
+
+/**
+ * Image sources a diagram may embed: a base64 data URI of a PNG, JPEG, GIF,
+ * WebP or SVG image, or an https link.
+ */
+export const imageSourcePattern = /^(?:data:image\/(?:png|jpeg|jpg|gif|webp|svg\+xml);base64,[A-Za-z0-9+/=]+|https:\/\/[^\s"'<>]+)$/;

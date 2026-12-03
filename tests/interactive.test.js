@@ -85,7 +85,8 @@ test("slides come from the specification or from the levels of the graph", () =>
   const declared = interactiveData(spec);
   assert.equal(declared.autoSlides, false);
   assert.deepEqual(declared.slides, [{ title: "Start", notes: "Only the lead.", focus: ["lead"] }, { title: "Everyone", notes: "", focus: [] }]);
-  assert.deepEqual(declared.presentation, { progressive: true, autoplay: 6, loop: true });
+  assert.deepEqual(declared.presentation, { progressive: true, autoplay: 6, loop: true, animate: true });
+  assert.equal(interactiveData({ ...spec, presentation: { animate: false } }).presentation.animate, false);
 });
 
 test("the validator checks hover text, facts, links, slides and presentation options", () => {
@@ -126,7 +127,7 @@ test("the JSON schema mirrors the interactive fields", () => {
   }
   assert.deepEqual(slide.required, ["title"]);
   assert.deepEqual(Object.keys(slide.properties), ["title", "notes", "focus"]);
-  assert.deepEqual(Object.keys(presentation.properties), ["progressive", "loop", "autoplay"]);
+  assert.deepEqual(Object.keys(presentation.properties), ["progressive", "loop", "autoplay", "animate"]);
   assert.equal(presentation.properties.autoplay.minimum, 2);
   assert.equal(schema.properties.slides.items.$ref, "#/$defs/slide");
   assert.equal(schema.properties.presentation.$ref, "#/$defs/presentation");

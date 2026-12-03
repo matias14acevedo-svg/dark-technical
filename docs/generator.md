@@ -16,6 +16,7 @@ npm run generate -- examples/content-kit.json --svg --format all
 | `--svg` | output SVG instead of HTML |
 | `--interactive` | output one interactive HTML page: hover details, search, zoom, slides and exports |
 | `--format <id>` | fit into `1:1` (1080×1080), `16:9` (1920×1080), `9:16` (1080×1920), `3:4` (1080×1440) or `4:5` (1080×1350); a comma list or `all` writes `dist/<name>.<1x1>.svg` and so on. Static SVG and HTML only |
+| `--sheet <n>` | for a document with sheets, only sheet `n` (from 1). Without it, `--svg` writes one file per sheet |
 | `--out <path>` | explicit output path |
 
 Defaults: HTML output, `dist/<name>.html`. With `--interactive`, `dist/<name>.interactive.html`.
@@ -308,6 +309,37 @@ const story = renderDiagram(spec, { format: "9:16" }); // renderHtml takes { for
 
 `routeEdge` accepts node boxes `{ x, y, width, height }` and optional `points`. It returns an array of `[x, y]` coordinates.
 
+### Custom palette
+
+`theme` gives one diagram its own colours, for example a client's brand. It holds new `#RRGGBB` values for the palette colours: `canvas`, `surface`, `surfaceRaised`, `line`, `lineStrong`, `text`, `accent`, `accentSecondary`, and optionally `textMuted`; `mode` (`dark` or `light`) is a note for editors. Every component paints with the palette's CSS variables, so shapes, connectors, arrowheads, text, icons, charts and tables all follow. The rule is keyed to that SVG, so other drawings on the same page keep their colours. In a document with sheets, `theme` is shared by every sheet.
+
+```js
+import { extractPalette, harmonize } from "../src/svg/theme.js";
+
+const colours = extractPalette(imageData.data);        // main colours of an image, most common first
+const theme = harmonize(colours, { mode: "dark" });   // full palette; accents kept readable
+renderDiagram({ ...spec, theme });
+```
+
+`harmonize` takes the most common colour with a hue as the accent (or `accent` / `secondary` you choose), tints the neutrals with that hue, and lightens or darkens each accent until it reaches 4.5:1 (accent) and 3:1 (second accent) against the background. Keep the main palette as the default; use `theme` only when the user asks for other colours.
+
+### Image nodes
+
+`"type": "image"` places a picture: `src` is a base64 `data:image/…` URI (PNG, JPEG, GIF, WebP or SVG) or an `https` link, `label` is its alternative text, `fit` is `contain` (default, whole image) or `cover` (fills the box and crops), and `border` draws a frame. Any other source draws an empty dashed frame. Embed data URIs when the file must work offline or be exported to PNG; an outside link may not load or may block PNG export.
+
+### Documents with sheets
+
+A document can hold several independent sheets in `pages`. The document keeps `title`, `description`, `lang`, `fonts`, `theme` and `presentation`; each sheet has its own `name`, `width`, `height`, `motion`, `nodes`, `edges`, `groups`, `annotations`, `legend` and `slides`.
+
+```js
+import { pageSpec, pageCount, mergePages } from "../src/generator/pages.js";
+
+const second = renderDiagram(pageSpec(doc, 1)); // one sheet, like any specification
+const all = renderDiagram(doc);                 // every sheet on one canvas
+```
+
+`validateSpec(doc)` checks every sheet and prefixes errors with the sheet (`pages[1].nodes[0].label`). The CLI writes one SVG per sheet (`dist/doc.p1.svg`…), one HTML page with every sheet, or an interactive page that presents the sheets in order. See `examples/sheets-deck.json`.
+
 ### Interactive export and tree layout
 
 ```js
@@ -326,7 +358,8 @@ The interactive page reads these optional fields, which the static outputs ignor
 | `details` | node | facts as `[key, value]` pairs or `{ key, value }` objects |
 | `href` | node | link in the panel; `http:`, `https:`, `mailto:` or `#` |
 | `slides` | diagram | `{ title, notes, focus }`; `focus` lists node ids |
-| `presentation` | diagram | `{ progressive, loop, autoplay }` |
+| `presentation` | diagram | `{ progressive, loop, autoplay, animate }`; `animate: false` presents without motion |
+| `theme` | diagram | custom palette for this diagram (see Custom palette) |
 
 `renderDiagram(spec, { interactive: true })` adds `data-node`, `data-edge` and `data-group` wrappers for tools that bring their own behaviour. See [interactive export](interactive.md) and [editor](editor.md).
 

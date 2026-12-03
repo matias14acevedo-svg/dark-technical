@@ -697,7 +697,7 @@ const page = (content, { width, height, title, description, background = theme.c
   const macLines = [
     { banner: "DARK TECHNICAL" },
     { command: "npm run check" },
-    "> dark-technical@1.7.0 check",
+    "> dark-technical@1.8.0 check",
     { text: "✓ tests, examples, icons and skills are in sync", tone: "accent" },
     { command: "npm run generate -- examples/org-chart-animated.json --svg" },
     { text: "Generado: dist/org-chart-animated.svg", tone: "strong" },
@@ -1075,7 +1075,7 @@ const page = (content, { width, height, title, description, background = theme.c
     ${grid(1280, 640, 64, 0.05)}
     ${C.cornerBrackets(36, 36, 1208, 568)}
     ${C.brandLockup(80, 78, { scale: 1.1, markSize: 58 })}
-    ${C.eyebrow(80, 214, "DESIGN SYSTEM / V1.7.0")}
+    ${C.eyebrow(80, 214, "DESIGN SYSTEM / V1.8.0")}
     ${C.heading(80, 286, "TECHNICAL CLARITY", { size: 58, face: "display" })}
     ${C.text(80, 330, "Diagrams, org charts, icons and statistical charts for dark technical products.", { size: 17, fill: theme.textMuted })}
     ${C.text(80, 386, "100+ ICONS  ·  7 TEMPLATES  ·  0 DEPENDENCIES", { size: 11, fill: theme.accent, family: "var(--dt-font-mono)", "letter-spacing": "0.14em" })}

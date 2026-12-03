@@ -22,7 +22,7 @@ This document prepares the repository for a public GitHub release. The repositor
 ```bash
 git init
 git add .
-git commit -m "release: dark-technical v1.7.0"
+git commit -m "release: dark-technical v1.8.0"
 git branch -M main
 git remote add origin https://github.com/matias14acevedo-svg/dark-technical.git
 git push -u origin main
@@ -103,7 +103,7 @@ No `npm install` is required.
 - [ ] Update version references in `README.md`, the gallery, and `assets/brand/social-preview.svg` (rebuild with `npm run build:showcase`).
 - [ ] Run `npm run check`.
 - [ ] Commit generated assets.
-- [ ] Tag: `git tag v1.7.0 && git push --tags`.
+- [ ] Tag: `git tag v1.8.0 && git push --tags`.
 - [ ] Create a GitHub release using the changelog section.
 - [ ] Attach the social preview PNG if desired.
 

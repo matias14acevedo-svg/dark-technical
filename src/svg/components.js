@@ -2,6 +2,7 @@
 import { attrs, clamp, escapeXml, toNumber, uniquePrefix, wrapText, estimateTextWidth } from "./utils.js";
 import { icon, iconTile, getIcon } from "./icons.js";
 import { fontVariables } from "./fonts.js";
+import { cleanTheme, themeVariables } from "./theme.js";
 
 export { escapeXml as escapeXml } from "./utils.js";
 
@@ -143,8 +144,8 @@ const arrowheadGeometry = {
 
 const hollowFill = "#101214";
 
-function headPaint(part, color) {
-  if (part.hollow) return `fill="${hollowFill}" stroke="${color}" stroke-width="${part.strokeWidth || 1.5}" stroke-linejoin="round"`;
+function headPaint(part, color, hollow = hollowFill) {
+  if (part.hollow) return `fill="${hollow}" stroke="${color}" stroke-width="${part.strokeWidth || 1.5}" stroke-linejoin="round"`;
   if (part.fill) return `fill="${color}" stroke="none"`;
   return `fill="none" stroke="${color}" stroke-width="${part.strokeWidth || 1.8}" stroke-linecap="round" stroke-linejoin="round"`;
 }
@@ -234,12 +235,12 @@ function parseMarkerId(id) {
   return arrowheadShapes.includes(rest) ? { shape: rest, tone: "base" } : null;
 }
 
-function markerDef(id, prefix) {
+function markerDef(id, prefix, colors = markerColors) {
   const parsed = parseMarkerId(id);
   if (!parsed) return "";
   const geometry = arrowheadGeometry[parsed.shape];
-  const color = markerColors[parsed.tone];
-  const paths = headParts(geometry).map((part) => `<path d="${part.d}" ${headPaint(part, color)}/>`).join("");
+  const color = colors[parsed.tone] || markerColors[parsed.tone];
+  const paths = headParts(geometry).map((part) => `<path d="${part.d}" ${headPaint(part, color, colors.hollow || hollowFill)}/>`).join("");
   return `<marker id="${prefix}-${id.replace(/^dt-/, "")}" markerWidth="${geometry.width || 10}" markerHeight="10" refX="${geometry.refX}" refY="${geometry.refY}" orient="auto-start-reverse" markerUnits="userSpaceOnUse">${paths}</marker>`;
 }
 
@@ -791,13 +792,18 @@ export function svg(content, {
   className = null,
   fontFace = "",
   fonts = null,
+  palette: custom = null,
 } = {}) {
   const prefix = uniquePrefix(idPrefix);
+  // A custom palette applies to this drawing only: its rule is keyed to this
+  // SVG, so inline copies on the same page keep their own colours.
+  const own = cleanTheme(custom);
+  const markerPaint = own ? { ...markerColors, base: own.lineStrong || markerColors.base, accent: own.accent || markerColors.accent, muted: own.line || markerColors.muted, hollow: own.canvas || hollowFill } : markerColors;
   const source = String(content);
   const markerPattern = /url\(#(dt-(?:arrow|head)[a-z-]*)\)/g;
   const markerIds = [...new Set([...source.matchAll(markerPattern)].map((match) => match[1]))];
   const scoped = source.replace(markerPattern, (_, id) => `url(#${prefix}-${id.replace(/^dt-/, "")})`);
-  const markerDefs = markerIds.map((id) => markerDef(id, prefix)).join("");
+  const markerDefs = markerIds.map((id) => markerDef(id, prefix, markerPaint)).join("");
   const style = `
     svg{
       --dt-canvas:#101214;--dt-surface:#171A1C;--dt-surface-raised:#252A2D;
@@ -812,8 +818,9 @@ export function svg(content, {
     }
     @font-face{font-family:"Chakra Petch";src:local("Chakra Petch"),local("Chakra Petch SemiBold");font-display:swap}
     ${fontFace}
+    ${own ? `svg[data-dt-palette="${prefix}"]{${themeVariables(own)}}` : ""}
     text{font-kerning:normal}
   `.replace(/\s+/g, " ").trim();
   const motion = source.includes("dt-anim-") ? motionStyles + (source.includes("dt-anim-text") ? textMotionStyles : "") : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="${prefix}-title ${prefix}-desc"${className ? ` class="${escapeXml(className)}"` : ""}><title id="${prefix}-title">${escapeXml(title)}</title><desc id="${prefix}-desc">${escapeXml(description)}</desc><defs>${markerDefs}</defs><style>${style}${motion}</style><rect width="100%" height="100%" fill="${background}"/>${scoped}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="${prefix}-title ${prefix}-desc"${own ? ` data-dt-palette="${prefix}"` : ""}${className ? ` class="${escapeXml(className)}"` : ""}><title id="${prefix}-title">${escapeXml(title)}</title><desc id="${prefix}-desc">${escapeXml(description)}</desc><defs>${markerDefs}</defs><style>${style}${motion}</style><rect width="100%" height="100%" fill="${background}"/>${scoped}</svg>`;
 }

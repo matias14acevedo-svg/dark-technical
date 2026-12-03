@@ -1,0 +1,140 @@
+// Custom palettes, image nodes and presentations without animation.
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+
+import { cleanTheme, contrast, extractPalette, harmonize, isNeutral, themeKeys, themeVariables } from "../src/svg/theme.js";
+import { palette } from "../src/svg/components.js";
+import { validateSpec } from "../src/generator/validate.js";
+import { renderDiagram } from "../src/generator/render.js";
+import { interactiveData, renderInteractive } from "../src/generator/interactive.js";
+import { pageSpec, setPageSpec } from "../src/generator/pages.js";
+import { dictionaryKeys } from "../editor/i18n.js";
+
+const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
+const PIXEL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+const spec = (extra = {}) => ({
+  title: "Palette",
+  nodes: [{ id: "a", label: "A", x: 40, y: 40 }, { id: "b", label: "B", accent: true, x: 320, y: 40 }],
+  edges: [{ from: "a", to: "b" }, { from: "b", to: "a", accent: true }],
+  ...extra,
+});
+
+/** RGBA bytes: `parts` is [[r, g, b, a], count] in order. */
+function pixels(parts) {
+  const out = [];
+  for (const [[r, g, b, a = 255], count] of parts) for (let index = 0; index < count; index += 1) out.push(r, g, b, a);
+  return Uint8ClampedArray.from(out);
+}
+
+test("the main colours of an image come out most common first", () => {
+  const data = pixels([
+    [[255, 255, 255], 600],
+    [[41, 69, 148], 280],
+    [[45, 72, 150], 20], // anti-aliased edge of the blue
+    [[247, 194, 38], 100],
+    [[0, 0, 0, 0], 400], // transparent: skipped
+  ]);
+  const colours = extractPalette(data);
+  assert.deepEqual(colours.map((colour) => colour.hex), ["#FFFFFF", "#294594", "#F7C226"]);
+  assert.equal(colours[0].share, 0.6);
+  assert.ok(isNeutral("#FFFFFF") && !isNeutral("#294594"));
+  assert.deepEqual(extractPalette(new Uint8ClampedArray()), []);
+  assert.deepEqual(extractPalette(pixels([[[1, 2, 3, 0], 10]])), []);
+});
+
+test("a harmonic palette keeps accents readable on its background", () => {
+  for (const mode of ["dark", "light"]) {
+    const theme = harmonize(["#FFFFFF", "#294594", "#F7C226"], { mode });
+    assert.equal(theme.mode, mode);
+    for (const key of themeKeys) assert.match(theme[key], /^#[0-9A-F]{6}$/, `${mode} ${key}`);
+    assert.ok(contrast(theme.accent, theme.canvas) >= 4.5, `${mode} accent`);
+    assert.ok(contrast(theme.accentSecondary, theme.canvas) >= 3, `${mode} second accent`);
+    assert.ok(contrast(theme.text, theme.canvas) >= 12, `${mode} text`);
+    assert.ok(contrast(theme.text, theme.surface) >= 12, `${mode} text on surfaces`);
+  }
+  const dark = harmonize(["#FFFFFF", "#294594", "#F7C226"]);
+  assert.ok(contrast(dark.canvas, "#000000") < 1.3, "a dark palette has a dark background");
+  const chosen = harmonize(["#294594", "#F7C226"], { accent: "#F7C226", secondary: "#294594", mode: "dark" });
+  assert.equal(chosen.accent, "#F7C226", "a chosen accent that already reads is kept");
+  assert.ok(harmonize([]).accent, "no colours still gives a palette");
+  assert.equal(cleanTheme({ accent: "#abcdef", nope: "#000000", line: "red" }).accent, "#ABCDEF");
+  assert.equal(cleanTheme({ line: "red" }), null);
+  assert.equal(themeVariables({ accent: "#ABCDEF", accentSecondary: "#123456" }), "--dt-accent:#ABCDEF;--dt-accent-secondary:#123456");
+});
+
+test("a theme recolours this diagram only, arrowheads included", () => {
+  const theme = harmonize(["#294594", "#F7C226"], { mode: "light" });
+  const plain = renderDiagram(spec());
+  assert.doesNotMatch(plain, /data-dt-palette/);
+  const svg = renderDiagram(spec({ theme }));
+  const id = svg.match(/data-dt-palette="([^"]+)"/)[1];
+  assert.ok(svg.includes(`svg[data-dt-palette="${id}"]{--dt-canvas:${theme.canvas};`), "the rule is keyed to this drawing");
+  const markers = svg.match(/<marker[\s\S]*?<\/marker>/g).join("");
+  assert.ok(markers.includes(theme.lineStrong) && markers.includes(theme.accent));
+  assert.doesNotMatch(markers, /#C7CCCE|#B9F21D/);
+
+  // Outside the default variables, no colour of the default palette is left.
+  const example = JSON.parse(read("examples/content-kit.json"));
+  const body = renderDiagram({ ...example, theme }).replace(/<style>[\s\S]*?<\/style>/, "");
+  for (const item of palette) assert.ok(!body.includes(item.hex), `${item.id} ${item.hex}`);
+});
+
+test("the theme is validated and shared by every sheet", () => {
+  assert.deepEqual(validateSpec(spec({ theme: harmonize(["#294594"]) })).errors, []);
+  const errors = validateSpec(spec({ theme: { accent: "blue", glow: "#FFFFFF", mode: "dim" } })).errors;
+  assert.ok(errors.includes("theme.accent: must be a #RRGGBB colour"), errors.join("\n"));
+  assert.ok(errors.some((error) => error.startsWith("theme.glow: unknown colour")));
+  assert.ok(errors.includes("theme.mode: must be one of dark, light"));
+  assert.deepEqual(validateSpec(spec({ theme: "light" })).errors, ["theme: must be an object"]);
+
+  const doc = { title: "Deck", theme: { accent: "#294594" }, pages: [{ nodes: [{ id: "a", label: "A" }] }, { nodes: [{ id: "b", label: "B" }] }] };
+  assert.equal(pageSpec(doc, 1).theme.accent, "#294594");
+  const next = setPageSpec(doc, 1, { ...pageSpec(doc, 1), theme: { accent: "#F7C226" } });
+  assert.equal(next.theme.accent, "#F7C226");
+  assert.equal(next.pages[1].theme, undefined);
+  assert.deepEqual(validateSpec({ ...doc, pages: [{ theme: {}, nodes: [{ id: "a", label: "A" }] }] }).errors, ["pages[0].theme: is shared by every page; set it on the document"]);
+});
+
+test("image nodes embed their picture, contained or cropped", () => {
+  const image = { id: "logo", type: "image", label: "Company logo", src: PIXEL, x: 10, y: 20, width: 240, height: 120 };
+  assert.deepEqual(validateSpec({ title: "x", nodes: [image] }).errors, []);
+  const svg = renderDiagram({ title: "x", nodes: [image, { ...image, id: "photo", fit: "cover", border: true, src: "https://example.com/a.png" }] });
+  assert.ok(svg.includes(`<image x="10" y="20" width="240" height="120" href="${PIXEL}" preserveAspectRatio="xMidYMid meet"><title>Company logo</title></image>`));
+  assert.match(svg, /href="https:\/\/example\.com\/a\.png" preserveAspectRatio="xMidYMid slice"/);
+
+  const errors = validateSpec({ title: "x", nodes: [
+    { id: "a", type: "image", label: "A" },
+    { id: "b", type: "image", label: "B", src: "javascript:alert(1)" },
+    { id: "c", type: "image", label: "C", src: "http://example.com/a.png", fit: "stretch", border: "yes" },
+  ] }).errors;
+  assert.ok(errors.includes("nodes[0].src: is required for an image node"), errors.join("\n"));
+  assert.ok(errors.some((error) => error.startsWith("nodes[1].src: must be a base64 data:image URI")));
+  assert.ok(errors.some((error) => error.startsWith("nodes[2].src:")));
+  assert.ok(errors.includes("nodes[2].fit: must be one of contain, cover"));
+  assert.ok(errors.includes("nodes[2].border: must be a boolean"));
+
+  const unsafe = renderDiagram({ title: "x", nodes: [{ ...image, src: "javascript:alert(1)\"><script>" }] });
+  assert.doesNotMatch(unsafe, /<image|javascript:|<script>/, "an unsupported source draws an empty frame");
+  assert.match(unsafe, /stroke-dasharray="6 5"/);
+});
+
+test("a presentation can run without animation, and the viewer can switch it", () => {
+  assert.equal(interactiveData(spec()).presentation.animate, true);
+  const still = spec({ presentation: { animate: false }, theme: harmonize(["#294594"], { mode: "light" }) });
+  assert.deepEqual(validateSpec(still).errors, []);
+  assert.deepEqual(validateSpec(spec({ presentation: { animate: "no" } })).errors, ["presentation.animate: must be a boolean"]);
+  assert.equal(interactiveData(still).presentation.animate, false);
+  const page = renderInteractive(still);
+  assert.match(page, /data-act="motion" aria-label="Animations off" title="Animations off" aria-pressed="false"/);
+  assert.ok(page.includes(`.dti-stage{background:${still.theme.canvas}}`), "the stage takes the palette's background");
+  assert.match(renderInteractive(spec()), /data-act="motion"[^>]*aria-pressed="true"/);
+  assert.doesNotMatch(renderInteractive(spec()), /\.dti-stage\{background:#/);
+});
+
+test("the editor strings for images, palettes and animation exist in both languages", () => {
+  const keys = ["f.presentationAnimate", "f.fit", "f.border", "act.imageReplace", "act.imagePalette", "library.upload", "pal.title", "pal.hint", "pal.fromImage", "pal.reset", "pal.picked", "pal.pickHint", "toast.paletteApplied", "toast.image"];
+  for (const key of [...keys, ...palette.map((item) => `pal.${item.id}`)]) {
+    assert.ok(dictionaryKeys.en.includes(key) && dictionaryKeys.es.includes(key), key);
+  }
+});

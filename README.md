@@ -2,7 +2,7 @@
 
 **A dependency-free design system for technical clarity.** Dark canvas, silver linework, electric lime accent, 162 outline icons, twenty flowchart shapes, tables, macOS and Windows terminal windows, statistical charts, entity relationship diagrams, and a validated JSON-to-SVG generator.
 
-[![Version](https://img.shields.io/badge/version-1.7.0-B9F21D?style=flat-square&labelColor=101214)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.8.0-B9F21D?style=flat-square&labelColor=101214)](CHANGELOG.md)
 [![Icons](https://img.shields.io/badge/icons-162-B9F21D?style=flat-square&labelColor=101214)](docs/icons.md)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-C7CCCE?style=flat-square&labelColor=101214)](package.json)
 [![License](https://img.shields.io/badge/license-MIT-C7CCCE?style=flat-square&labelColor=101214)](LICENSE)
@@ -73,7 +73,7 @@ Writes `dist/org-chart-interactive.interactive.html`: hover a card for its detai
 npm run gallery
 ```
 
-- `http://localhost:4173/editor/` (also linked from the gallery navigation) — place shapes, geometry, icons, charts, tables and text, connect them with fourteen connector styles, colour single words or sentences and make text appear word by word, write hover text and slides, tidy an org chart, and export JSON, SVG, PNG, the interactive page, or 1:1, 16:9, 9:16, 3:4 and 4:5 formats (one ZIP with all of them). The interface is in English or Spanish. See [editor](docs/editor.md).
+- `http://localhost:4173/editor/` (also linked from the gallery navigation) — place shapes, geometry, icons, charts, tables and text, connect them with fourteen connector styles, colour single words or sentences and make text appear word by word, write hover text and slides, tidy an org chart, and export JSON, SVG, PNG, the interactive page, or 1:1, 16:9, 9:16, 3:4 and 4:5 formats (one ZIP with all of them). A document can hold several independent sheets, with tabs to switch, add, duplicate, move and delete them. Upload, drop or paste images; give the document its own palette, by hand or taken from an image; and present with or without animation. The interface is in English or Spanish. See [editor](docs/editor.md).
 
 ## Icons
 

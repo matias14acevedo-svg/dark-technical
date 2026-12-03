@@ -1,6 +1,6 @@
 {
   "name": "dark-technical",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "private": false,
   "description": "A dependency-free dark technical design system: SVG components, 160+ icons, shapes, tables, windows and terminals, statistical charts, a JSON diagram generator, an interactive HTML export with slides and a reference diagram editor.",
   "type": "module",

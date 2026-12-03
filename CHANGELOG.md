@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.8.0
+
+### Added
+
+- **Sheets**: a document can hold several independent sheets in `pages`, each with its own size, content, build animation and slides; `title`, `description`, `lang`, `fonts` and `presentation` are shared. `src/generator/pages.js` gives one sheet as an ordinary specification (`pageSpec`) or lays them all out on one canvas (`mergePages`). The validator checks every sheet and the JSON Schema describes `pages`.
+- Rendering a document with sheets shows them one under another, framed and named. The CLI writes one SVG per sheet, or only `--sheet n`. The interactive page presents the sheets in order: each sheet's slides, or one slide that frames the sheet.
+- **Editor**: sheet tabs under the canvas, `+` to add a sheet, and name, duplicate, move and delete in the properties panel. SVG and PNG export the open sheet; the ZIP holds every sheet in every format; the interactive page presents every sheet. Undo covers sheet changes.
+- `examples/sheets-deck.json`.
+- **Custom palette**: `theme` gives one diagram its own colours. Every component already paints with the palette's variables, so shapes, connectors, arrowheads, text, icons, charts and tables follow, and the rule is keyed to that SVG so nothing else on the page changes. `src/svg/theme.js` adds `extractPalette` (main colours of an image) and `harmonize` (a dark or light palette with neutrals tinted by the accent and accents kept at 4.5:1 and 3:1 against the background). The interactive page paints its stage with the palette's background.
+- **Image nodes**: `"type": "image"` with `src` (base64 `data:image` URI or `https`), `fit` (`contain`, `cover`) and `border`. Unsupported sources draw an empty frame.
+- **Presentation without animation**: `presentation.animate: false` changes slides without camera moves and stops every animation; the sparkles button in the presentation bar, or `A`, switches it.
+- **Editor**: the Image card uploads pictures, and dropping or pasting an image adds one (scaled to 1600 px). The image inspector sets fit and frame, replaces the picture or takes a palette from it. “Diagram palette” edits the open document's colours only — colour fields, Dark or Light, From an image…, the colours found as accents, Original palette — while the editor keeps its own. “Animations in the presentation” saves `presentation.animate`.
+
 ## 1.7.0
 
 ### Added

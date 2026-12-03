@@ -96,10 +96,12 @@ const html = renderInteractive(spec); // one standalone document
 | `details` | node | Facts as `[key, value]` pairs or `{ "key", "value" }` objects. The hover card shows the first three; the panel shows all. |
 | `href` | node | Link in the panel. Must start with `http:`, `https:`, `mailto:` or `#`. Anything else is dropped. |
 | `slides` | diagram | `title` (required), `notes`, `focus` (node ids). An empty `focus` shows the whole diagram. |
-| `presentation` | diagram | `progressive` (reveal nodes slide by slide), `loop`, `autoplay` (seconds per slide, 2 or more). |
+| `presentation` | diagram | `progressive` (reveal nodes slide by slide), `loop`, `autoplay` (seconds per slide, 2 or more), `animate` (`false`: slides change without camera moves and nothing moves; the viewer turns animations on or off with the sparkles button or `A`). |
 | `lang` | diagram | `"en"` or `"es"` for the page controls. Your own text is never translated. |
 
 Every field is optional and ignored by the static SVG and HTML outputs, so one specification serves all three.
+
+A document with `pages` (several sheets) becomes one page that shows every sheet and presents them in order: each sheet's own slides, or one slide per sheet that frames it. `slides` then belong to each sheet and `presentation` to the document.
 
 ## Writing rules
 
@@ -116,6 +118,7 @@ Every field is optional and ignored by the static SVG and HTML outputs, so one s
 - `focus` lists the nodes the slide is about, usually one parent and its children. Two to five nodes frame well; more than eight is an overview, so leave `focus` empty.
 - Order slides in reading order: top-down for hierarchies, left-to-right for flows. End on a slide with empty `focus` so the last frame is the complete diagram.
 - `progressive: true` hides nodes until a slide focuses them. Use it to build a structure step by step. Leave it off when the audience should see the whole context dimmed behind the focus.
+- `animate: false` suits printed handouts, screen recordings and audiences sensitive to motion. Leave it on when build animations tell the story.
 - `autoplay` is for unattended screens. Use at least 6 seconds for a slide with notes.
 - Notes are one or two sentences the presenter could say aloud. They are not a second place for facts; facts go in `details`.
 

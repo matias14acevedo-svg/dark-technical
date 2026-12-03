@@ -196,7 +196,7 @@ Specs can carry content blocks as nodes, so a slide, a social post or a poster i
 | `text` | headlines, paragraphs, eyebrows, quotes | `size`, `weight`, `font` (display, sans, body, mono, tech), `color` (palette id), `align`, `valign`, `lineHeight`, `tracking`, `uppercase`, `marks`, `textMotion` |
 | `ellipse`, `circle`, `square`, `triangle`, `right-triangle`, `diamond`, `pentagon`, `star`, `cross`, `ring`, `semicircle`, `line-arrow` | plain geometry | `accent`, `direction` for `line-arrow` |
 | `icon` | one registry icon as a tile, badge or plain glyph | `icon`, `variant`, `caption` (show the label) |
-| `illustration` | hardware, network, building or energy line art (monitor, processor, graphics card, satellite dish, solar panel…) | `art` (see `src/svg/illustrations.js`), `subtitle` (text on the drawing, e.g. a model name), `caption`, `accent`, `draw` (trace the lines once), `live` (moving parts loop: fans, lights, signals) |
+| `illustration` | line art of hardware, networks, energy, security, people and office apps (monitor, graphics card, switch, RJ45, virus, team, spreadsheet window…) | `art` (see `src/svg/illustrations.js`), `subtitle` (text on the drawing, e.g. a model name), `caption`, `accent`, `draw` (trace the lines once), `live` (moving parts loop: fans, lights, signals) |
 | `image` | a logo, photo or screenshot the user supplied | `src` (base64 `data:image` URI or `https`), `label` (alternative text), `fit` (`contain`, `cover`), `border` |
 | `chart` | bar, line, area, donut, progress | `chart`, `values`, `labels`, `max`, `center` |
 | `data-table`, `matrix`, `raci` | grid tables | `columns`, `data`, `highlight`, `legend` (raci) |

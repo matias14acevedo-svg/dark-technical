@@ -211,10 +211,10 @@ terminal(60, 120, 520, 230, {
 | `illustrationNames` / `illustrationsIn(category)` | string[] | registry order |
 | `illustrationCategories` | array | computers, components, network, energy |
 | `illustrationsWithText` / `illustrationsWithMotion` | string[] | drawings that take text / have moving parts |
-| `artMotions` / `artMotionStyles` | string[] / CSS | spin, slow, blink, pulse, float, sweep, charge |
+| `artMotions` / `artMotionStyles` | string[] / CSS | spin, slow, turn, blink, pulse, float, sweep, charge, wink (eyes), wiggle, scan |
 | `illustrationRegistry` | object | label, keywords, grid size, body, text slot |
 
-31 line illustrations of hardware, networks, buildings and energy. Strokes keep the same width at any size. Inside an art, no class is the main white line, `s` silver, `g` fine grey detail, `a` a lime line, `f` a lime fill and `n` an invisible pivot; `<g class="m-…">` marks a moving part and `<!--d-->…<!--/d-->` decoration that gives way to text. No brand logos: the make or model goes in the text.
+78 line illustrations of hardware, networks, buildings and energy, security and errors, people and office apps. Strokes keep the same width at any size. Inside an art, no class is the main white line, `s` silver, `g` fine grey detail, `a` a lime line, `f` a lime fill and `n` an invisible pivot; `<g class="m-…">` marks a moving part and `<!--d-->…<!--/d-->` decoration that gives way to text. No brand or product logos: the make, model or app name goes in the text (office apps take it in their title bar).
 
 Browse them moving in the [illustration explorer](../gallery/illustrations.html): search, groups, text on the drawing, line tracing, and copy of the SVG or the diagram node.
 

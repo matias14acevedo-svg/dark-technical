@@ -774,14 +774,21 @@ export const artMotionStyles = `
   @keyframes dt-art-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
   @keyframes dt-art-sweep { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-16deg); } }
   @keyframes dt-art-charge { 0%, 12% { opacity: 0.12; } 28%, 100% { opacity: 1; } }
-  .dt-anim-art-spin, .dt-anim-art-slow, .dt-anim-art-sweep { transform-box: fill-box; transform-origin: center; }
+  @keyframes dt-art-wink { 0%, 88%, 100% { transform: scaleY(1); } 93% { transform: scaleY(0.1); } }
+  @keyframes dt-art-wiggle { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+  @keyframes dt-art-scan { 0%, 100% { transform: translateY(-26px); } 50% { transform: translateY(26px); } }
+  .dt-anim-art-spin, .dt-anim-art-slow, .dt-anim-art-turn, .dt-anim-art-sweep, .dt-anim-art-wink, .dt-anim-art-wiggle { transform-box: fill-box; transform-origin: center; }
   .dt-anim-art-spin { animation: dt-art-spin 2.4s linear infinite; }
   .dt-anim-art-slow { animation: dt-art-spin 36s linear infinite; }
+  .dt-anim-art-turn { animation: dt-art-spin 12s linear infinite; }
   .dt-anim-art-blink { animation: dt-art-blink 1.8s ease-in-out infinite; }
   .dt-anim-art-pulse { animation: dt-art-pulse 2.4s ease-in-out infinite; }
   .dt-anim-art-float { animation: dt-art-float 4s ease-in-out infinite; }
   .dt-anim-art-sweep { animation: dt-art-sweep 3.2s ease-in-out infinite; }
   .dt-anim-art-charge { animation: dt-art-charge 3s ease-out infinite; }
+  .dt-anim-art-wink { animation: dt-art-wink 4.2s ease-in-out infinite; }
+  .dt-anim-art-wiggle { animation: dt-art-wiggle 0.9s ease-in-out infinite; }
+  .dt-anim-art-scan { animation: dt-art-scan 2.6s ease-in-out infinite; }
   @media (prefers-reduced-motion: reduce) { [class*="dt-anim-art-"] { animation: none !important; } }
 `.replace(/\s+/g, " ").trim();
 

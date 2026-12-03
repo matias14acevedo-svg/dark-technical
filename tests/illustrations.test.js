@@ -12,7 +12,7 @@ import * as M from "../src/editor/model.js";
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
 
 test("illustration catalogue covers computers, components, network and energy", () => {
-  assert.deepEqual(illustrationCategories.map((category) => category.id), ["computers", "components", "network", "energy"]);
+  assert.deepEqual(illustrationCategories.map((category) => category.id), ["computers", "components", "network", "energy", "security", "people", "apps"]);
   for (const name of [
     "monitor", "pc-tower", "laptop", "laptop-slim", "cpu", "cpu-square", "gpu", "gpu-dual", "ram", "motherboard",
     "hdd", "ssd", "nvme", "psu", "router", "server-rack", "satellite-dish", "satellite", "building", "datacenter",
@@ -98,7 +98,7 @@ test("illustration nodes validate, render and come from the editor library", () 
 
 test("live illustrations move their parts, and text replaces the decoration", async () => {
   const { artMotions, artMotionStyles, illustrationsWithMotion, illustrationsWithText } = await import("../src/svg/illustrations.js");
-  assert.deepEqual(artMotions, ["spin", "slow", "blink", "pulse", "float", "sweep", "charge"]);
+  assert.deepEqual(artMotions, ["spin", "slow", "turn", "blink", "pulse", "float", "sweep", "charge", "wink", "wiggle", "scan"]);
   assert.equal(illustrationsWithMotion.length, illustrationNames.length, "every drawing has a moving part");
   for (const name of ["monitor", "laptop", "laptop-slim", "smartphone", "pc-tower", "cpu", "gpu", "ssd", "battery", "router", "satellite-dish", "ram"]) {
     assert.ok(illustrationsWithText.includes(name), `${name} takes text`);
@@ -153,4 +153,44 @@ test("the gallery has an illustration explorer built like the icon explorer", as
   assert.match(script, /illustrationPatch/, "the copied node has the editor's size");
   assert.match(script, /live: state\.live, draw: state\.draw, text: state\.text/);
   assert.match(read("gallery/index.html"), /<a href="illustrations.html">Browse ↗<\/a>/, "the gallery card leads to it");
+});
+
+test("security, people, office apps and network gear join the catalogue", async () => {
+  const { artMotionStyles } = await import("../src/svg/illustrations.js");
+  for (const [category, names] of Object.entries({
+    network: ["router-enterprise", "access-point", "poe-injector", "switch-5", "switch-8", "switch-poe-8", "switch-16", "switch-24", "rj45", "patch-cable", "wall-jack"],
+    security: ["virus", "antivirus", "bug", "error", "warning", "no-connection", "cable-unplugged", "firewall", "phishing"],
+    people: ["person", "team", "support-agent", "person-laptop"],
+  })) {
+    for (const name of names) assert.equal(illustrationRegistry[name]?.category, category, name);
+  }
+  const apps = illustrationsIn("apps");
+  assert.equal(apps.length, 23);
+  for (const name of apps) {
+    const entry = illustrationRegistry[name];
+    assert.ok(entry.slot && entry.keywords.includes("microsoft 365"), `${name} takes the app's name and is found as a Microsoft 365 app`);
+    assert.match(illustration(name, 0, 0, 220, 170, { text: "Excel" }), />Excel</, `${name} writes the name in its title bar`);
+  }
+  for (const [query, name] of [["excel", "sheet-app"], ["word", "doc-app"], ["teams", "meeting-app"], ["outlook", "mail-app"], ["onedrive", "cloud-drive"], ["sharepoint", "intranet-app"], ["cisco", "router-enterprise"], ["ubiquiti", "access-point"], ["rj45", "rj45"], ["bocas", "switch-24"], ["mesa de ayuda", "support-agent"], ["no conecta", "no-connection"]]) {
+    assert.ok(findIllustrations(query).includes(name), `${query} finds ${name}`);
+  }
+
+  // A switch draws one RJ45 socket per port, plus SFP uplinks on the 24-port one.
+  const sockets = (name) => (illustrationRegistry[name].body.match(/v[\d.]+h-[\d.]+v[\d.]+h-[\d.]+v-[\d.]+h-[\d.]+Z/g) || []).length;
+  assert.deepEqual(["switch-5", "switch-8", "switch-16", "switch-24"].map(sockets), [5, 8, 16, 24]);
+  assert.ok(illustrationRegistry["switch-24"].w > illustrationRegistry["switch-8"].w);
+
+  // People blink; the bug wiggles; the antivirus scans; the virus turns slowly.
+  assert.match(illustration("team", 0, 0, 300, 134, { live: true }), /class="dt-anim-art-wink" style="animation-delay:1.3s"/);
+  assert.match(illustration("bug", 0, 0, 180, 200, { live: true }), /dt-anim-art-wiggle/);
+  assert.match(illustration("antivirus", 0, 0, 180, 200, { live: true }), /dt-anim-art-scan/);
+  assert.match(illustration("virus", 0, 0, 180, 180, { live: true }), /dt-anim-art-turn/);
+  for (const kind of ["turn", "wink", "wiggle", "scan"]) assert.match(artMotionStyles, new RegExp(`\.dt-anim-art-${kind} \{ animation:`), kind);
+  assert.match(artMotionStyles, /\.dt-anim-art-wink, \.dt-anim-art-wiggle \{ transform-box: fill-box/);
+
+  for (const category of ["security", "people", "apps"]) {
+    assert.ok(dictionaryKeys.en.includes(`group.art-${category}`) && dictionaryKeys.es.includes(`group.art-${category}`), category);
+  }
+  const spanish = read("editor/i18n.js");
+  for (const name of illustrationNames) assert.match(spanish, new RegExp(`"art-${name}": "`), `${name} has a Spanish name`);
 });

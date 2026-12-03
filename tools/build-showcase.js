@@ -121,10 +121,10 @@ const page = (content, { width, height, title, description, background = theme.c
 // -------------------------------------------------------- library/illustrations
 {
   const width = 1600;
-  const columns = 6;
-  const tileWidth = 236;
-  const tileHeight = 186;
-  const gap = 12;
+  const columns = 8;
+  const tileWidth = 178;
+  const tileHeight = 160;
+  const gap = 10;
   const startX = (width - (columns * tileWidth + (columns - 1) * gap)) / 2;
   let y = 196;
   const parts = [];
@@ -135,14 +135,14 @@ const page = (content, { width, height, title, description, background = theme.c
     names.forEach((name, index) => {
       const x = startX + (index % columns) * (tileWidth + gap);
       const top = y + Math.floor(index / columns) * (tileHeight + gap);
-      const sample = { gpu: "RTX 4090", "gpu-dual": "RX 7900", cpu: "CORE i9", "cpu-square": "RYZEN 9", ssd: "1 TB" }[name] || null;
+      const sample = { gpu: "RTX 4090", "gpu-dual": "RX 7900", cpu: "CORE i9", "cpu-square": "RYZEN 9", ssd: "1 TB", "wall-jack": "A-12", rj45: "CAT6" }[name] || null;
       parts.push(`<g><rect x="${x}" y="${top}" width="${tileWidth}" height="${tileHeight}" rx="8" fill="${theme.surface}" stroke="${theme.line}" stroke-width="1"/>${C.illustration(name, x + 18, top + 16, tileWidth - 36, tileHeight - 52, { text: sample })}${C.text(x + 14, top + tileHeight - 14, name, { size: 9, fill: theme.textMuted, family: "var(--dt-font-mono)" })}</g>`);
     });
     y += Math.ceil(names.length / columns) * (tileHeight + gap) + 18;
   }
   const height = y + 70;
   const content = `
-    ${posterHeader(`${C.illustrationNames.length} line illustrations`, "Hardware, networks, buildings and energy. White outline, silver detail and one lime accent; the make or model goes in the text.", { eyebrow: "DARK TECHNICAL / ILLUSTRATIONS" })}
+    ${posterHeader(`${C.illustrationNames.length} line illustrations`, "Hardware, networks, energy, security, people and office apps. White outline, silver detail and one lime accent; the make, model or app name goes in the text.", { eyebrow: "DARK TECHNICAL / ILLUSTRATIONS" })}
     ${parts.join("")}
     ${posterFooter(width, height, "ILLUSTRATIONS")}
   `;
@@ -150,7 +150,7 @@ const page = (content, { width, height, title, description, background = theme.c
     width,
     height,
     title: "Dark Technical illustrations",
-    description: `${C.illustrationNames.length} line illustrations of hardware, networks, buildings and energy`,
+    description: `${C.illustrationNames.length} line illustrations of hardware, networks, buildings, energy, security, people and office apps`,
   }));
 }
 

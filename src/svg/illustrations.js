@@ -1,4 +1,5 @@
-// Line illustrations of hardware, networks, buildings and energy.
+// Line illustrations of hardware, networks, buildings and energy, security and
+// errors, people and office apps.
 // Larger and more detailed than the 24 px icons: white outline, grey detail,
 // and one or two lime accents (a lit pixel, a contact, a signal). Each art is
 // drawn on its own grid and scaled into the node box with its proportions kept;
@@ -19,12 +20,15 @@ import { clamp, escapeXml, toNumber } from "./utils.js";
 export const illustrationCategories = [
   { id: "computers", label: "Computers", description: "Monitors, desktop towers, laptops, phones and peripherals." },
   { id: "components", label: "Components", description: "Processors, graphics cards, memory, boards, drives and power." },
-  { id: "network", label: "Network and space", description: "Routers, server racks, satellite dishes and satellites." },
+  { id: "network", label: "Network and space", description: "Routers, switches, access points, PoE, network cables and jacks, server racks, satellite dishes and satellites." },
   { id: "energy", label: "Buildings and energy", description: "Buildings, sun, solar panels, plugs, batteries and power lines." },
+  { id: "security", label: "Security and errors", description: "Viruses, antivirus, bugs, errors, warnings, firewalls, phishing and lost connections." },
+  { id: "people", label: "People", description: "A person, a team, a support agent and someone at a laptop; their eyes blink." },
+  { id: "apps", label: "Office apps", description: "Application windows for documents, spreadsheets, slides, mail, meetings, cloud files and more. No product logos: write the app's name in the title bar." },
 ];
 
 /** Moving parts of `live` illustrations. They loop, and stop under reduced motion or a still presentation. */
-export const artMotions = ["spin", "slow", "blink", "pulse", "float", "sweep", "charge"];
+export const artMotions = ["spin", "slow", "turn", "blink", "pulse", "float", "sweep", "charge", "wink", "wiggle", "scan"];
 
 const r1 = (value) => Number(value.toFixed(1));
 const line = (points) => points.map(([x, y], index) => `${index ? "L" : "M"}${r1(x)} ${r1(y)}`).join("");
@@ -95,11 +99,72 @@ const signal = (cx, cy, radii) => radii.map((r, index) => move("pulse", `<path c
 /** A fan: rim, blades that turn and a lime hub. */
 const fans = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}"/>${move("spin", `${pivot(cx, cy, r)}<path class="s" d="${blades(cx, cy, r * 0.34, r * 0.92, 9)}"/>`)}<circle class="a" cx="${cx}" cy="${cy}" r="${r1(r * 0.32)}"/>`;
 
+/** An RJ45 socket seen from the front, with the latch notch at the bottom. */
+const socket = (x, y, w, h, kind = "") => `<path${kind ? ` class="${kind}"` : ""} d="M${x} ${y}h${w}v${r1(h * 0.62)}h${r1(-w * 0.22)}v${r1(h * 0.38)}h${r1(-w * 0.56)}v${r1(-h * 0.38)}h${r1(-w * 0.22)}Z"/>`;
+
+/** Head and shoulders. The eyes blink now and then; `bottom` cuts the shoulders. */
+function bust(cx, cy, r, { delay = 0, collar = "s", bottom = null } = {}) {
+  const top = r1(cy + r * 1.3);
+  const end = bottom ?? r1(top + r * 1.75);
+  const side = r1(r * 1.6);
+  const bend = r1(Math.min(end, top + r * 0.8));
+  const eye = (x) => `M${r1(x)} ${r1(cy - r * 0.12)}v${r1(r * 0.22)}`;
+  return `<circle cx="${cx}" cy="${cy}" r="${r}"/>
+    ${move("wink", `<path d="${eye(cx - r * 0.35)}${eye(cx + r * 0.35)}"/>`, delay)}
+    <path class="s" d="M${r1(cx - r * 0.3)} ${r1(cy + r * 0.4)}Q${cx} ${r1(cy + r * 0.62)} ${r1(cx + r * 0.3)} ${r1(cy + r * 0.4)}"/>
+    <path d="M${r1(cx - r * 0.2)} ${r1(cy + r)}V${top}M${r1(cx + r * 0.2)} ${r1(cy + r)}V${top}"/>
+    <path d="M${r1(cx - side)} ${end}V${bend}C${r1(cx - side)} ${r1(top + r * 0.15)} ${r1(cx - r * 0.9)} ${top} ${cx} ${top}C${r1(cx + r * 0.9)} ${top} ${r1(cx + side)} ${r1(top + r * 0.15)} ${r1(cx + side)} ${bend}V${end}"/>
+    <path class="${collar}" d="M${r1(cx - r * 0.4)} ${top}L${cx} ${r1(top + r * 0.5)}L${r1(cx + r * 0.4)} ${top}"/>`;
+}
+
+/** A network switch with `ports` RJ45 ports, link lights and an optional PoE mark. */
+function switchArt(ports, label, keywords, { poe = false } = {}) {
+  const rows = ports > 8 ? 2 : 1;
+  const columns = ports / rows;
+  const group = columns > 5 ? 4 : Infinity;
+  const px = (column) => 84 + column * 18 + Math.floor(column / group) * 6;
+  const end = px(columns - 1) + 14;
+  const uplinks = ports >= 24;
+  const width = end + (uplinks ? 30 : 0) + 16;
+  const height = rows === 2 ? 76 : 56;
+  const middle = height / 2;
+  const parts = [`<rect x="4" y="4" width="${width - 8}" height="${height - 8}" rx="4"/>`];
+  for (let row = 0; row < rows; row += 1) {
+    const y = rows === 2 ? 18 + row * 30 : 26;
+    const ledY = rows === 2 && row === 1 ? y + 16 : y - 5;
+    for (let column = 0; column < columns; column += 1) {
+      const index = row * columns + column;
+      const x = px(column);
+      const led = `<circle class="${(index * 5) % 7 < 4 ? "f" : "g"}" cx="${x + 7}" cy="${ledY}" r="1.8"/>`;
+      parts.push(socket(x, y, 14, 11, "s"), (index * 5) % 7 < 4 ? move("blink", led, r1((index * 0.37) % 1.6)) : led);
+    }
+    if (uplinks) parts.push(`<rect class="s" x="${end + 10}" y="${y}" width="16" height="11" rx="1"/>`);
+  }
+  parts.push(decor(`<path class="g" d="M16 ${middle - 4}h34M16 ${middle + 4}h22"/>`));
+  if (poe) {
+    parts.push(`<path class="a" d="M71 ${middle - 18}L65 ${middle - 7}H72L67 ${middle + 3}"/>`, move("pulse", `<circle class="a" cx="70" cy="${middle + 12}" r="3"/>`));
+  } else {
+    parts.push(move("pulse", `<circle class="a" cx="70" cy="${middle}" r="3"/>`));
+  }
+  return art("network", label, ["switch", "ethernet", "gigabit", "lan", "ports", "puertos", "bocas", "cisco", "ubiquiti", ...keywords], width, height, parts.join(""), { x: 10, y: 10, w: 50, h: height - 20 });
+}
+
 /**
  * `w` × `h` is the art's own grid. `slot`, when present, is where the node's
  * subtitle is written on the drawing (a model name on a card, a size on a drive).
  */
 const art = (category, label, keywords, w, h, body, slot = null) => ({ category, label, keywords, w, h, body, slot });
+
+/**
+ * An office app: a window with three dots in its title bar and what the app
+ * does inside. No product logos; the app's name is written in the title bar.
+ */
+const app = (label, keywords, content) => art("apps", label, [...keywords, "app", "microsoft 365", "office", "aplicacion"], 220, 170, `
+    <rect x="6" y="6" width="208" height="158" rx="10"/>
+    <path d="M6 44H214"/>
+    <circle class="g" cx="22" cy="25" r="3.5"/><circle class="g" cx="34" cy="25" r="3.5"/><circle class="g" cx="46" cy="25" r="3.5"/>
+    ${decor(`<path class="g" d="M80 25h60"/>`)}
+    ${content}`, { x: 56, y: 8, w: 108, h: 34 });
 
 export const illustrationRegistry = {
   // ------------------------------------------------------------------ computers
@@ -287,6 +352,62 @@ export const illustrationRegistry = {
     <rect x="164" y="68" width="86" height="40" rx="2"/>
     <path class="g" d="${gridLines(164, 68, 86, 40, 5, 2)}"/>
     <path d="M122 120 118 130H142L138 120"/>`)),
+  "router-enterprise": art("network", "Enterprise router", ["router", "cisco", "isr", "enterprise", "wan", "enrutador", "branch", "rack"], 250, 72, `
+    <rect x="12" y="4" width="226" height="64" rx="3"/>
+    <path d="M12 10H4V62H12M238 10H246V62H238"/>
+    <circle class="g" cx="8" cy="18" r="1.5"/><circle class="g" cx="8" cy="54" r="1.5"/><circle class="g" cx="242" cy="18" r="1.5"/><circle class="g" cx="242" cy="54" r="1.5"/>
+    <path class="g" d="${ticks(22, 52, 6, 16, 40)}"/>
+    ${[66, 86, 106, 126].map((x, index) => `${socket(x, 34, 16, 13, "s")}${index === 2 ? `<circle class="g" cx="${x + 8}" cy="25" r="2"/>` : move("blink", `<circle class="f" cx="${x + 8}" cy="25" r="2"/>`, [0, 0.5, 0, 1.1][index])}`).join("")}
+    <rect class="s" x="150" y="36" width="10" height="9" rx="1"/>
+    <rect class="s" x="172" y="14" width="56" height="26" rx="2"/>
+    ${decor(`<path class="g" d="M180 23h40M180 31h26"/>`)}
+    <circle class="g" cx="208" cy="54" r="3"/>
+    ${move("pulse", `<circle class="a" cx="222" cy="54" r="3"/>`)}`, { x: 172, y: 14, w: 56, h: 26 }),
+  "access-point": art("network", "Wi-Fi access point", ["access point", "ap", "ubiquiti", "unifi", "wifi", "punto de acceso", "poe", "wireless", "antena"], 200, 112, `
+    ${signal(100, 44, [10, 22, 34])}
+    <ellipse cx="100" cy="70" rx="86" ry="28"/>
+    <path d="M14 70V80A86 28 0 0 0 186 80V70"/>
+    <ellipse class="g" cx="100" cy="70" rx="60" ry="19"/>
+    ${move("pulse", `<ellipse class="a" cx="100" cy="70" rx="14" ry="4.5"/>`)}`),
+  "poe-injector": art("network", "PoE injector", ["poe", "injector", "power over ethernet", "ubiquiti", "inyector", "802.3af", "802.3at"], 220, 94, `
+    <rect x="20" y="12" width="180" height="70" rx="8"/>
+    ${socket(36, 40, 26, 20, "s")}
+    ${socket(158, 40, 26, 20)}
+    <path class="g" d="M68 50h22M130 50h22"/>
+    ${move("pulse", `<path class="a" d="M114 24 100 48H112L106 68 122 42H110Z"/>`)}
+    ${move("blink", `<circle class="f" cx="186" cy="24" r="3"/>`)}
+    <path d="M40 82v6M180 82v6"/>`),
+  "switch-5": switchArt(5, "5-port switch", ["5", "desktop", "escritorio"]),
+  "switch-8": switchArt(8, "8-port switch", ["8"]),
+  "switch-poe-8": switchArt(8, "8-port PoE switch", ["8", "poe", "power over ethernet"], { poe: true }),
+  "switch-16": switchArt(16, "16-port switch", ["16"]),
+  "switch-24": switchArt(24, "24-port switch", ["24", "sfp", "uplink", "rack"]),
+  "rj45": art("network", "Network cable connector", ["rj45", "ethernet", "connector", "conector", "cable de red", "cat6", "cat5e", "lan", "plug", "utp"], 140, 200, `
+    <rect x="30" y="16" width="80" height="84" rx="3"/>
+    ${move("pulse", `<path class="a" d="${ticks(42, 98, 8, 20, 16)}"/>`)}
+    <path class="g" d="${Array.from({ length: 8 }, (_, index) => `M${42 + index * 8} 40L${r1(58 + index * 3.4)} 96`).join("")}"/>
+    <path d="M36 100H104L96 140H44Z"/>
+    ${decor(`<path class="g" d="M46 112h48M48 124h44"/>`)}
+    <path d="M60 140V194M80 140V194"/>
+    <path class="g" d="M60 194h20"/>`, { x: 44, y: 102, w: 52, h: 32 }),
+  "patch-cable": art("network", "Patch cable", ["patch cord", "ethernet", "cable", "rj45", "cable de red", "utp", "lan", "cat6"], 300, 80, `
+    <rect x="10" y="20" width="40" height="28" rx="2"/>
+    <path d="M16 20 40 10"/>
+    <path class="g" d="M14 26v16"/>
+    <path d="M50 22H70L76 30V38L70 46H50"/>
+    <path d="M76 34C120 34 120 70 150 70S180 34 224 34"/>
+    <path d="M250 22H230L224 30V38L230 46H250"/>
+    <rect x="250" y="20" width="40" height="28" rx="2"/>
+    <path d="M284 20 260 10"/>
+    <path class="g" d="M286 26v16"/>
+    ${[[118, 52], [150, 70], [182, 52]].map(([cx, cy], index) => move("pulse", `<circle class="f" cx="${cx}" cy="${cy}" r="4"/>`, r1(index * 0.4))).join("")}`),
+  "wall-jack": art("network", "Network wall jack", ["wall jack", "network point", "punto de red", "keystone", "rj45", "roseta", "ethernet", "data outlet"], 150, 170, `
+    <rect x="10" y="6" width="130" height="158" rx="10"/>
+    <circle class="g" cx="75" cy="20" r="3"/><circle class="g" cx="75" cy="150" r="3"/>
+    ${socket(28, 44, 40, 34, "s")}
+    ${move("pulse", socket(82, 44, 40, 34, "a"))}
+    <rect class="s" x="28" y="98" width="94" height="30" rx="3"/>
+    ${decor(`<path class="g" d="M48 113h54"/>`)}`, { x: 28, y: 98, w: 94, h: 30 }),
 
   // --------------------------------------------------------------------- energy
   "building": art("energy", "Office building", ["building", "office", "tower", "edificio", "company"], 160, 244, `
@@ -362,6 +483,235 @@ export const illustrationRegistry = {
     ${move("pulse", `<path class="a" d="M30 82Q16 94 2 92M170 82Q184 94 198 92"/>`)}
     ${move("pulse", `<path class="a" d="M46 128Q24 142 2 140M154 128Q176 142 198 140"/>`, 0.7)}
     <path class="g" d="M20 264h160"/>`),
+
+  // ------------------------------------------------------------------- security
+  "virus": art("security", "Virus", ["virus", "malware", "infection", "threat", "amenaza", "infeccion", "ransomware"], 180, 180, `
+    ${move("turn", `${pivot(90, 90, 76)}<path d="${rays(90, 90, 44, 64, 8)}"/>${Array.from({ length: 8 }, (_, index) => {
+      const angle = (index * Math.PI) / 4;
+      return `<circle class="a" cx="${r1(90 + 70 * Math.cos(angle))}" cy="${r1(90 + 70 * Math.sin(angle))}" r="6"/>`;
+    }).join("")}`)}
+    <circle cx="90" cy="90" r="44"/>
+    ${move("pulse", `<circle class="g" cx="76" cy="80" r="8"/><circle class="g" cx="104" cy="98" r="11"/><circle class="g" cx="82" cy="110" r="5"/>`)}`),
+  "antivirus": art("security", "Antivirus shield", ["antivirus", "defender", "security", "protection", "shield", "seguridad", "escudo", "endpoint", "scan"], 180, 200, `
+    <path d="M90 8 160 34V96C160 140 130 172 90 192C50 172 20 140 20 96V34Z"/>
+    <path class="s" d="M90 24 146 45V96C146 132 122 158 90 175C58 158 34 132 34 96V45Z"/>
+    ${move("scan", `<path class="g" d="M46 100H134"/>`)}
+    ${move("pulse", `<path class="a" d="M62 100 82 120 120 78"/>`)}`),
+  "bug": art("security", "Software bug", ["bug", "error", "defect", "insect", "debug", "falla", "bicho", "glitch"], 180, 200, move("wiggle", `
+    ${pivot(90, 110, 84)}
+    <path d="M82 50 66 26M98 50 114 26"/>
+    <circle class="f" cx="66" cy="22" r="4"/><circle class="f" cx="114" cy="22" r="4"/>
+    <path d="M70 64C70 42 110 42 110 64"/>
+    <circle class="f" cx="82" cy="56" r="2.5"/><circle class="f" cx="98" cy="56" r="2.5"/>
+    <ellipse cx="90" cy="114" rx="44" ry="56"/>
+    <path class="s" d="M90 64V170"/>
+    <circle class="g" cx="70" cy="96" r="7"/><circle class="g" cx="110" cy="96" r="7"/><circle class="g" cx="72" cy="134" r="6"/><circle class="g" cx="108" cy="134" r="6"/>
+    <path d="M50 90 26 78 20 62M46 114H20L10 126M51 140 28 154 24 172M130 90 154 78 160 62M134 114H160L170 126M129 140 152 154 156 172"/>`)),
+  "error": art("security", "Error window", ["error", "fail", "crash", "failure", "falla", "alert", "404", "500"], 220, 190, `
+    <rect x="10" y="8" width="200" height="172" rx="8"/>
+    <path d="M10 36H210"/>
+    <circle class="g" cx="26" cy="22" r="3"/><circle class="g" cx="38" cy="22" r="3"/><circle class="g" cx="50" cy="22" r="3"/>
+    <circle cx="110" cy="88" r="34"/>
+    ${move("blink", `<path class="a" d="M96 74 124 102M124 74 96 102"/>`)}
+    ${decor(`<path class="g" d="M60 142h100M80 156h60"/>`)}`, { x: 30, y: 132, w: 160, h: 34 }),
+  "warning": art("security", "Warning", ["warning", "alert", "caution", "advertencia", "alerta", "attention", "risk", "riesgo"], 200, 180, `
+    <path d="M100 12 188 166H12Z"/>
+    <path class="s" d="M100 38 164 152H36Z"/>
+    ${move("blink", `<path class="a" d="M100 72V114"/><circle class="f" cx="100" cy="132" r="5"/>`)}`),
+  "no-connection": art("security", "No connection", ["no connection", "offline", "disconnected", "sin conexion", "no conecta", "wifi off", "no internet", "sin internet"], 220, 140, `
+    <path class="s" d="${arc(110, 112, 32, 45)}${arc(110, 112, 64, 45)}${arc(110, 112, 96, 45)}"/>
+    <circle cx="110" cy="112" r="9"/>
+    ${move("blink", `<path class="a" d="M48 10 172 130"/>`)}`),
+  "cable-unplugged": art("security", "Unplugged cable", ["unplugged", "disconnected", "cable", "desconectado", "no conecta", "link down", "ethernet", "sin red"], 300, 120, `
+    <path d="M6 60H50"/>
+    <path d="M50 46H72L78 52V68L72 74H50Z"/>
+    <rect x="78" y="44" width="44" height="32" rx="2"/>
+    <path d="M84 44 108 34"/>
+    <path class="g" d="M118 50v20"/>
+    ${move("blink", `<path class="a" d="M138 46 150 54M136 60h16M138 74 150 66M184 46 172 54M186 60h-16M184 74 172 66"/>`)}
+    <rect x="196" y="14" width="90" height="92" rx="8"/>
+    ${socket(218, 44, 46, 32, "s")}`),
+  "firewall": art("security", "Firewall", ["firewall", "cortafuegos", "security", "network security", "fortinet", "block", "seguridad"], 220, 176, `
+    ${move("pulse", `<path class="a" d="M110 66C86 62 82 40 96 22C98 34 106 38 108 30C110 18 118 10 126 6C122 22 140 34 136 50C134 60 124 66 110 66Z"/>`)}
+    ${move("pulse", `<path class="f" d="M110 60C100 58 100 48 106 40C108 46 112 46 114 42C120 48 120 58 110 60Z"/>`, 0.6)}
+    <rect x="10" y="70" width="200" height="100" rx="2"/>
+    <path class="s" d="M10 95H210M10 120H210M10 145H210M60 70V95M110 70V95M160 70V95M35 95V120M85 95V120M135 95V120M185 95V120M60 120V145M110 120V145M160 120V145M35 145V170M85 145V170M135 145V170M185 145V170"/>`),
+  "phishing": art("security", "Phishing email", ["phishing", "scam", "email", "suplantacion", "fraud", "fraude", "correo malicioso", "hook"], 200, 186, `
+    <path class="g" d="M100 4V30"/>
+    ${move("float", `<path class="g" d="M100 30V50"/><path class="a" d="M100 50V76A12 12 0 0 1 76 76V68L84 74"/>`)}
+    <rect x="20" y="96" width="160" height="86" rx="6"/>
+    <path d="M20 102 100 148 180 102"/>
+    ${move("blink", `<circle class="f" cx="170" cy="96" r="7"/>`, 0.6)}`),
+
+  // --------------------------------------------------------------------- people
+  "person": art("people", "Person", ["person", "user", "persona", "usuario", "employee", "colaborador", "people", "avatar"], 160, 190, `
+    ${bust(80, 64, 40, { collar: "a" })}
+    <path class="s" d="M46 50Q56 30 80 30Q104 30 114 50"/>
+    ${decor(`<rect class="g" x="96" y="146" width="26" height="16" rx="3"/>`)}`, { x: 30, y: 144, w: 100, h: 30 }),
+  "team": art("people", "Team", ["team", "people", "group", "equipo", "staff", "personas", "colaboradores", "department"], 300, 134, `
+    ${bust(56, 40, 28, { delay: 1.3 })}
+    ${bust(244, 40, 28, { delay: 2.2 })}
+    ${bust(150, 36, 30, { collar: "a" })}`),
+  "support-agent": art("people", "Support agent", ["support", "help desk", "mesa de ayuda", "soporte", "agent", "call center", "service desk", "headset", "tecnico"], 180, 200, `
+    ${bust(90, 70, 40)}
+    <path d="M44 72A46 46 0 0 1 136 72"/>
+    <rect x="36" y="60" width="14" height="28" rx="5"/>
+    <rect x="130" y="60" width="14" height="28" rx="5"/>
+    <path d="M43 88C44 106 58 112 74 110"/>
+    ${move("pulse", `<circle class="f" cx="78" cy="110" r="4.5"/>`)}
+    ${decor(`<rect class="g" x="106" y="152" width="26" height="16" rx="3"/>`)}`, { x: 40, y: 150, w: 100, h: 30 }),
+  "person-laptop": art("people", "Person at a laptop", ["user", "remote work", "teletrabajo", "laptop", "usuario", "home office", "employee", "working"], 240, 190, `
+    ${bust(120, 50, 34, { bottom: 118 })}
+    <path d="M56 118H184L176 176H64Z"/>
+    ${move("pulse", `<circle class="a" cx="120" cy="146" r="8"/>`)}
+    <path d="M44 176H196"/>
+    <path class="g" d="M20 184H220"/>`),
+
+  // ----------------------------------------------------------------------- apps
+  "doc-app": app("Document app", ["word", "document", "documento", "text", "writer", "docx", "procesador de texto"], `
+    <rect class="s" x="62" y="54" width="96" height="100" rx="2"/>
+    <path d="M76 70h52"/>
+    <path class="g" d="M76 84h68M76 94h68M76 104h56M76 114h68M76 124h40"/>
+    ${move("blink", `<rect class="f" x="119" y="119" width="3" height="10"/>`)}`),
+  "sheet-app": app("Spreadsheet app", ["excel", "spreadsheet", "hoja de calculo", "planilla", "xlsx", "cells", "celdas"], `
+    <rect class="s" x="22" y="56" width="176" height="96" rx="2"/>
+    <path class="g" d="${gridLines(22, 56, 176, 96, 6, 6)}"/>
+    ${move("blink", `<rect class="f" x="84" y="91" width="23" height="10"/>`)}
+    ${move("pulse", `<rect class="a" x="139.3" y="120" width="29.3" height="16"/>`, 0.9)}`),
+  "slides-app": app("Presentation app", ["powerpoint", "presentation", "presentacion", "slides", "diapositivas", "pptx", "deck"], `
+    <rect class="a" x="20" y="56" width="36" height="24" rx="2"/>
+    <rect class="g" x="20" y="88" width="36" height="24" rx="2"/>
+    <rect class="g" x="20" y="120" width="36" height="24" rx="2"/>
+    <rect class="s" x="68" y="56" width="132" height="94" rx="2"/>
+    <path d="M82 72h60"/>
+    <path class="g" d="M82 136h100"/>
+    ${[[88, 116, 20], [110, 100, 36], [132, 88, 48], [154, 106, 30]].map(([x, y, h], index) => move("charge", `<rect class="f" x="${x}" y="${y}" width="14" height="${h}"/>`, r1(index * 0.4))).join("")}`),
+  "mail-app": app("Mail app", ["outlook", "mail", "email", "correo", "inbox", "bandeja", "calendar", "exchange"], `
+    <path class="g" d="M22 62h36M22 76h28M22 90h36M22 104h24"/>
+    <path class="s" d="M70 52V156"/>
+    <rect x="86" y="64" width="104" height="70" rx="4"/>
+    <path d="M86 70 138 104 190 70"/>
+    ${move("blink", `<circle class="f" cx="190" cy="64" r="7"/>`)}`),
+  "meeting-app": app("Meeting app", ["teams", "meeting", "reunion", "video call", "videollamada", "chat", "zoom", "conference"], `
+    ${[[22, 52], [114, 52], [22, 96], [114, 96]].map(([x, y], index) => {
+      const cx = x + 42;
+      const tile = `<rect class="${index ? "s" : "a"}" x="${x}" y="${y}" width="84" height="38" rx="3"/>`;
+      return `${index ? tile : move("pulse", tile)}<circle cx="${cx}" cy="${y + 14}" r="6"/><path d="M${cx - 12} ${y + 34}C${cx - 12} ${y + 23} ${cx + 12} ${y + 23} ${cx + 12} ${y + 34}"/>`;
+    }).join("")}
+    <circle class="g" cx="92" cy="148" r="5"/>
+    ${move("pulse", `<circle class="a" cx="110" cy="148" r="5"/>`, 0.6)}
+    <circle class="g" cx="128" cy="148" r="5"/>`),
+  "cloud-drive": app("Cloud drive", ["onedrive", "cloud", "nube", "sync", "sincronizar", "storage", "drive", "archivos"], `
+    <path d="M74 140H150C166 140 178 128 178 113C178 98 166 88 151 90C147 74 133 64 116 66C101 68 91 79 89 92C75 91 62 102 62 116C62 129 70 140 74 140Z"/>
+    ${move("spin", `${pivot(120, 114, 17)}<path class="a" d="M107 110A13 13 0 0 1 132 108M133 118A13 13 0 0 1 108 120M126 104 132 108 134 101M114 124 108 120 106 127"/>`)}`),
+  "intranet-app": app("Intranet site", ["sharepoint", "intranet", "site", "sitio", "portal", "collaboration", "colaboracion", "documents", "news"], `
+    <rect class="s" x="22" y="54" width="176" height="36" rx="2"/>
+    <path class="g" d="M32 68h60M32 78h40"/>
+    ${move("pulse", `<path class="a" d="M150 72 171 63M150 72 171 81"/><circle class="a" cx="150" cy="72" r="5"/><circle class="a" cx="175" cy="61" r="4"/><circle class="a" cx="175" cy="83" r="4"/>`)}
+    ${[22, 83, 144].map((x) => `<rect class="s" x="${x}" y="98" width="54" height="52" rx="2"/><path class="g" d="M${x + 8} 110h38M${x + 8} 120h28M${x + 8} 130h34"/>`).join("")}`),
+  "notebook-app": app("Notebook app", ["onenote", "notes", "notas", "notebook", "cuaderno", "apuntes"], `
+    <rect class="s" x="44" y="54" width="116" height="98" rx="3"/>
+    ${[66, 82, 98, 114, 130].map((y) => `<circle class="g" cx="44" cy="${y}" r="4"/>`).join("")}
+    <rect class="a" x="160" y="60" width="14" height="20" rx="2"/>
+    <rect class="g" x="160" y="84" width="14" height="20" rx="2"/>
+    <rect class="g" x="160" y="108" width="14" height="20" rx="2"/>
+    <path class="g" d="M60 72h84M60 86h84M60 100h60"/>
+    ${move("float", `<path d="M112 142 146 108 154 116 120 150 108 154Z"/><path class="g" d="M140 114 148 122"/>`)}`),
+  "database-app": app("Database app", ["access", "database", "base de datos", "tables", "tablas", "sql", "relations"], `
+    ${[24, 126].map((x) => `<rect class="s" x="${x}" y="56" width="70" height="92" rx="2"/><path d="M${x} 74H${x + 70}"/><path class="g" d="M${x} 92H${x + 70}M${x} 110H${x + 70}M${x} 128H${x + 70}"/>`).join("")}
+    <rect class="f" x="30" y="61" width="8" height="8" rx="1"/>
+    ${move("pulse", `<path class="a" d="M94 101H110V119H126"/><circle class="f" cx="94" cy="101" r="3"/><circle class="f" cx="126" cy="119" r="3"/>`)}`),
+  "form-app": app("Form app", ["forms", "survey", "encuesta", "formulario", "quiz", "poll", "questionnaire"], `
+    <path d="M30 64h110"/>
+    ${[82, 102, 122].map((y) => `<circle class="s" cx="36" cy="${y}" r="6"/><path class="g" d="M50 ${y}h${y === 102 ? 76 : 60}"/>`).join("")}
+    ${move("blink", `<circle class="f" cx="36" cy="102" r="3"/>`)}
+    ${move("pulse", `<rect class="a" x="146" y="132" width="50" height="20" rx="10"/>`, 0.5)}`),
+  "board-app": app("Task board", ["planner", "kanban", "tasks", "tareas", "board", "tablero", "trello", "jira"], `
+    <path d="M26 60h30M88 60h30M150 60h30"/>
+    <path class="g" d="M80 54V152M142 54V152"/>
+    ${[[26, 70], [26, 98], [26, 126], [88, 70], [150, 70], [150, 98]].map(([x, y]) => `<rect class="s" x="${x}" y="${y}" width="46" height="22" rx="3"/>`).join("")}
+    ${move("float", `<rect class="a" x="88" y="100" width="46" height="22" rx="3"/>`)}`),
+  "todo-app": app("Checklist app", ["to do", "lists", "checklist", "lista", "tareas", "todo", "pendientes", "tasks"], `
+    ${[64, 90, 116, 142].map((y, index) => {
+      const check = `<path class="a" d="M31 ${y} 35 ${y + 4} 41 ${y - 4}"/>`;
+      return `<rect class="s" x="28" y="${y - 8}" width="16" height="16" rx="3"/><path class="g" d="M56 ${y}h${[110, 90, 120, 80][index]}"/>${index < 2 ? check : index === 2 ? move("blink", check) : ""}`;
+    }).join("")}`),
+  "dashboard-app": app("Dashboard app", ["power bi", "dashboard", "report", "reporte", "bi", "analytics", "charts", "graficos", "kpi"], `
+    ${[[28, 30], [46, 52], [64, 40], [82, 70]].map(([x, h], index) => move("charge", `<rect class="f" x="${x}" y="${146 - h}" width="12" height="${h}"/>`, r1(index * 0.4))).join("")}
+    <path class="g" d="M24 146H100M106 54V152"/>
+    <rect class="s" x="114" y="56" width="84" height="26" rx="2"/>
+    <path d="M122 69h40"/>
+    ${move("pulse", `<path class="a" d="M114 138 132 118 150 126 170 100 196 90"/>`, 0.4)}
+    <path class="g" d="M114 146H198"/>`),
+  "flow-app": app("Automation app", ["power automate", "flow", "automation", "automatizacion", "workflow", "flujo", "rpa"], `
+    ${[24, 88, 152].map((x) => `<rect class="s" x="${x}" y="60" width="44" height="30" rx="4"/>`).join("")}
+    <rect class="s" x="88" y="116" width="44" height="30" rx="4"/>
+    <path class="a" d="M50 66 42 76H50L44 85"/>
+    <path class="g" d="M68 75H88M132 75H152M110 90V116"/>
+    ${[[78, 75], [142, 75], [110, 103]].map(([cx, cy], index) => move("pulse", `<circle class="f" cx="${cx}" cy="${cy}" r="3.5"/>`, r1(index * 0.4))).join("")}`),
+  "diagram-app": app("Diagram app", ["visio", "diagram", "diagrama", "flowchart", "draw.io", "shapes", "formas"], `
+    <rect class="s" x="24" y="60" width="50" height="30" rx="2"/>
+    <path class="s" d="M118 56 146 75 118 94 90 75Z"/>
+    <rect class="s" x="24" y="116" width="50" height="30" rx="2"/>
+    <circle class="s" cx="172" cy="131" r="17"/>
+    <path class="g" d="M49 90V116M146 75H172V114M74 131H155"/>
+    ${move("pulse", `<path class="a" d="M74 75H90"/>`)}`),
+  "gantt-app": app("Project timeline", ["project", "gantt", "proyecto", "timeline", "cronograma", "schedule", "planning", "hitos"], `
+    <path class="g" d="M22 64H198M66 54V152M110 54V152M154 54V152"/>
+    <rect class="s" x="30" y="74" width="60" height="12" rx="2"/>
+    ${move("charge", `<rect class="f" x="33" y="77" width="34" height="6"/>`)}
+    <rect class="s" x="70" y="94" width="70" height="12" rx="2"/>
+    <rect class="s" x="120" y="114" width="50" height="12" rx="2"/>
+    <path class="f" d="M182 128 188 134 182 140 176 134Z"/>
+    ${move("pulse", `<path class="a" d="M134 54V152"/>`, 0.5)}`),
+  "booking-app": app("Booking calendar", ["bookings", "calendar", "calendario", "agenda", "appointment", "cita", "reserva", "schedule"], `
+    <rect class="s" x="24" y="56" width="110" height="94" rx="3"/>
+    <path d="M24 74H134"/>
+    <path d="M48 50v12M110 50v12"/>
+    <path class="g" d="${gridLines(24, 74, 110, 76, 5, 4)}"/>
+    ${move("blink", `<rect class="f" x="71" y="96" width="16" height="13"/>`)}
+    <circle cx="172" cy="112" r="22"/>
+    <path d="M172 112h10"/>
+    ${move("turn", `${pivot(172, 112, 22)}<path class="a" d="M172 112V96"/>`)}`),
+  "video-app": app("Video app", ["stream", "video", "clipchamp", "player", "reproductor", "recording", "grabacion"], `
+    <rect class="s" x="22" y="54" width="176" height="74" rx="3"/>
+    ${move("pulse", `<path class="a" d="M100 74V108L128 91Z"/>`)}
+    <path class="g" d="M22 142H198"/>
+    <path class="a" d="M22 142H92"/>
+    <circle class="f" cx="92" cy="142" r="4.5"/>`),
+  "whiteboard-app": app("Whiteboard app", ["whiteboard", "pizarra", "brainstorm", "sketch", "loop", "ideas"], `
+    <path class="s" d="M28 120C44 72 64 140 84 96S120 70 136 108"/>
+    <rect class="a" x="150" y="56" width="42" height="36" rx="2"/>
+    <rect class="g" x="156" y="100" width="36" height="32" rx="2"/>
+    ${move("float", `<path d="M66 140 100 106 110 116 76 150 60 154Z"/><path class="g" d="M94 112 104 122"/>`)}`),
+  "assistant-app": app("AI assistant", ["copilot", "ai", "assistant", "asistente", "ia", "chat", "bot", "sparkle"], `
+    <rect class="s" x="104" y="54" width="94" height="26" rx="12"/>
+    <path class="g" d="M116 67h60"/>
+    <rect class="s" x="22" y="88" width="120" height="40" rx="12"/>
+    <path class="g" d="M36 102h90M36 114h56"/>
+    ${move("pulse", `<path class="a" d="M172 102C174 116 178 120 192 122C178 124 174 128 172 142C170 128 166 124 152 122C166 120 170 116 172 102Z"/>`)}
+    ${move("pulse", `<path class="f" d="M38 136C39 141 40 142 45 143C40 144 39 145 38 150C37 145 36 144 31 143C36 142 37 141 38 136Z"/>`, 0.8)}`),
+  "device-app": app("Device management", ["intune", "device management", "mdm", "gestion de dispositivos", "endpoint", "politicas", "policies", "inventory"], `
+    <rect class="s" x="28" y="60" width="80" height="52" rx="3"/>
+    <path d="M20 114H116L112 122H24Z"/>
+    <rect class="s" x="124" y="62" width="28" height="54" rx="5"/>
+    <path class="g" d="M134 110h8"/>
+    <circle class="a" cx="174" cy="128" r="6"/>
+    ${move("turn", `${pivot(174, 128, 20)}<circle class="a" cx="174" cy="128" r="13"/><path class="a" d="${rays(174, 128, 13, 19, 8)}"/>`)}`),
+  "identity-app": app("Identity and access", ["entra", "azure ad", "active directory", "identity", "identidad", "login", "sso", "credenciales", "mfa"], `
+    <rect class="s" x="24" y="58" width="112" height="78" rx="6"/>
+    <circle cx="54" cy="88" r="11"/>
+    <path d="M38 120C38 106 70 106 70 120"/>
+    <path class="g" d="M84 82h40M84 94h30M84 106h36"/>
+    ${move("pulse", `<circle class="a" cx="168" cy="82" r="13"/><path class="a" d="M168 95V142M168 120h11M168 132h8"/>`)}`),
+  "app-builder": app("App builder", ["power apps", "low code", "app builder", "aplicaciones", "no code", "constructor"], `
+    <rect class="s" x="118" y="52" width="56" height="104" rx="8"/>
+    <path class="g" d="M138 60h16"/>
+    <rect class="g" x="128" y="70" width="36" height="16" rx="2"/>
+    <rect class="g" x="128" y="92" width="36" height="16" rx="2"/>
+    <rect class="g" x="128" y="114" width="36" height="16" rx="2"/>
+    <path class="g" d="M84 107h28M106 102 112 107 106 112"/>
+    ${move("float", `<rect class="a" x="36" y="96" width="44" height="22" rx="3"/>`)}`),
 };
 
 export const illustrationNames = Object.keys(illustrationRegistry);

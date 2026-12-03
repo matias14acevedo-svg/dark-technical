@@ -14,7 +14,7 @@ Dark Technical is a reusable visual system for software architecture, workflows,
 ## What's included
 
 - **163 outline icons** on a 24 × 24 grid, each with one restrained lime detail. Accent and mono tones, inline fragments, tiles, badges, standalone SVGs, a sprite, and a JSON manifest.
-- **31 line illustrations**: monitors, desktop towers, laptops, processors, graphics cards, memory, motherboards, drives, routers, satellites, buildings, sun, solar panels, plugs, batteries and power lines. They scale to any size, carry a model name as text, and can trace their lines when they appear.
+- **78 line illustrations**: computers and components; routers, switches from 5 to 24 ports, access points, PoE, RJ45 connectors, patch cables and wall jacks; buildings and energy; viruses, antivirus, bugs, errors and lost connections; people and teams that blink; and office app windows (documents, spreadsheets, slides, mail, meetings, cloud files and more). They scale to any size, carry a model or app name as text, move, and can trace their lines when they appear.
 - **SVG component library** for nodes, connectors, groups, org charts, flowcharts, architecture maps, entity relationship diagrams, and dashboards.
 - **Shape catalogue**: twenty shapes with fixed meanings — documents, manual steps, subprocesses, delays, queues, clouds, notes, callouts, block arrows, chevron steps and actors.
 - **Tables**: comparison matrix, RACI matrix, key-value sheet and people roster.
@@ -59,7 +59,7 @@ npm run gallery
 
 - `http://localhost:4173/gallery/` — overview, animated connectors, arrowhead catalog, showcases, type specimen, quick start.
 - `http://localhost:4173/gallery/icons.html` — search, filter, inspect, copy and download icons.
-- `http://localhost:4173/gallery/illustrations.html` — the 31 illustrations moving: search, filter by group, write text on them, trace their lines, copy the SVG or the diagram node, download.
+- `http://localhost:4173/gallery/illustrations.html` — the 78 illustrations moving: search, filter by group, write text on them, trace their lines, copy the SVG or the diagram node, download.
 
 ## Interactive diagrams
 
@@ -271,7 +271,7 @@ src/svg/tables.js                Matrix, RACI, key-value and roster tables
 src/svg/windows.js               macOS and Windows frames, terminals
 src/svg/fonts.js                 Font catalogue and licences
 src/svg/icons.js                 Icon registry and renderers
-src/svg/illustrations.js         Line illustrations of hardware, networks and energy
+src/svg/illustrations.js         Line illustrations: hardware, networks, energy, security, people, office apps
 src/svg/charts.js                Statistical chart primitives
 src/svg/org-chart.js             Organizational components
 src/svg/flowchart.js             Flowchart and swimlane components

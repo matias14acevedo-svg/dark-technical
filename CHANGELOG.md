@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- GitHub Actions run on Node 24: `actions/checkout@v7`, `actions/setup-node@v7`, `actions/configure-pages@v6`, `actions/upload-pages-artifact@v5` and `actions/deploy-pages@v5`. The Pages artifact keeps hidden files, so `.agents/` and `.nojekyll` are still published.
+
 ## 1.6.0
 
 ### Added

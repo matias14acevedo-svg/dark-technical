@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Illustration explorer — Dark Technical</title>
+  <meta name="description" content="Browse, search, animate, copy and download 31 Dark Technical line illustrations of computers, components, networks and energy.">
+  <link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar__inner">
+      <a class="brand" href="index.html" aria-label="Dark Technical home">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M10 22V10h12M42 10h12v12M54 42v12H42M22 54H10V42" stroke="#62696D" stroke-width="1.4"/>
+          <path d="M22 44V20l20 24" stroke="#F3F5F5" stroke-width="2.4"/>
+          <path d="M42 44V20" stroke="#B9F21D" stroke-width="2.4"/>
+        </svg>
+        <span class="brand__word">DARK <em>TECHNICAL</em></span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="index.html">Overview</a>
+        <a href="icons.html">Icons</a>
+        <a href="../editor/index.html">Editor</a>
+        <a href="index.html#charts">Charts</a>
+        <a href="index.html#connectors">Connectors</a>
+        <a href="index.html#system">System</a>
+        <a href="../docs/usage.md">Docs</a>
+        <a class="nav__cta" href="https://github.com/matias14acevedo-svg/dark-technical" target="_blank" rel="noreferrer">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <header class="explorer-head">
+      <div>
+        <span class="eyebrow">Illustrations / animated line art</span>
+        <h1 class="display">Illustration explorer.</h1>
+        <p>Line drawings of computers, components, networks and energy, with one lime detail and parts that move. Search by name or keyword, filter by group, write text on the drawings that take it, then copy the SVG, the diagram node or download a standalone file. For small symbols, see the <a class="inline-link" href="icons.html">icon explorer</a>.</p>
+      </div>
+      <div class="explorer-head__meta">LINE ART · ONE ACCENT<br><b><span id="art-total">31</span> ILLUSTRATIONS</b> · <span id="art-text-total">16</span> TAKE TEXT<br>MIT LICENSED</div>
+    </header>
+
+    <section class="controls" aria-label="Illustration filters">
+      <div class="controls__row">
+        <label class="search">
+          <span class="visually-hidden">Search illustrations</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 4.5 4.5"/></svg>
+          <input id="art-search" type="search" placeholder="Search illustrations, e.g. gpu, nvidia, starlink, solar…" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="art-text-field">
+          <span>Text</span>
+          <input id="art-text" type="text" maxlength="24" placeholder="RTX 4090" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="control-note"><b id="art-count">31</b> results</div>
+      </div>
+      <div class="controls__row controls__row--split">
+        <div class="chips" id="art-chips" role="group" aria-label="Filter by group"></div>
+        <div class="chips" role="group" aria-label="Animation">
+          <button class="chip" type="button" id="art-live" aria-pressed="true">Motion</button>
+          <button class="chip" type="button" id="art-draw" aria-pressed="false">Draw lines</button>
+          <button class="chip" type="button" id="art-replay">Replay ↻</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="explorer-layout">
+      <section aria-label="Illustrations">
+        <div class="art-grid" id="art-grid"></div>
+      </section>
+
+      <aside class="inspector" aria-label="Selected illustration">
+        <div class="inspector__preview art-preview" id="art-preview"></div>
+        <div class="inspector__body">
+          <div class="mono" id="art-category">Computers</div>
+          <h2 id="art-name">Monitor</h2>
+          <p class="inspector__desc" id="art-desc"></p>
+          <div class="inspector__keywords" id="art-keywords"></div>
+          <div class="inspector__actions">
+            <button class="btn btn--accent" id="copy-art" type="button">Copy SVG</button>
+            <button class="btn" id="download-art" type="button">Download</button>
+          </div>
+          <button class="btn art-copy-node" id="copy-node" type="button">Copy diagram node</button>
+          <pre class="inspector__code" id="art-code" aria-label="Diagram node"></pre>
+        </div>
+        <div class="inspector__foot"><span id="art-size">240 × 176</span><span id="art-motion">BLINK</span><span id="art-slot">TEXT</span></div>
+      </aside>
+    </div>
+
+    <section class="section section--tight">
+      <div class="code">
+        <div class="code__head"><span>usage / ES module and diagram spec</span><button class="copy" data-copy-target="art-usage">Copy</button></div>
+        <pre id="art-usage"><span class="k">import</span> { svg, illustration, findIllustrations } <span class="k">from</span> <span class="s">"../src/svg/index.js"</span>;
+
+<span class="c">// fan turns, lights blink; text is written on the card</span>
+svg(illustration(<span class="s">"gpu"</span>, 40, 40, 300, 132, { live: <span class="k">true</span>, text: <span class="s">"RTX 4090"</span> }));
+
+<span class="c">// trace the lines once, then start the moving parts</span>
+illustration(<span class="s">"satellite-dish"</span>, 0, 0, 200, 200, { draw: <span class="k">true</span>, live: <span class="k">true</span> });
+
+<span class="c">// as a node in a diagram spec (the editor adds these from its library)</span>
+{ <span class="s">"type"</span>: <span class="s">"illustration"</span>, <span class="s">"art"</span>: <span class="s">"gpu"</span>, <span class="s">"subtitle"</span>: <span class="s">"RTX 4090"</span>, <span class="s">"live"</span>: <span class="k">true</span> }</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer__inner">
+      <div>
+        <a class="brand" href="index.html">
+          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M10 22V10h12M42 10h12v12M54 42v12H42M22 54H10V42" stroke="#62696D" stroke-width="1.4"/><path d="M22 44V20l20 24" stroke="#F3F5F5" stroke-width="2.4"/><path d="M42 44V20" stroke="#B9F21D" stroke-width="2.4"/></svg>
+          <span class="brand__word">DARK <em>TECHNICAL</em></span>
+        </a>
+        <p>31 illustrations · 4 groups · 7 motions · MIT licensed.</p>
+      </div>
+      <div class="footer__meta">ILLUSTRATION SYSTEM<br>SVG · ZERO DEPENDENCIES</div>
+    </div>
+  </footer>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="illustrations.js"></script>
+</body>
+</html>

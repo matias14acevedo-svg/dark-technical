@@ -41,7 +41,7 @@ The system is deliberately restrained:
 | Tree layout | `src/generator/layout.js` |
 | Reference editor | `editor/`, `src/editor/model.js` (see the `dark-technical-editor` skill) |
 | Showcases | `examples/*.svg`, `examples/*.json` |
-| Gallery | `gallery/index.html`, `gallery/icons.html` |
+| Gallery | `gallery/index.html`, `gallery/icons.html`, `gallery/illustrations.html` |
 | Tests | `tests/components.test.js`, `tests/catalog.test.js`, `tests/interactive.test.js` |
 | Detailed guidance | `references/` |
 | Structural templates | `templates/` (this skill) |

@@ -59,6 +59,7 @@ npm run gallery
 
 - `http://localhost:4173/gallery/` — overview, animated connectors, arrowhead catalog, showcases, type specimen, quick start.
 - `http://localhost:4173/gallery/icons.html` — search, filter, inspect, copy and download icons.
+- `http://localhost:4173/gallery/illustrations.html` — the 31 illustrations moving: search, filter by group, write text on them, trace their lines, copy the SVG or the diagram node, download.
 
 ## Interactive diagrams
 

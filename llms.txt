@@ -51,6 +51,7 @@ Dark Technical is a visual system for software architecture, workflows, organiza
 - `schema/diagram.schema.json` — JSON Schema for editor completion.
 - `gallery/index.html` — visual overview.
 - `gallery/icons.html` — interactive icon explorer.
+- `gallery/illustrations.html` — animated illustration explorer.
 - `.agents/skills/dark-technical/SKILL.md` — canonical agent skill: design system and diagrams.
 - `.agents/skills/dark-technical-interactive/SKILL.md` — skill for interactive diagrams and presentations.
 - `.agents/skills/dark-technical-editor/SKILL.md` — skill for editor-style interfaces.
@@ -95,6 +96,7 @@ Navigation (13), Actions (12), Files (11), Data (22), Infrastructure (11), Netwo
 
 - Overview: `gallery/index.html`
 - Icons: `gallery/icons.html`
+- Illustrations: `gallery/illustrations.html`
 - Editor: `editor/index.html`
 - Interactive example: `examples/org-chart-interactive.json`
 - Arrowheads: `examples/library-arrowheads.svg`

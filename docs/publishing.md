@@ -15,7 +15,7 @@ This document prepares the repository for a public GitHub release. The repositor
 - [ ] No font file from `assets/fonts/local/` is staged; only its `README.md` is tracked.
 - [ ] Sample names and metrics are clearly illustrative.
 - [x] Account placeholders are replaced in `docs/`, `CONTRIBUTING.md`, `.github/ISSUE_TEMPLATE/config.yml` and `SECURITY.md`.
-- [ ] The GitHub links in `gallery/index.html` and `gallery/icons.html` point to the published repository.
+- [ ] The GitHub links in `gallery/index.html`, `gallery/icons.html` and `gallery/illustrations.html` point to the published repository.
 
 ## Create the repository
 
@@ -68,6 +68,7 @@ The site is static:
 
 - `/gallery/` — overview.
 - `/gallery/icons.html` — icon explorer.
+- `/gallery/illustrations.html` — animated illustration explorer.
 - `/editor/` — diagram editor.
 - `/examples/*.svg` — showcases.
 - `/assets/icons/` — icon files.

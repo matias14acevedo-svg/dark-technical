@@ -137,3 +137,20 @@ test("live illustrations move their parts, and text replaces the decoration", as
   assert.equal(calm.draw, undefined);
   assert.ok(dictionaryKeys.en.includes("f.live") && dictionaryKeys.es.includes("f.live"));
 });
+
+test("the gallery has an illustration explorer built like the icon explorer", async () => {
+  const page = read("gallery/illustrations.html");
+  const script = read("gallery/illustrations.js");
+  for (const id of ["art-search", "art-text", "art-chips", "art-live", "art-draw", "art-replay", "art-grid", "art-preview", "copy-art", "download-art", "copy-node", "art-code"]) {
+    assert.match(page, new RegExp(`id="${id}"`), id);
+  }
+  assert.match(page, /<link rel="stylesheet" href="style.css">/, "same stylesheet as the other gallery pages");
+  assert.match(page, /<script type="module" src="illustrations.js"><\/script>/);
+  assert.match(page, new RegExp(`${illustrationNames.length} illustrations`));
+  const library = await import("../src/svg/index.js");
+  const imported = script.match(/import \{([^}]+)\} from "\.\.\/src\/svg\/index\.js"/)[1].split(",").map((name) => name.trim()).filter(Boolean);
+  for (const name of imported) assert.ok(name in library, `${name} is exported`);
+  assert.match(script, /illustrationPatch/, "the copied node has the editor's size");
+  assert.match(script, /live: state\.live, draw: state\.draw, text: state\.text/);
+  assert.match(read("gallery/index.html"), /<a href="illustrations.html">Browse ↗<\/a>/, "the gallery card leads to it");
+});

@@ -216,6 +216,8 @@ terminal(60, 120, 520, 230, {
 
 31 line illustrations of hardware, networks, buildings and energy. Strokes keep the same width at any size. Inside an art, no class is the main white line, `s` silver, `g` fine grey detail, `a` a lime line, `f` a lime fill and `n` an invisible pivot; `<g class="m-…">` marks a moving part and `<!--d-->…<!--/d-->` decoration that gives way to text. No brand logos: the make or model goes in the text.
 
+Browse them moving in the [illustration explorer](../gallery/illustrations.html): search, groups, text on the drawing, line tracing, and copy of the SVG or the diagram node.
+
 ## Charts — `charts.js`
 
 | Function | Notes |

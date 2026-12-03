@@ -142,7 +142,7 @@ Generated files:
 - `assets/icons/sprite.svg`
 - `assets/icons/index.json`
 
-See [icons](icons.md) and the [icon explorer](../gallery/icons.html).
+See [icons](icons.md) and the [icon explorer](../gallery/icons.html). The line illustrations have their own [explorer](../gallery/illustrations.html), where they move.
 
 ### Brand
 

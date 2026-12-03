@@ -8,7 +8,7 @@ import { escapeXml, toNumber } from "../svg/utils.js";
 import { interactiveStyles } from "../interactive/styles.js";
 import { runtime } from "../interactive/runtime.js";
 import { isPaged, mergePages } from "./pages.js";
-import { cleanTheme } from "../svg/theme.js";
+import { pageColors } from "../svg/theme.js";
 
 export const interactiveLanguages = ["en", "es"];
 
@@ -334,8 +334,8 @@ export function renderInteractive(spec = {}, { fontFace = "" } = {}) {
     `<script>(${runtime.toString()})();</script>`,
   ].join("");
 
-  // A custom palette paints the stage too, so a light diagram never sits on the dark page.
-  const palette = cleanTheme(spec.theme);
-  const stage = palette && palette.canvas ? `.dti-stage{background:${palette.canvas}}` : "";
-  return `<!doctype html><html lang="${escapeXml(data.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="generator" content="Dark Technical ${VERSION}"><title>${title}</title>${data.description ? `<meta name="description" content="${escapeXml(data.description)}">` : ""}<style>${interactiveStyles}${motionStyles.replace(/\s+/g, " ").trim()}${stage}</style></head><body>${body}</body></html>`;
+  // A custom palette dresses the whole page: bars, panels, menus and the stage.
+  const colors = pageColors(spec.theme);
+  const stage = colors ? `:root{color-scheme:${colors.scheme};--c:${colors.canvas};--s:${colors.surface};--r:${colors.raised};--ls:${colors.subtle};--l:${colors.line};--lst:${colors.lineStrong};--t:${colors.text};--m:${colors.muted};--a:${colors.accent};--a2:${colors.accentSecondary};--hover:${colors.hover};--bar:${colors.bar};--veil:${colors.veil};--grid:${colors.grid};--shadow:${colors.shadow}}.dti-stage{background:${colors.canvas}}` : "";
+  return `<!doctype html><html lang="${escapeXml(data.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="${colors ? colors.scheme : "dark"}"><meta name="generator" content="Dark Technical ${VERSION}"><title>${title}</title>${data.description ? `<meta name="description" content="${escapeXml(data.description)}">` : ""}<style>${interactiveStyles}${motionStyles.replace(/\s+/g, " ").trim()}${stage}</style></head><body>${body}</body></html>`;
 }

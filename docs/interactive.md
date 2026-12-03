@@ -63,6 +63,7 @@ All optional, and ignored by the static outputs.
 | `presentation.progressive` | diagram | Hide nodes until a slide focuses them. |
 | `presentation.loop` | diagram | Return to the first slide after the last. |
 | `presentation.autoplay` | diagram | Seconds per slide, 2 or more. |
+| `theme` | diagram | Custom palette. The page around the diagram — top bar, presentation bar, panels and menus — takes the same colours. |
 | `presentation.animate` | diagram | `false`: slides change without camera moves and nothing in the diagram moves. The sparkles button in the presentation bar, or `A`, turns animations on or off. |
 | `lang` | diagram | `en` or `es` for the page controls. |
 

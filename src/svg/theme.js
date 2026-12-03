@@ -214,3 +214,82 @@ export function harmonize(colors = [], { mode = "dark", accent = null, secondary
   }
   return { mode: dark ? "dark" : "light", ...base, accent: main, accentSecondary: second };
 }
+
+/**
+ * Ready-made palettes. Each has a dark and a light version that keep the given
+ * colours exact; only the neutrals around them are derived.
+ *
+ * "blue-gold": deep blue #0A327A and gold #EAB424. Dark: blue panels on a
+ * darker blue background with gold as the accent. Light: the blue is the
+ * accent and the gold the second accent; at 1.8:1 on the light background the
+ * gold suits fills and highlights, not thin lines or small text.
+ */
+export const themePresets = [
+  {
+    id: "blue-gold",
+    colors: ["#0A327A", "#EAB424"],
+    dark: { mode: "dark", canvas: "#061A40", surface: "#0A327A", surfaceRaised: "#1A438C", line: "#6F84AD", lineStrong: "#C9D3E6", text: "#F5F7FB", textMuted: "#9DADCB", accent: "#EAB424", accentSecondary: "#F3D27A" },
+    light: { mode: "light", canvas: "#F4F6FA", surface: "#FFFFFF", surfaceRaised: "#E2E8F2", line: "#7A88A3", lineStrong: "#33425F", text: "#0B1733", textMuted: "#56637D", accent: "#0A327A", accentSecondary: "#EAB424" },
+  },
+];
+
+/** The preset a theme is exactly, as `{ preset, mode }`, or null. */
+export function presetOf(theme) {
+  const own = cleanTheme(theme);
+  if (!own) return null;
+  for (const preset of themePresets) {
+    for (const mode of themeModes) {
+      const version = preset[mode];
+      if (themeKeys.every((key) => own[key] === version[key])) return { preset, mode };
+    }
+  }
+  return null;
+}
+
+/** Mix two hex colours; `amount` 0 gives `a`, 1 gives `b`. */
+export function mix(a, b, amount = 0.5) {
+  const [x, y] = [hexToRgb(a), hexToRgb(b)];
+  return rgbToHex(x.map((channel, index) => channel + (y[index] - channel) * amount));
+}
+
+/** Whether a theme is light: its own `mode`, or a light background. */
+export function isLightTheme(theme) {
+  const own = cleanTheme(theme);
+  if (!own) return false;
+  if (own.mode) return own.mode === "light";
+  return own.canvas ? luminance(own.canvas) > 0.4 : false;
+}
+
+/**
+ * Colours for the page around a diagram (bars, panels, menus) from a theme,
+ * so an exported page wears the diagram's palette. Keys missing from the theme
+ * fall back to the main palette. Returns null without a theme.
+ */
+export function pageColors(theme) {
+  const own = cleanTheme(theme);
+  if (!own) return null;
+  const light = isLightTheme(own);
+  const base = light
+    ? { canvas: "#F4F6FA", surface: "#FFFFFF", surfaceRaised: "#E2E8F2", line: "#7A88A3", lineStrong: "#33425F", text: "#0B1733", textMuted: "#56637D", accent: "#0A327A", accentSecondary: "#EAB424" }
+    : { canvas: "#101214", surface: "#171A1C", surfaceRaised: "#252A2D", line: "#62696D", lineStrong: "#C7CCCE", text: "#F3F5F5", textMuted: "#92999D", accent: "#B9F21D", accentSecondary: "#8DBB18" };
+  const c = { ...base, ...own };
+  const [h, s, l] = rgbToHsl(hexToRgb(c.accent));
+  return {
+    scheme: light ? "light" : "dark",
+    canvas: c.canvas,
+    surface: c.surface,
+    raised: c.surfaceRaised,
+    subtle: mix(c.surfaceRaised, c.line, 0.25),
+    line: c.line,
+    lineStrong: c.lineStrong,
+    text: c.text,
+    muted: c.textMuted,
+    accent: c.accent,
+    accentSecondary: c.accentSecondary,
+    hover: hsl(h, s, light ? l - 0.08 : l + 0.08),
+    bar: `${c.canvas}EB`,
+    veil: `${c.canvas}B8`,
+    grid: `${c.line}17`,
+    shadow: light ? "rgba(11,23,51,.14)" : "rgba(0,0,0,.45)",
+  };
+}

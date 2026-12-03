@@ -553,3 +553,43 @@ export function renamePage(doc, index, name) {
   else delete page.name;
   return next;
 }
+
+// ── Terminal lines as text ───────────────────────────────────────────────
+// One line per row: "$ " a command, "# " a banner, and for output a prefix
+// that keeps its colour: "+ " accent, "* " strong, "~ " muted. Plain text is
+// ordinary output.
+export const terminalPrefixes = { accent: "+ ", strong: "* ", muted: "~ " };
+export const terminalLineTones = ["output", "accent", "strong", "muted"];
+
+export function formatTerminal(lines) {
+  return list(lines).map((line) => {
+    if (typeof line === "string") return line;
+    if (!line || typeof line !== "object") return "";
+    if (line.command !== undefined) return `$ ${line.command}`;
+    if (line.banner !== undefined) return `# ${line.banner}`;
+    return `${terminalPrefixes[line.tone] || ""}${line.text || ""}`;
+  }).join("\n");
+}
+
+export function parseTerminal(text) {
+  return String(text || "").split(/\r?\n/).filter((line) => line.length).map((line) => {
+    if (line.startsWith("$ ")) return { command: line.slice(2) };
+    if (line.startsWith("# ")) return { banner: line.slice(2) };
+    for (const [tone, prefix] of Object.entries(terminalPrefixes)) {
+      if (line.startsWith(prefix)) return { text: line.slice(prefix.length), tone };
+    }
+    return line;
+  });
+}
+
+/** Set the colour of output line `index` of a terminal node. */
+export function setLineTone(spec, id, index, tone) {
+  const next = clone(spec);
+  const node = list(next.nodes).find((item) => item.id === id);
+  if (!node || !Array.isArray(node.lines)) return next;
+  const line = node.lines[index];
+  if (line === undefined || (line && typeof line === "object" && (line.command !== undefined || line.banner !== undefined))) return next;
+  const text = typeof line === "string" ? line : (line && line.text) || "";
+  node.lines[index] = tone && tone !== "output" && terminalLineTones.includes(tone) ? { text, tone } : text;
+  return next;
+}

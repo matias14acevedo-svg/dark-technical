@@ -97,6 +97,7 @@ const html = renderInteractive(spec); // one standalone document
 | `href` | node | Link in the panel. Must start with `http:`, `https:`, `mailto:` or `#`. Anything else is dropped. |
 | `slides` | diagram | `title` (required), `notes`, `focus` (node ids). An empty `focus` shows the whole diagram. |
 | `presentation` | diagram | `progressive` (reveal nodes slide by slide), `loop`, `autoplay` (seconds per slide, 2 or more), `animate` (`false`: slides change without camera moves and nothing moves; the viewer turns animations on or off with the sparkles button or `A`). |
+| `theme` | diagram | Custom palette (see the main skill); the page bars, panels and menus take the same colours. |
 | `lang` | diagram | `"en"` or `"es"` for the page controls. Your own text is never translated. |
 
 Every field is optional and ignored by the static SVG and HTML outputs, so one specification serves all three.

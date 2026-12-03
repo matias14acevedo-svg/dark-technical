@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Ready-made palettes**: `themePresets` in `src/svg/theme.js`, starting with Blue and gold (#0A327A and #EAB424). Each has a dark version (blue panels on a darker blue, gold accent) and a light version (blue accent, gold second accent) that keep both colours exact; `presetOf` recognises them. In the editor they appear under “Ready-made palettes”, and Dark or Light switches between the two versions.
+- **Terminal line colours in the editor**: in “Lines”, `+ `, `* ` and `~ ` keep an output line accent, strong or muted (earlier, editing the text dropped those colours), and “Colour of each line” sets them with one button per line. `formatTerminal`, `parseTerminal` and `setLineTone` in `src/editor/model.js`.
+- **Exported pages wear the palette**: with a `theme`, the interactive page (top bar, presentation bar, panels, menus, help and toasts) and the static HTML page take the diagram's colours and colour scheme; `pageColors` in `src/svg/theme.js` derives them. Without a theme nothing changes.
+
 ## 1.8.0
 
 ### Added

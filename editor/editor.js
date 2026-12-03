@@ -19,7 +19,7 @@ import { shapeCatalog, shapeDirections } from "../src/svg/shapes.js";
 import { geometryIds } from "../src/svg/geometry.js";
 import { resolveMarks, textColors, textMotionDuration, textSentences, textWords } from "../src/svg/text.js";
 import { fontFaceRule, getFont } from "../src/svg/fonts.js";
-import { cleanTheme, extractPalette, harmonize } from "../src/svg/theme.js";
+import { cleanTheme, extractPalette, harmonize, presetOf, themePresets } from "../src/svg/theme.js";
 import * as M from "../src/editor/model.js";
 import { getLang, labelOf, languages, nameOf, setLang, t, translatePage } from "./i18n.js";
 
@@ -325,13 +325,47 @@ function play() {
 }
 
 // ── Inspector ─────────────────────────────────────────────────────────────
-const terminalText = (lines) => (lines || []).map((line) => (typeof line === "string" ? line : line.command !== undefined ? `$ ${line.command}` : line.banner !== undefined ? `# ${line.banner}` : line.text || "")).join("\n");
-function parseTerminal(text) {
-  return String(text || "").split(/\r?\n/).filter((line) => line.length).map((line) => {
-    if (line.startsWith("$ ")) return { command: line.slice(2) };
-    if (line.startsWith("# ")) return { banner: line.slice(2) };
-    return line;
+// Terminal lines keep their colour as a prefix: see M.formatTerminal.
+const terminalText = (lines) => M.formatTerminal(lines);
+const parseTerminal = (text) => M.parseTerminal(text);
+
+/** One row per output line with its colour: normal, accent, strong or muted. */
+function terminalBlock(node) {
+  const block = el("section", "ed-term");
+  block.append(el("span", "ed-label", t("term.title")));
+  const colour = { output: paletteHex("lineStrong"), accent: paletteHex("accent"), strong: paletteHex("text"), muted: paletteHex("line") };
+  let rows = 0;
+  (node.lines || []).forEach((line, index) => {
+    if (line && typeof line === "object" && (line.command !== undefined || line.banner !== undefined)) return;
+    const text = typeof line === "string" ? line : (line && line.text) || "";
+    const tone = line && typeof line === "object" && M.terminalLineTones.includes(line.tone) ? line.tone : "output";
+    const row = el("div", "ed-term__row");
+    const sample = el("span", "ed-term__text", text || " ");
+    sample.style.color = colour[tone];
+    sample.title = text;
+    const tones = el("div", "ed-term__tones");
+    tones.setAttribute("role", "group");
+    tones.setAttribute("aria-label", text);
+    for (const value of M.terminalLineTones) {
+      const button = el("button", "ed-term__tone");
+      button.type = "button";
+      button.dataset.termLine = String(index);
+      button.dataset.termTone = value;
+      button.title = t(`term.${value}`);
+      button.setAttribute("aria-label", `${t(`term.${value}`)}: ${text}`);
+      button.setAttribute("aria-pressed", String(tone === value));
+      const dot = el("span", "ed-term__dot");
+      dot.style.background = colour[value];
+      button.append(dot);
+      tones.append(button);
+    }
+    row.append(sample, tones);
+    block.append(row);
+    rows += 1;
   });
+  if (!rows) block.append(el("p", "ed-hint ed-hint--small", t("term.none")));
+  block.append(el("p", "ed-hint ed-hint--small", t("term.hint")));
+  return block;
 }
 
 /** Read any accepted `arrow` value as a head shape and where it sits. */
@@ -442,6 +476,7 @@ function nodeFields(node) {
   if (type === "window" || type === "terminal") fields.push([t("f.system"), "os", node.os || "macos", { type: "select", options: [["macos", "macOS"], ["windows", "Windows"]] }]);
   if (type === "terminal") {
     fields.push([t("f.lines"), "lines", terminalText(node.lines), { type: "textarea", kind: "terminal" }]);
+    fields.push(["custom", "terminal"]);
     fields.push([t("f.typing"), "typing", Boolean(node.typing), { type: "checkbox" }]);
   }
   if (type === "table") fields.push([t("f.rows"), "rows", M.formatDetails(node.rows), { type: "textarea", kind: "details" }]);
@@ -676,6 +711,25 @@ function paletteBlock() {
     seg.append(button);
   }
   block.append(seg);
+  // Ready-made palettes keep their colours exact in both modes.
+  const active = presetOf(own);
+  const presets = el("div", "ed-presets");
+  presets.setAttribute("role", "group");
+  presets.setAttribute("aria-label", t("pal.presets"));
+  for (const preset of themePresets) {
+    const button = el("button", "ed-preset");
+    button.type = "button";
+    button.dataset.themePreset = preset.id;
+    button.setAttribute("aria-pressed", String(Boolean(active && active.preset.id === preset.id)));
+    for (const colour of preset.colors) {
+      const dot = el("span", "ed-preset__dot");
+      dot.style.background = colour;
+      button.append(dot);
+    }
+    button.append(el("span", null, t(`pal.preset.${preset.id}`)));
+    presets.append(button);
+  }
+  block.append(el("span", "ed-label", t("pal.presets")), presets);
   const grid = el("div", "ed-palette__grid");
   for (const item of palette) {
     const wrap = el("label", "ed-palette__item");
@@ -831,6 +885,8 @@ function renderInspector() {
     if (block && model.scope === "node") block.replaceWith(wordsBlock(nodeById(model.id)));
     const colours = $(".ed-palette", inspector);
     if (colours) colours.replaceWith(paletteBlock());
+    const lines = $(".ed-term", inspector);
+    if (lines && model.scope === "node") lines.replaceWith(terminalBlock(nodeById(model.id)));
     return;
   }
   inspector.dataset.signature = signature;
@@ -846,7 +902,7 @@ function renderInspector() {
     }
     if (label === "custom") {
       row = null;
-      inspector.append(key === "palette" ? paletteBlock() : wordsBlock(nodeById(model.id)));
+      inspector.append(key === "palette" ? paletteBlock() : key === "terminal" ? terminalBlock(nodeById(model.id)) : wordsBlock(nodeById(model.id)));
       continue;
     }
     const field = control(label, key, value, opts);
@@ -1000,7 +1056,13 @@ function markWords(style) {
   commit(M.markText(pageNow(), id, { unit: ui.words.unit, indexes: [...ui.words.picked], style }));
 }
 inspector.addEventListener("click", (event) => {
-  const pick = event.target.closest("[data-theme-mode],[data-theme-pick],[data-theme-image],[data-theme-reset]");
+  const toneButton = event.target.closest("[data-term-tone]");
+  if (!toneButton) return;
+  const id = [...ui.selection][0];
+  if (id) commit(M.setLineTone(pageNow(), id, Number(toneButton.dataset.termLine), toneButton.dataset.termTone));
+});
+inspector.addEventListener("click", (event) => {
+  const pick = event.target.closest("[data-theme-mode],[data-theme-pick],[data-theme-image],[data-theme-reset],[data-theme-preset]");
   if (!pick) return;
   if (pick.dataset.themeImage !== undefined) return pickImage("palette");
   if (pick.dataset.themeReset !== undefined) {
@@ -1010,6 +1072,13 @@ inspector.addEventListener("click", (event) => {
     return toast(t("toast.paletteReset"));
   }
   const mode = pick.dataset.themeMode || (cleanTheme(docNow().theme) || {}).mode || "dark";
+  const chosen = pick.dataset.themePreset ? themePresets.find((preset) => preset.id === pick.dataset.themePreset) : null;
+  const current = presetOf(docNow().theme);
+  if (chosen || (pick.dataset.themeMode && current)) {
+    extracted = [];
+    paletteSource = { accent: null, secondary: null };
+    return setTheme((chosen || current.preset)[mode]);
+  }
   if (pick.dataset.themePick) {
     const hex = pick.dataset.themePick;
     if (event.shiftKey) paletteSource.secondary = hex === paletteSource.accent ? null : hex;

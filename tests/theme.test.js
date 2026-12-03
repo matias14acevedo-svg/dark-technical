@@ -3,13 +3,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
-import { cleanTheme, contrast, extractPalette, harmonize, isNeutral, themeKeys, themeVariables } from "../src/svg/theme.js";
+import { cleanTheme, contrast, extractPalette, harmonize, isNeutral, presetOf, themeKeys, themePresets, themeVariables } from "../src/svg/theme.js";
 import { palette } from "../src/svg/components.js";
 import { validateSpec } from "../src/generator/validate.js";
 import { renderDiagram } from "../src/generator/render.js";
 import { interactiveData, renderInteractive } from "../src/generator/interactive.js";
+import { renderHtml } from "../src/generator/render.js";
+import { pageColors } from "../src/svg/theme.js";
 import { pageSpec, setPageSpec } from "../src/generator/pages.js";
 import { dictionaryKeys } from "../editor/i18n.js";
+import * as M from "../src/editor/model.js";
 
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
 const PIXEL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
@@ -61,6 +64,29 @@ test("a harmonic palette keeps accents readable on its background", () => {
   assert.equal(cleanTheme({ accent: "#abcdef", nope: "#000000", line: "red" }).accent, "#ABCDEF");
   assert.equal(cleanTheme({ line: "red" }), null);
   assert.equal(themeVariables({ accent: "#ABCDEF", accentSecondary: "#123456" }), "--dt-accent:#ABCDEF;--dt-accent-secondary:#123456");
+});
+
+test("ready-made palettes keep their colours exact and stay legible", () => {
+  const preset = themePresets.find((item) => item.id === "blue-gold");
+  assert.deepEqual(preset.colors, ["#0A327A", "#EAB424"]);
+  assert.equal(preset.dark.surface, "#0A327A");
+  assert.equal(preset.dark.accent, "#EAB424");
+  assert.equal(preset.light.accent, "#0A327A");
+  assert.equal(preset.light.accentSecondary, "#EAB424");
+  for (const item of themePresets) {
+    for (const mode of ["dark", "light"]) {
+      const theme = item[mode];
+      assert.equal(theme.mode, mode);
+      for (const key of themeKeys) assert.match(theme[key], /^#[0-9A-F]{6}$/, `${item.id} ${mode} ${key}`);
+      assert.deepEqual(validateSpec(spec({ theme })).errors, []);
+      assert.ok(contrast(theme.text, theme.canvas) >= 7 && contrast(theme.text, theme.surface) >= 7, `${item.id} ${mode} text`);
+      assert.ok(contrast(theme.accent, theme.canvas) >= 4.5, `${item.id} ${mode} accent`);
+      assert.ok(contrast(theme.line, theme.canvas) >= 3, `${item.id} ${mode} lines`);
+      assert.deepEqual(presetOf(theme), { preset: item, mode });
+    }
+  }
+  assert.equal(presetOf({ ...preset.light, accent: "#123456" }), null, "a changed colour is no longer the preset");
+  assert.equal(presetOf(null), null);
 });
 
 test("a theme recolours this diagram only, arrowheads included", () => {
@@ -132,8 +158,40 @@ test("a presentation can run without animation, and the viewer can switch it", (
   assert.doesNotMatch(renderInteractive(spec()), /\.dti-stage\{background:#/);
 });
 
+test("exported pages wear the diagram palette around it too", () => {
+  const preset = themePresets.find((item) => item.id === "blue-gold");
+  const page = renderInteractive(spec({ theme: preset.light }));
+  assert.match(page, /<meta name="color-scheme" content="light">/);
+  assert.ok(page.includes(":root{color-scheme:light;--c:#F4F6FA;--s:#FFFFFF;"), "bars, panels and menus take the palette");
+  assert.ok(page.includes("--a:#0A327A;--a2:#EAB424;"));
+  const dark = renderInteractive(spec({ theme: preset.dark }));
+  assert.ok(dark.includes(":root{color-scheme:dark;--c:#061A40;--s:#0A327A;"));
+  const plain = renderInteractive(spec());
+  assert.match(plain, /<meta name="color-scheme" content="dark">/);
+  assert.doesNotMatch(plain, /--c:#F4F6FA|.dti-stage{background:#/, "without a palette the page keeps its colours");
+  const html = renderHtml(spec({ theme: preset.light }));
+  assert.ok(html.includes(".wordmark span,.eyebrow{color:#0A327A}") && html.includes("body{background-color:#F4F6FA;"));
+  assert.equal(pageColors(null), null);
+  assert.equal(pageColors({ accent: "#EAB424" }).canvas, "#101214", "missing colours fall back to the main palette");
+});
+
+test("terminal lines keep their colour when edited as text", () => {
+  const lines = [{ command: "npm run check" }, { text: "✓ specification is valid", tone: "accent" }, { text: "Generated", tone: "strong" }, { text: "note", tone: "muted" }, "plain", { banner: "Welcome" }];
+  const text = M.formatTerminal(lines);
+  assert.equal(text, ["$ npm run check", "+ ✓ specification is valid", "* Generated", "~ note", "plain", "# Welcome"].join("\n"));
+  assert.deepEqual(M.parseTerminal(text), lines);
+  const spec = { title: "t", nodes: [{ id: "term", type: "terminal", label: "Shell", lines }] };
+  const green = M.setLineTone(spec, "term", 4, "accent");
+  assert.deepEqual(green.nodes[0].lines[4], { text: "plain", tone: "accent" });
+  assert.equal(M.setLineTone(green, "term", 4, "output").nodes[0].lines[4], "plain");
+  assert.deepEqual(M.setLineTone(spec, "term", 0, "accent").nodes[0].lines[0], { command: "npm run check" }, "commands keep their accent prompt");
+  assert.equal(spec.nodes[0].lines[4], "plain", "input is not mutated");
+  assert.deepEqual(validateSpec(green).errors, []);
+  for (const key of ["term.title", "term.output", "term.accent", "term.strong", "term.muted", "term.hint"]) assert.ok(dictionaryKeys.en.includes(key) && dictionaryKeys.es.includes(key), key);
+});
+
 test("the editor strings for images, palettes and animation exist in both languages", () => {
-  const keys = ["f.presentationAnimate", "f.fit", "f.border", "act.imageReplace", "act.imagePalette", "library.upload", "pal.title", "pal.hint", "pal.fromImage", "pal.reset", "pal.picked", "pal.pickHint", "toast.paletteApplied", "toast.image"];
+  const keys = ["pal.presets", ...themePresets.map((item) => `pal.preset.${item.id}`), "f.presentationAnimate", "f.fit", "f.border", "act.imageReplace", "act.imagePalette", "library.upload", "pal.title", "pal.hint", "pal.fromImage", "pal.reset", "pal.picked", "pal.pickHint", "toast.paletteApplied", "toast.image"];
   for (const key of [...keys, ...palette.map((item) => `pal.${item.id}`)]) {
     assert.ok(dictionaryKeys.en.includes(key) && dictionaryKeys.es.includes(key), key);
   }

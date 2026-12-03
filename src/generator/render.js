@@ -5,6 +5,7 @@ import { geometry, geometryIds, geometryInsets } from "../svg/geometry.js";
 import { caption, richText, textColors } from "../svg/text.js";
 import { fitToFormat } from "./formats.js";
 import { isPaged, mergePages } from "./pages.js";
+import { pageColors } from "../svg/theme.js";
 
 export const VERSION = "1.8.0";
 
@@ -607,5 +608,8 @@ export function renderHtml(spec = {}, { fontFace = "", format = null } = {}) {
     .diagram svg{display:block;width:100%;height:auto;min-width:640px}
     .footer{margin-top:16px;display:flex;justify-content:space-between;gap:16px;color:#92999D;font:10px "IBM Plex Mono",monospace;letter-spacing:.08em}
   `.replace(/\s+/g, " ").trim();
-  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>${title}</title><style>${css}</style></head><body><main class="shell" id="${prefix}"><header class="brand"><div class="mark">N</div><div class="wordmark">DARK <span>TECHNICAL</span></div></header><div class="eyebrow">Dark Technical / Generated diagram</div><h1>${title}</h1><p class="muted">${description}</p><section class="diagram" aria-label="Diagram">${diagram}</section><div class="footer"><span>DARK TECHNICAL · v${VERSION}</span><span>SVG · ZERO DEPENDENCIES</span></div></main></body></html>`;
+  // A custom palette dresses the page around the diagram too.
+  const colors = pageColors(spec.theme);
+  const themed = colors ? `:root{color-scheme:${colors.scheme}}body{background-color:${colors.canvas};color:${colors.text};background-image:linear-gradient(${colors.grid} 1px,transparent 1px),linear-gradient(90deg,${colors.grid} 1px,transparent 1px)}.mark{border-color:${colors.line};color:${colors.accent}}.wordmark{color:${colors.text}}.wordmark span,.eyebrow{color:${colors.accent}}.muted,.footer{color:${colors.muted}}.diagram{border-color:${colors.subtle};background:${colors.canvas};box-shadow:0 24px 80px ${colors.shadow}}` : "";
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="${colors ? colors.scheme : "dark"}"><title>${title}</title><style>${css}${themed}</style></head><body><main class="shell" id="${prefix}"><header class="brand"><div class="mark">N</div><div class="wordmark">DARK <span>TECHNICAL</span></div></header><div class="eyebrow">Dark Technical / Generated diagram</div><h1>${title}</h1><p class="muted">${description}</p><section class="diagram" aria-label="Diagram">${diagram}</section><div class="footer"><span>DARK TECHNICAL · v${VERSION}</span><span>SVG · ZERO DEPENDENCIES</span></div></main></body></html>`;
 }

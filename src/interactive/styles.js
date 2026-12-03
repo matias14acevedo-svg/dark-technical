@@ -4,14 +4,14 @@
 
 export const interactiveStyles = `
 *{box-sizing:border-box}
-:root{color-scheme:dark;--c:#101214;--s:#171A1C;--r:#252A2D;--ls:#303639;--l:#62696D;--lst:#C7CCCE;--t:#F3F5F5;--m:#92999D;--a:#B9F21D;--a2:#8DBB18;--display:"Chakra Petch","Space Grotesk",Arial,sans-serif;--sans:"Space Grotesk",Inter,Arial,sans-serif;--body:Inter,Arial,sans-serif;--mono:"IBM Plex Mono",Consolas,monospace;--ease:cubic-bezier(.2,.7,.2,1)}
+:root{color-scheme:dark;--c:#101214;--s:#171A1C;--r:#252A2D;--ls:#303639;--l:#62696D;--lst:#C7CCCE;--t:#F3F5F5;--m:#92999D;--a:#B9F21D;--a2:#8DBB18;--hover:#d2ff45;--bar:rgba(16,18,20,.92);--veil:rgba(16,18,20,.72);--grid:rgba(98,105,109,.09);--shadow:rgba(0,0,0,.45);--display:"Chakra Petch","Space Grotesk",Arial,sans-serif;--sans:"Space Grotesk",Inter,Arial,sans-serif;--body:Inter,Arial,sans-serif;--mono:"IBM Plex Mono",Consolas,monospace;--ease:cubic-bezier(.2,.7,.2,1)}
 html,body{height:100%}
-body{margin:0;overflow:hidden;display:flex;flex-direction:column;background:var(--c);color:var(--t);font:14px/1.5 var(--body);background-image:linear-gradient(rgba(98,105,109,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(98,105,109,.09) 1px,transparent 1px);background-size:64px 64px}
+body{margin:0;overflow:hidden;display:flex;flex-direction:column;background:var(--c);color:var(--t);font:14px/1.5 var(--body);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:64px 64px}
 [hidden]{display:none!important}
 button{font:inherit;color:inherit}
 .dti-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-.dti-bar{flex:none;display:flex;align-items:center;gap:20px;height:60px;padding:0 20px;border-bottom:1px solid var(--ls);background:rgba(16,18,20,.92)}
+.dti-bar{flex:none;display:flex;align-items:center;gap:20px;height:60px;padding:0 20px;border-bottom:1px solid var(--ls);background:var(--bar)}
 .dti-brand{display:flex;align-items:center;gap:12px;flex:none}
 .dti-mark{width:32px;height:32px;border:1px solid var(--l);border-radius:8px;display:grid;place-items:center;color:var(--a);font:700 13px var(--mono)}
 .dti-word{font:600 13px var(--display);letter-spacing:.2em}
@@ -28,7 +28,7 @@ button{font:inherit;color:inherit}
 .dti-btn:disabled{opacity:.35;cursor:default;border-color:var(--ls);color:var(--lst)}
 .dti-btn--text{width:auto;padding:0 14px;gap:8px;grid-auto-flow:column;font:500 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
 .dti-btn--accent{background:var(--a);border-color:var(--a);color:var(--c)}
-.dti-btn--accent:hover{background:#d2ff45;color:var(--c)}
+.dti-btn--accent:hover{background:var(--hover);color:var(--c)}
 :focus-visible{outline:1.5px solid var(--a);outline-offset:3px}
 
 .dti-stage{position:relative;flex:1;min-height:0;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -49,7 +49,7 @@ button{font:inherit;color:inherit}
 .dt-edge.is-live .dti-flow{display:inline}
 .dti-reset [class*="dt-anim-"]{animation:none!important}
 
-.dti-card{border:1px solid var(--ls);border-radius:12px;background:var(--s);box-shadow:0 24px 80px rgba(0,0,0,.45)}
+.dti-card{border:1px solid var(--ls);border-radius:12px;background:var(--s);box-shadow:0 24px 80px var(--shadow)}
 .dti-tip{position:fixed;z-index:30;max-width:320px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;pointer-events:none}
 .dti-tip__title{font:600 15px/1.25 var(--sans)}
 .dti-tip__sub{color:var(--lst);font:11px/1.4 var(--mono)}
@@ -80,7 +80,7 @@ button{font:inherit;color:inherit}
 .dti-search input{width:100%;height:40px;margin-bottom:6px;padding:0 12px;border:1px solid var(--ls);border-radius:8px;background:var(--c);color:var(--t);font:14px var(--body)}
 .dti-search input:focus{outline:none;border-color:var(--a)}
 .dti-search__empty{margin:8px 10px;color:var(--m);font:11px var(--mono)}
-.dti-help{position:fixed;z-index:50;inset:0;display:grid;place-items:center;padding:20px;background:rgba(16,18,20,.72)}
+.dti-help{position:fixed;z-index:50;inset:0;display:grid;place-items:center;padding:20px;background:var(--veil)}
 .dti-help__card{width:min(520px,100%);max-height:100%;overflow:auto;padding:22px}
 .dti-help__head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 .dti-help__head h2{margin:0;font:600 18px var(--display)}

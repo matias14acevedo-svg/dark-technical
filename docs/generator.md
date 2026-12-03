@@ -321,6 +321,8 @@ const theme = harmonize(colours, { mode: "dark" });   // full palette; accents k
 renderDiagram({ ...spec, theme });
 ```
 
+`themePresets` holds ready-made palettes with a dark and a light version that keep their colours exact (`blue-gold`: #0A327A and #EAB424); `presetOf(theme)` tells which one a theme is.
+
 `harmonize` takes the most common colour with a hue as the accent (or `accent` / `secondary` you choose), tints the neutrals with that hue, and lightens or darkens each accent until it reaches 4.5:1 (accent) and 3:1 (second accent) against the background. Keep the main palette as the default; use `theme` only when the user asks for other colours.
 
 ### Image nodes

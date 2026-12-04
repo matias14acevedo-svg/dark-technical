@@ -170,7 +170,7 @@ test("exported pages wear the diagram palette around it too", () => {
   assert.match(plain, /<meta name="color-scheme" content="dark">/);
   assert.doesNotMatch(plain, /--c:#F4F6FA|.dti-stage{background:#/, "without a palette the page keeps its colours");
   const html = renderHtml(spec({ theme: preset.light }));
-  assert.ok(html.includes(".wordmark span,.eyebrow{color:#0A327A}") && html.includes("body{background-color:#F4F6FA;"));
+  assert.ok(html.includes(".logo-a{fill:#0A327A}.eyebrow{color:#0A327A}") && html.includes("body{background-color:#F4F6FA;"));
   assert.equal(pageColors(null), null);
   assert.equal(pageColors({ accent: "#EAB424" }).canvas, "#101214", "missing colours fall back to the main palette");
 });

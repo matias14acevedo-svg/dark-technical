@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Dark Technical diagram specification",
+  "title": "GreenSystems diagram specification",
   "description": "A JSON diagram specification accepted by tools/dt-generate.js and renderDiagram().",
   "type": "object",
   "required": [

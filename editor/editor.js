@@ -1,4 +1,4 @@
-// Dark Technical — reference editor.
+// GreenSystems — reference editor.
 //
 // A thin interface over three pure modules: the renderer draws the canvas from
 // the specification, `src/editor/model.js` changes the specification, and
@@ -27,10 +27,10 @@ import { cleanTheme, extractPalette, harmonize, pageColors, presetOf, themePrese
 import * as M from "../src/editor/model.js";
 import { getLang, labelOf, languages, nameOf, setLang, t, translatePage } from "./i18n.js";
 
-const STORAGE = "dark-technical-editor:spec";
+const STORAGE = "greensystems-editor:spec";
 /** "1" when the person wants an empty canvas on every visit: nothing is kept after leaving. */
-const FRESH_STORE = "dark-technical-editor:fresh";
-const FORMAT_STORE = "dark-technical-editor:format";
+const FRESH_STORE = "greensystems-editor:fresh";
+const FORMAT_STORE = "greensystems-editor:format";
 const SVG_NS = "http://www.w3.org/2000/svg";
 /** Announcement templates in examples/templates/<lang>/, each a 9:16 story and a 1:1 post. */
 const TEMPLATES = ["maintenance", "new-system", "phishing", "outage"];
@@ -924,7 +924,7 @@ const ADD_FONT = "__add-font__";
 const REMOVE_FONT = "__remove-font__";
 const fileFonts = new Map(); // family → { bytes, format, face }
 const fontDb = () => new Promise((resolve, reject) => {
-  const request = window.indexedDB.open("dark-technical-editor", 1);
+  const request = window.indexedDB.open("greensystems-editor", 1);
   request.onupgradeneeded = () => request.result.createObjectStore("fonts", { keyPath: "family" });
   request.onsuccess = () => resolve(request.result);
   request.onerror = () => reject(request.error);

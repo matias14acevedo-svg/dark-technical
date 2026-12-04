@@ -13,9 +13,8 @@ button{font:inherit;color:inherit}
 
 .dti-bar{flex:none;display:flex;align-items:center;gap:20px;height:60px;padding:0 20px;border-bottom:1px solid var(--ls);background:var(--bar)}
 .dti-brand{display:flex;align-items:center;gap:12px;flex:none}
-.dti-mark{width:32px;height:32px;border:1px solid var(--l);border-radius:8px;display:grid;place-items:center;color:var(--a);font:700 13px var(--mono)}
-.dti-word{font:600 13px var(--display);letter-spacing:.2em}
-.dti-word span{color:var(--a)}
+.dti-mark{display:none;width:32px;height:32px}
+.dti-word{display:block;width:auto;height:24px}
 .dti-heading{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px;padding-left:20px;border-left:1px solid var(--ls)}
 .dti-heading h1{margin:0;font:600 16px/1.2 var(--display);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dti-eyebrow{color:var(--a);font:10px/1.2 var(--mono);letter-spacing:.18em;text-transform:uppercase}
@@ -108,6 +107,7 @@ button{font:inherit;color:inherit}
 
 @media (max-width:760px){
   .dti-word,.dti-zoom,.dti-sep{display:none}
+  .dti-mark{display:block}
   .dti-bar{gap:12px;padding:0 12px}
   .dti-heading{padding-left:12px}
   .dti-panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:55vh}

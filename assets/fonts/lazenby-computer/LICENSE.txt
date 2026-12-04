@@ -26,7 +26,7 @@ Files
 Scope
 -----
 This licence covers the two font files in this directory only. The rest of the
-Dark Technical repository is MIT licensed (see /LICENSE).
+GreenSystems repository is MIT licensed (see /LICENSE).
 
 If you redistribute these files, or an SVG or HTML document that embeds them:
   1. credit "Lazenby Computer by Andrew Young (disasterfonts.co.uk)",
@@ -34,4 +34,4 @@ If you redistribute these files, or an SVG or HTML document that embeds them:
   3. say whether you changed the font.
 A modified version of the font must be shared under the same licence.
 
-Dark Technical embeds these fonts unmodified. Keep this file next to them.
+GreenSystems embeds these fonts unmodified. Keep this file next to them.

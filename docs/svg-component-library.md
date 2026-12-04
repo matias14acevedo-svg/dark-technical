@@ -46,7 +46,7 @@ const output = svg(content, { width: 960, height: 540, title: "Request path" });
 | Option | Default | Notes |
 |---|---|---|
 | `width` / `height` | 960 / 540 | document size |
-| `title` | "Dark Technical diagram" | accessible title |
+| `title` | "GreenSystems diagram" | accessible title |
 | `description` | system description | accessible description |
 | `background` | canvas token | fill; use `"transparent"` for overlays |
 | `idPrefix` | `"dt"` | unique ID seed |
@@ -131,7 +131,7 @@ teams.map((team, index) => reveal(teamCard(team.x, 255, team), { delay: 1.5, ord
 | Annotation | `note`, `callout`, `bracket` |
 | People | `actor` |
 
-Options: `accent`, `subtitle`, `fill`, `stroke`, `dash`, `size`. `step` takes `first`, `block-arrow` takes `direction` (`right`, `left`, `up`, `down`, `both`) and `bracket` takes `side`. `shapeCatalog` lists each shape with its label, meaning and family; `shapeIds` and `shapeDirections` are the plain lists. Meanings and rules are in the skill's [shapes and tables reference](../.agents/skills/dark-technical/references/shapes-and-tables.md).
+Options: `accent`, `subtitle`, `fill`, `stroke`, `dash`, `size`. `step` takes `first`, `block-arrow` takes `direction` (`right`, `left`, `up`, `down`, `both`) and `bracket` takes `side`. `shapeCatalog` lists each shape with its label, meaning and family; `shapeIds` and `shapeDirections` are the plain lists. Meanings and rules are in the skill's [shapes and tables reference](../.agents/skills/greensystems/references/shapes-and-tables.md).
 
 ```js
 shape("document", 120, 80, 180, 72, "Approval record");
@@ -275,9 +275,10 @@ Browse them moving in the [illustration explorer](../gallery/illustrations.html)
 
 ## Brand — `brand.js`
 
-- `brandMark(x, y, size, options)` — geometric N in corner brackets.
-- `wordmark(x, y, options)` — DARK TECHNICAL.
-- `brandLockup(x, y, options)` — mark + wordmark + tagline.
+- `brandLogo(x, y, width, options)` — the GreenSystems logo as paths: outlined GREEN and its frame in the accent, SYSTEMS in the text colour; `brandLogoHeight(width)` gives its height.
+- `brandMark(x, y, size, options)` — the logo’s G inside corner brackets, for favicons and narrow places.
+- `wordmark(x, y, options)` — the logo sized like a line of `size` px text, `y` on its baseline.
+- `brandLockup(x, y, options)` — logo + tagline.
 - `cornerBrackets(x, y, width, height, options)` — poster corners.
 - `brandBoard(options)` — the eight palette swatches, icons, type specimen.
 

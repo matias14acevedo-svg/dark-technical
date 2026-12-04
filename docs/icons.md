@@ -64,7 +64,7 @@ Use mono when the icon sits on a coloured surface, in dense tables, or beside a 
 | Status | 13 | `alert-triangle`, `clock`, `check-circle`, `x-circle`, `bell` |
 | Devices | 10 | `monitor`, `laptop`, `smartphone`, `browser`, `window`, `keyboard`, `printer` |
 
-The complete list and usage notes are in [iconography](../.agents/skills/dark-technical/references/iconography.md).
+The complete list and usage notes are in [iconography](../.agents/skills/greensystems/references/iconography.md).
 
 ## Generated assets
 

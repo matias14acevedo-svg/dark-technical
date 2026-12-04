@@ -9,6 +9,8 @@ import { interactiveStyles } from "../interactive/styles.js";
 import { runtime } from "../interactive/runtime.js";
 import { isPaged, mergePages } from "./pages.js";
 import { pageColors } from "../svg/theme.js";
+import { brandMark } from "../svg/brand.js";
+import { logoAccent, logoLight, logoSize } from "../svg/logo.js";
 
 export const interactiveLanguages = ["en", "es"];
 
@@ -249,7 +251,7 @@ export function interactiveData(spec = {}) {
   }));
   const options = spec.presentation && typeof spec.presentation === "object" ? spec.presentation : {};
   return {
-    title: text(spec.title) || "Dark Technical diagram",
+    title: text(spec.title) || "GreenSystems diagram",
     description: text(spec.description),
     lang,
     slug: slugify(spec.title),
@@ -296,7 +298,7 @@ export function renderInteractive(spec = {}, { fontFace = "" } = {}) {
 
   const body = [
     `<header class="dti-bar">`,
-    `<div class="dti-brand"><div class="dti-mark">N</div><div class="dti-word">DARK <span>TECHNICAL</span></div></div>`,
+    `<div class="dti-brand"><svg class="dti-mark" viewBox="0 0 64 64" aria-hidden="true">${brandMark(0, 0, 64, { accent: "var(--a)", frameColor: "var(--l)", stroke: 3 })}</svg><svg class="dti-word" viewBox="0 0 ${logoSize.width} ${logoSize.height}" role="img" aria-label="GreenSystems"><path fill="var(--a)" fill-rule="evenodd" d="${logoAccent}"/><path fill="var(--t)" fill-rule="evenodd" d="${logoLight}"/></svg></div>`,
     `<div class="dti-heading"><span class="dti-eyebrow">${escapeXml(L.eyebrow)}</span><h1>${title}</h1></div>`,
     `<nav class="dti-tools" aria-label="${escapeXml(L.tools)}">`,
     button("search", L.search, "search", { extra: ' aria-expanded="false"' }),
@@ -337,5 +339,5 @@ export function renderInteractive(spec = {}, { fontFace = "" } = {}) {
   // A custom palette dresses the whole page: bars, panels, menus and the stage.
   const colors = pageColors(spec.theme);
   const stage = colors ? `:root{color-scheme:${colors.scheme};--c:${colors.canvas};--s:${colors.surface};--r:${colors.raised};--ls:${colors.subtle};--l:${colors.line};--lst:${colors.lineStrong};--t:${colors.text};--m:${colors.muted};--a:${colors.accent};--a2:${colors.accentSecondary};--hover:${colors.hover};--bar:${colors.bar};--veil:${colors.veil};--grid:${colors.grid};--shadow:${colors.shadow}}.dti-stage{background:${colors.canvas}}` : "";
-  return `<!doctype html><html lang="${escapeXml(data.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="${colors ? colors.scheme : "dark"}"><meta name="generator" content="Dark Technical ${VERSION}"><title>${title}</title>${data.description ? `<meta name="description" content="${escapeXml(data.description)}">` : ""}<style>${interactiveStyles}${motionStyles.replace(/\s+/g, " ").trim()}${stage}</style></head><body>${body}</body></html>`;
+  return `<!doctype html><html lang="${escapeXml(data.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="${colors ? colors.scheme : "dark"}"><meta name="generator" content="GreenSystems ${VERSION}"><title>${title}</title>${data.description ? `<meta name="description" content="${escapeXml(data.description)}">` : ""}<style>${interactiveStyles}${motionStyles.replace(/\s+/g, " ").trim()}${stage}</style></head><body>${body}</body></html>`;
 }

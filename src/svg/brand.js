@@ -1,9 +1,29 @@
 import { text, theme, svg } from "./components.js";
 import { icon } from "./icons.js";
+import { logoAccent, logoGlyph, logoLight, logoSize } from "./logo.js";
+
+const round = (value) => Number(Number(value).toFixed(4));
 
 /**
- * Geometric N mark inside technical corner brackets.
- * Drawn as geometry so it remains portable without the display font.
+ * The GreenSystems logo: framed outlined GREEN in the accent and a solid
+ * SYSTEMS in the light text colour, `width` units wide from its top-left
+ * corner. Drawn as paths, so it needs no font and follows the palette.
+ */
+export function brandLogo(x, y, width = 320, {
+  accent = theme.accent,
+  color = theme.text,
+} = {}) {
+  const scale = round(width / logoSize.width);
+  return `<g transform="translate(${x} ${y}) scale(${scale})"><path d="${logoAccent}" fill="${accent}" fill-rule="evenodd"/><path d="${logoLight}" fill="${color}" fill-rule="evenodd"/></g>`;
+}
+
+/** Height of the logo drawn `width` units wide. */
+export const brandLogoHeight = (width = 320) => (width * logoSize.height) / logoSize.width;
+
+/**
+ * The square mark: the logo's outlined G inside technical corner brackets,
+ * for favicons, avatars and corners. The G is drawn a little heavier so it
+ * still reads at 16 px. `color` is kept for older calls and not used.
  */
 export function brandMark(x, y, size = 64, {
   color = theme.text,
@@ -13,30 +33,33 @@ export function brandMark(x, y, size = 64, {
   frame = true,
 } = {}) {
   const scale = size / 64;
-  return `<g transform="translate(${x} ${y}) scale(${scale})" fill="none" stroke-linecap="square" stroke-linejoin="miter">
-    ${frame ? `<path d="M10 22V10h12M42 10h12v12M54 42v12H42M22 54H10V42" stroke="${frameColor}" stroke-width="${stroke * 0.75}"/>` : ""}
-    <path d="M22 44V20l20 24" stroke="${color}" stroke-width="${stroke}"/>
-    <path d="M42 44V20" stroke="${accent}" stroke-width="${stroke}"/>
+  const glyph = 40 / logoGlyph.width;
+  const top = 32 - (logoGlyph.height * glyph) / 2;
+  return `<g transform="translate(${x} ${y}) scale(${scale})">
+    ${frame ? `<path d="M10 22V10h12M42 10h12v12M54 42v12H42M22 54H10V42" fill="none" stroke="${frameColor}" stroke-width="${stroke * 0.75}" stroke-linecap="square"/>` : ""}
+    <path transform="translate(12 ${round(top)}) scale(${round(glyph)})" d="${logoGlyph.d}" fill="${accent}" fill-rule="evenodd" stroke="${accent}" stroke-width="${round((stroke / 2.4) * 4.5)}" stroke-linejoin="miter"/>
   </g>`;
 }
 
+/** The logo standing in for a wordmark: `y` is the baseline of a `size` px line. */
 export function wordmark(x, y, {
   size = 22,
   color = theme.text,
   accent = theme.accent,
-  tracking = "0.18em",
-  family = "var(--dt-font-display)",
 } = {}) {
-  return `<g>${text(x, y, "DARK", { size, fill: color, weight: 600, family, "letter-spacing": tracking })}${text(x + size * 3.15, y, "TECHNICAL", { size, fill: accent, weight: 600, family, "letter-spacing": tracking })}</g>`;
+  const width = size * 11;
+  return brandLogo(x, y - brandLogoHeight(width) * 0.68, width, { accent, color });
 }
 
+/** The logo with the tagline under it. `markSize` is kept for older calls. */
 export function brandLockup(x, y, {
   scale = 1,
   tagline = true,
   markSize = 52,
 } = {}) {
-  const titleSize = 20 * scale;
-  return `<g>${brandMark(x, y, markSize * scale)}${text(x + markSize * scale + 16 * scale, y + 22 * scale, "DARK", { size: titleSize, weight: 600, family: "var(--dt-font-display)", "letter-spacing": "0.18em" })}${text(x + markSize * scale + 16 * scale + titleSize * 3.15, y + 22 * scale, "TECHNICAL", { size: titleSize, weight: 600, family: "var(--dt-font-display)", "letter-spacing": "0.18em", fill: theme.accent })}${tagline ? text(x + markSize * scale + 16 * scale, y + 40 * scale, "DESIGN SYSTEM FOR TECHNICAL CLARITY", { size: 8.5 * scale, fill: theme.textMuted, family: "var(--dt-font-mono)", "letter-spacing": "0.16em" }) : ""}</g>`;
+  const width = 320 * scale;
+  const below = y + brandLogoHeight(width) + 18 * scale;
+  return `<g>${brandLogo(x, y, width)}${tagline ? text(x + 6 * scale, below, "DESIGN SYSTEM FOR TECHNICAL CLARITY", { size: 8.5 * scale, fill: theme.textMuted, family: "var(--dt-font-mono)", "letter-spacing": "0.16em" }) : ""}</g>`;
 }
 
 /** Small decorative corner brackets used on posters and social cards. */
@@ -56,7 +79,7 @@ export function cornerBrackets(x, y, width, height, {
 export function brandBoard({
   width = 1280,
   height = 720,
-  title = "Dark Technical — Brand board",
+  title = "GreenSystems — Brand board",
   description = "Mark, wordmark, palette, typography and iconography",
   fontFace = "",
 } = {}) {
@@ -66,8 +89,7 @@ export function brandBoard({
     ${cornerBrackets(40, 40, width - 80, height - 80)}
     <g transform="translate(80 96)">
       ${brandMark(0, 0, 96)}
-      <text x="124" y="44" fill="${theme.text}" font-size="44" font-weight="600" font-family="var(--dt-font-display)" letter-spacing="0.14em">DARK</text>
-      <text x="124" y="88" fill="${theme.accent}" font-size="44" font-weight="600" font-family="var(--dt-font-display)" letter-spacing="0.14em">TECHNICAL</text>
+      ${brandLogo(124, 4, 560)}
       <text x="0" y="140" fill="${theme.textMuted}" font-size="12" font-family="var(--dt-font-mono)" letter-spacing="0.18em">DIAGRAMS · ORG CHARTS · ICONS · TECHNICAL CHARTS</text>
     </g>
     <g transform="translate(80 330)">
@@ -83,7 +105,7 @@ export function brandBoard({
       <text x="0" y="38" fill="${theme.text}" font-size="24" font-weight="600" font-family="var(--dt-font-display)" letter-spacing="0.08em">CHAKRA PETCH / SPACE GROTESK</text>
       <text x="620" y="38" fill="${theme.textMuted}" font-size="13" font-family="var(--dt-font-body)">Inter for reading · IBM Plex Mono for metadata</text>
     </g>
-    <text x="${width - 80}" y="${height - 54}" fill="${theme.textMuted}" font-size="10" font-family="var(--dt-font-mono)" text-anchor="end">DARK TECHNICAL · V1.8.0</text>
+    <text x="${width - 80}" y="${height - 54}" fill="${theme.textMuted}" font-size="10" font-family="var(--dt-font-mono)" text-anchor="end">GREENSYSTEMS · V2.0.0</text>
   `;
   return svg(content, { width, height, title, description, background: "transparent", fontFace });
 }

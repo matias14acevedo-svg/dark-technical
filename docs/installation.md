@@ -18,8 +18,8 @@ npm --version
 Download or clone the repository, then enter the project root:
 
 ```bash
-git clone <your-repository-url> dark-technical
-cd dark-technical
+git clone <your-repository-url> greensystems
+cd greensystems
 ```
 
 There is no `npm install` step. The project intentionally uses Node built-ins only.
@@ -58,7 +58,7 @@ Open <http://localhost:4173/gallery/>.
 
 The system self-hosts its display face and uses local fonts with system fallbacks for the rest:
 
-- **Chakra Petch** — display face, SIL Open Font License 1.1, bundled in `assets/fonts/chakra-petch/` at weights 500, 600 and 700. `assets/css/tokens.css` loads it with `@font-face`. See [typography](../.agents/skills/dark-technical/references/typography.md).
+- **Chakra Petch** — display face, SIL Open Font License 1.1, bundled in `assets/fonts/chakra-petch/` at weights 500, 600 and 700. `assets/css/tokens.css` loads it with `@font-face`. See [typography](../.agents/skills/greensystems/references/typography.md).
 - **Lazenby Computer** — tech face for window titles, terminal banners and HUD labels, CC BY-SA 4.0, bundled in `assets/fonts/lazenby-computer/` in two cuts, Smooth and Liquid.
 - **Local-only faces** — fonts you own but may not redistribute go in `assets/fonts/local/`, which git ignores. See [its README](../assets/fonts/local/README.md) and run `npm run fonts:preview`.
 - **Space Grotesk** — secondary display and interface face, first fallback.

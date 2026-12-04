@@ -124,7 +124,7 @@ The CLI validates the specification before rendering. An invalid spec prints one
 - **data-table**, **matrix**, **raci** — grid tables from `columns` and `data`; `highlight` stresses a row; `legend` adds the RACI key.
 - **roster** — a team from `people` (`name`, `role`, `team`, `location`, `status`, `lead`).
 
-Every field, with defaults and examples, is in the skill reference [`generator.md`](../.agents/skills/dark-technical/references/generator.md#content-nodes). `examples/content-kit.json` uses each content node.
+Every field, with defaults and examples, is in the skill reference [`generator.md`](../.agents/skills/greensystems/references/generator.md#content-nodes). `examples/content-kit.json` uses each content node.
 
 ### Windows and terminals
 

@@ -136,7 +136,7 @@ test("the JSON schema mirrors the interactive fields", () => {
 test("the interactive page is one self-contained document", () => {
   const html = renderInteractive(small());
   assert.ok(html.startsWith("<!doctype html>"));
-  assert.match(html, new RegExp(`<meta name="generator" content="Dark Technical ${VERSION.replaceAll(".", "\\.")}">`));
+  assert.match(html, new RegExp(`<meta name="generator" content="GreenSystems ${VERSION.replaceAll(".", "\\.")}">`));
   assert.ok(!/<link\b|<script[^>]+src=|<img\b|@import|url\(\s*["']?https?:/i.test(html), "no external resources");
   assert.equal(html.match(/<script/g).length, 2);
   assert.equal(html.match(/<\/script>/g).length, 2);

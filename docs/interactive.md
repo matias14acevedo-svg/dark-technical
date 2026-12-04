@@ -113,6 +113,6 @@ const placed = layoutTree(spec, { gapY: 96 });   // tidy tree for hierarchies
 
 ## Design
 
-The page uses the Dark Technical tokens, icons and components. It introduces no colour, typeface or icon. Interaction patterns — hover preview, pinned selection, camera framing, slide navigation and the export menu — were studied in [Archify](https://github.com/tt-a1i/archify) (Apache-2.0); no code from that project is included.
+The page uses the GreenSystems tokens, icons and components. It introduces no colour, typeface or icon. Interaction patterns — hover preview, pinned selection, camera framing, slide navigation and the export menu — were studied in [Archify](https://github.com/tt-a1i/archify) (Apache-2.0); no code from that project is included.
 
-See also the agent skill `.agents/skills/dark-technical-interactive/` for writing rules and presentation guidance, and the [editor](editor.md) for building these diagrams by hand.
+See also the agent skill `.agents/skills/greensystems-interactive/` for writing rules and presentation guidance, and the [editor](editor.md) for building these diagrams by hand.

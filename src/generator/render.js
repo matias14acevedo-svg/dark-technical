@@ -6,8 +6,9 @@ import { caption, richText, textColors } from "../svg/text.js";
 import { fitToFormat } from "./formats.js";
 import { isPaged, mergePages } from "./pages.js";
 import { pageColors } from "../svg/theme.js";
+import { logoAccent, logoLight, logoSize } from "../svg/logo.js";
 
-export const VERSION = "1.8.0";
+export const VERSION = "2.0.0";
 
 const box = (node) => ({
   x: toNumber(node.x, 0),
@@ -635,7 +636,7 @@ export function renderDiagram(spec = {}, { fontFace = "", interactive = false, f
   return C.svg(body, {
     width: frame ? frame.width : width,
     height: frame ? frame.height : height,
-    title: spec.title || "Dark Technical diagram",
+    title: spec.title || "GreenSystems diagram",
     description: spec.description || "Generated technical diagram",
     // Sheets sit on a slightly lighter desk so their edges read.
     ...(sheets ? { background: C.theme.surface } : {}),
@@ -648,7 +649,7 @@ export function renderDiagram(spec = {}, { fontFace = "", interactive = false, f
 }
 
 export function renderHtml(spec = {}, { fontFace = "", format = null } = {}) {
-  const title = escapeXml(spec.title || "Dark Technical diagram");
+  const title = escapeXml(spec.title || "GreenSystems diagram");
   const description = escapeXml(spec.description || "Diagrama técnico generado con componentes SVG reutilizables.");
   const diagram = renderDiagram(spec, { fontFace, format });
   const lang = escapeXml(spec.lang || "en");
@@ -660,9 +661,9 @@ export function renderHtml(spec = {}, { fontFace = "", format = null } = {}) {
     body{margin:0;background:var(--dt-canvas);color:var(--dt-text);font:14px Inter,Arial,sans-serif;background-image:linear-gradient(rgba(98,105,109,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(98,105,109,.09) 1px,transparent 1px);background-size:64px 64px}
     .shell{max-width:1280px;margin:0 auto;padding:40px 28px 56px}
     .brand{display:flex;align-items:center;gap:12px;margin-bottom:40px}
-    .mark{width:32px;height:32px;border:1px solid #62696D;border-radius:8px;display:grid;place-items:center;color:#B9F21D;font:700 13px "IBM Plex Mono",monospace}
-    .wordmark{font:600 13px "Chakra Petch","Space Grotesk",Arial,sans-serif;letter-spacing:.2em;color:#F3F5F5}
-    .wordmark span{color:#B9F21D}
+    .logo{display:block;width:auto;height:28px}
+    .logo-a{fill:#B9F21D}
+    .logo-l{fill:#F3F5F5}
     .eyebrow{color:#B9F21D;font:10px "IBM Plex Mono",monospace;letter-spacing:.18em;text-transform:uppercase}
     h1{font:600 clamp(28px,4vw,46px) "Chakra Petch","Space Grotesk",Arial,sans-serif;letter-spacing:.02em;margin:12px 0 10px}
     .muted{color:#92999D;margin:0 0 28px;max-width:70ch;line-height:1.6}
@@ -672,6 +673,6 @@ export function renderHtml(spec = {}, { fontFace = "", format = null } = {}) {
   `.replace(/\s+/g, " ").trim();
   // A custom palette dresses the page around the diagram too.
   const colors = pageColors(spec.theme);
-  const themed = colors ? `:root{color-scheme:${colors.scheme}}body{background-color:${colors.canvas};color:${colors.text};background-image:linear-gradient(${colors.grid} 1px,transparent 1px),linear-gradient(90deg,${colors.grid} 1px,transparent 1px)}.mark{border-color:${colors.line};color:${colors.accent}}.wordmark{color:${colors.text}}.wordmark span,.eyebrow{color:${colors.accent}}.muted,.footer{color:${colors.muted}}.diagram{border-color:${colors.subtle};background:${colors.canvas};box-shadow:0 24px 80px ${colors.shadow}}` : "";
-  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="${colors ? colors.scheme : "dark"}"><title>${title}</title><style>${css}${themed}</style></head><body><main class="shell" id="${prefix}"><header class="brand"><div class="mark">N</div><div class="wordmark">DARK <span>TECHNICAL</span></div></header><div class="eyebrow">Dark Technical / Generated diagram</div><h1>${title}</h1><p class="muted">${description}</p><section class="diagram" aria-label="Diagram">${diagram}</section><div class="footer"><span>DARK TECHNICAL · v${VERSION}</span><span>SVG · ZERO DEPENDENCIES</span></div></main></body></html>`;
+  const themed = colors ? `:root{color-scheme:${colors.scheme}}body{background-color:${colors.canvas};color:${colors.text};background-image:linear-gradient(${colors.grid} 1px,transparent 1px),linear-gradient(90deg,${colors.grid} 1px,transparent 1px)}.logo-l{fill:${colors.text}}.logo-a{fill:${colors.accent}}.eyebrow{color:${colors.accent}}.muted,.footer{color:${colors.muted}}.diagram{border-color:${colors.subtle};background:${colors.canvas};box-shadow:0 24px 80px ${colors.shadow}}` : "";
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="${colors ? colors.scheme : "dark"}"><title>${title}</title><style>${css}${themed}</style></head><body><main class="shell" id="${prefix}"><header class="brand"><svg class="logo" viewBox="0 0 ${logoSize.width} ${logoSize.height}" role="img" aria-label="GreenSystems"><path class="logo-a" fill-rule="evenodd" d="${logoAccent}"/><path class="logo-l" fill-rule="evenodd" d="${logoLight}"/></svg></header><div class="eyebrow">GreenSystems / Generated diagram</div><h1>${title}</h1><p class="muted">${description}</p><section class="diagram" aria-label="Diagram">${diagram}</section><div class="footer"><span>GREENSYSTEMS · v${VERSION}</span><span>SVG · ZERO DEPENDENCIES</span></div></main></body></html>`;
 }

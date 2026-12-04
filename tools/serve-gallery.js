@@ -14,5 +14,5 @@ http.createServer((req,res)=>{
  const types={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"text/javascript; charset=utf-8",".svg":"image/svg+xml",".json":"application/json"};
  res.writeHead(200,{"Content-Type":types[ext]||"application/octet-stream"});
  fs.createReadStream(target).pipe(res);
-}).listen(port,()=>console.log(`Dark Technical gallery: http://localhost:${port}/gallery/
-Dark Technical editor:  http://localhost:${port}/editor/`));
+}).listen(port,()=>console.log(`GreenSystems gallery: http://localhost:${port}/gallery/
+GreenSystems editor:  http://localhost:${port}/editor/`));

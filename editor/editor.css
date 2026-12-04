@@ -1,4 +1,4 @@
-/* Dark Technical — reference editor.
+/* GreenSystems — reference editor.
    Uses the tokens in assets/css/tokens.css and the gallery's visual grammar:
    Carbon Black canvas, Graphite panels, hairline borders, mono uppercase
    labels and one lime accent. The only literal colour is the accent hover
@@ -36,9 +36,9 @@ a { color: inherit; text-decoration: none; }
   background: var(--dt-canvas);
 }
 .ed-brand { display: inline-flex; align-items: center; gap: 12px; flex: none; }
-.ed-brand svg { width: 32px; height: 32px; display: block; }
-.ed-brand__word { font: 600 12px/1 var(--dt-font-display); letter-spacing: 0.2em; }
-.ed-brand__word em { color: var(--dt-accent); font-style: normal; }
+/* The logo on wide screens; the square mark where the logo does not fit. */
+.ed-brand__mark { display: none; width: 32px; height: 32px; }
+.ed-brand__word { display: block; width: auto; height: 25px; }
 .ed-title {
   flex: 1;
   min-width: 0;
@@ -393,6 +393,7 @@ textarea.ed-input--tall { min-height: 120px; font: 12px/1.5 var(--dt-font-mono);
 @media (max-width: 1080px) {
   .ed-body { grid-template-columns: 200px minmax(0, 1fr) 260px; }
   .ed-brand__word, .ed-zoom { display: none; }
+  .ed-brand__mark { display: block; }
 }
 /* ----------------------------------------------------------------- dock
    Phones and narrow tablets: the canvas takes the screen and a dock at the
@@ -421,7 +422,7 @@ textarea.ed-input--tall { min-height: 120px; font: 12px/1.5 var(--dt-font-mono);
 
 @media (max-width: 820px), (pointer: coarse) and (max-height: 520px) {
   .ed-bar { flex-wrap: wrap; height: auto; gap: 8px 12px; padding: 8px 12px; padding-top: max(8px, env(safe-area-inset-top)); }
-  .ed-brand svg { width: 28px; height: 28px; }
+  .ed-brand__mark { width: 28px; height: 28px; }
   .ed-brand__word, .ed-eyebrow, .ed-zoom { display: none; }
   .ed-title { padding-left: 12px; }
   .ed-tools {

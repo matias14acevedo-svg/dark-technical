@@ -1,4 +1,4 @@
-/* Dark Technical gallery — v1.8.0
+/* GreenSystems gallery — v2.0.0
    Self-contained visual index for the design system. */
 
 :root {
@@ -128,12 +128,7 @@ img, svg { display: block; }
   gap: 12px;
   flex: 0 0 auto;
 }
-.brand svg { width: 34px; height: 34px; }
-.brand__word {
-  font: 600 12px/1 var(--display);
-  letter-spacing: 0.2em;
-}
-.brand__word em { color: var(--accent); font-style: normal; }
+.brand__logo { display: block; width: auto; height: 30px; }
 .nav {
   display: flex;
   align-items: center;

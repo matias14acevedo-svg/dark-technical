@@ -1,4 +1,4 @@
-// Font catalogue for Dark Technical.
+// Font catalogue for GreenSystems.
 // Pure data and string helpers: no file access, so it also runs in a browser.
 // `src/generator/fonts.js` turns catalogue entries into embedded @font-face rules.
 

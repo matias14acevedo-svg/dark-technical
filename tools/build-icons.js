@@ -40,8 +40,8 @@ function emit(relativePath, content) {
 
 const categoryMap = new Map(iconCategories.map((category) => [category.id, category]));
 const manifest = {
-  name: "Dark Technical icons",
-  version: "1.8.0",
+  name: "GreenSystems icons",
+  version: "2.0.0",
   grid: 24,
   strokeWidth: 1.6,
   count: iconCount,
@@ -63,7 +63,7 @@ for (const name of iconNames) {
   const category = categoryMap.get(meta.category);
   emit(`assets/icons/${name}.svg`, iconSvg(name, {
     title: meta.label,
-    description: `Dark Technical ${category?.label || meta.category} icon: ${meta.label}. 24×24 grid.`,
+    description: `GreenSystems ${category?.label || meta.category} icon: ${meta.label}. 24×24 grid.`,
   }));
 }
 emit("assets/icons/sprite.svg", iconSpriteSvg());

@@ -1,6 +1,6 @@
 # Quality and testing
 
-Dark Technical uses Node's built-in test runner and deterministic asset checks. There are no third-party test dependencies.
+GreenSystems uses Node's built-in test runner and deterministic asset checks. There are no third-party test dependencies.
 
 ## Commands
 

@@ -1,6 +1,6 @@
 {
-  "name": "dark-technical",
-  "version": "1.8.0",
+  "name": "greensystems",
+  "version": "2.0.0",
   "private": false,
   "description": "A dependency-free dark technical design system: SVG components, 160+ icons, shapes, tables, windows and terminals, statistical charts, a JSON diagram generator, an interactive HTML export with slides and a reference diagram editor.",
   "type": "module",
@@ -22,13 +22,13 @@
     "diagram-editor",
     "zero-dependencies"
   ],
-  "homepage": "https://matias14acevedo-svg.github.io/dark-technical/gallery/",
+  "homepage": "https://matias14acevedo-svg.github.io/greensystems/gallery/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/matias14acevedo-svg/dark-technical.git"
+    "url": "git+https://github.com/matias14acevedo-svg/greensystems.git"
   },
   "bugs": {
-    "url": "https://github.com/matias14acevedo-svg/dark-technical/issues"
+    "url": "https://github.com/matias14acevedo-svg/greensystems/issues"
   },
   "scripts": {
     "generate": "node tools/dt-generate.js",

@@ -3,15 +3,30 @@
 // This changes the editor's own words only. The language of an exported
 // interactive page is the diagram's `lang` field.
 
-const STORE = "dark-technical-editor:lang";
+const STORE = "greensystems-editor:lang";
+
+// The editor was called Dark Technical: carry the design, the language and
+// the other choices saved under the old names over to the new ones, once.
+if (typeof window !== "undefined") {
+  try {
+    for (const key of ["spec", "fresh", "format", "lang"]) {
+      const old = window.localStorage.getItem(`dark-technical-editor:${key}`);
+      if (old === null) continue;
+      if (window.localStorage.getItem(`greensystems-editor:${key}`) === null) window.localStorage.setItem(`greensystems-editor:${key}`, old);
+      window.localStorage.removeItem(`dark-technical-editor:${key}`);
+    }
+  } catch (error) {
+    // Storage blocked: nothing to carry over.
+  }
+}
 export const languages = [["en", "EN", "English"], ["es", "ES", "Español"]];
 
 const en = {
-  "app.title": "Dark Technical — Diagram editor",
+  "app.title": "GreenSystems — Diagram editor",
   "bar.editor": "Editor",
   "bar.title": "Diagram title",
   "bar.tools": "Editor tools",
-  "bar.gallery": "Dark Technical gallery",
+  "bar.gallery": "GreenSystems gallery",
   "bar.language": "Interface language",
   "tool.undo": "Undo · Ctrl Z",
   "tool.redo": "Redo · Ctrl Shift Z",
@@ -362,11 +377,11 @@ const en = {
 };
 
 const es = {
-  "app.title": "Dark Technical — Editor de diagramas",
+  "app.title": "GreenSystems — Editor de diagramas",
   "bar.editor": "Editor",
   "bar.title": "Título del diagrama",
   "bar.tools": "Herramientas del editor",
-  "bar.gallery": "Galería de Dark Technical",
+  "bar.gallery": "Galería de GreenSystems",
   "bar.language": "Idioma de la interfaz",
   "tool.undo": "Deshacer · Ctrl Z",
   "tool.redo": "Rehacer · Ctrl Mayús Z",

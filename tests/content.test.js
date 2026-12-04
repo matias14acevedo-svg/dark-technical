@@ -334,7 +334,7 @@ test("the ZIP writer stores files that read back with matching CRCs", () => {
 
 test("skill upload archives hold one folder per skill with a short description", async () => {
   const { packSkill, uploadDescriptions, uploadSkillText } = await import("../tools/pack-skills.js");
-  for (const skill of ["dark-technical", "dark-technical-interactive", "dark-technical-editor"]) {
+  for (const skill of ["greensystems", "greensystems-interactive", "greensystems-editor"]) {
     assert.ok(uploadDescriptions[skill].length <= 200, skill);
     const files = readZip(packSkill(skill).zip);
     assert.ok(files.every((file) => file.name.startsWith(`${skill}/`)), skill);

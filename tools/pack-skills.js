@@ -15,9 +15,9 @@ const sourceRoot = path.join(root, ".agents", "skills");
 const outRoot = path.join(root, "dist", "skills");
 
 export const uploadDescriptions = {
-  "dark-technical": "Dark, high-contrast technical diagrams, org charts, flows, architecture maps, tables, charts, animated text and social formats with the Dark Technical design system.",
-  "dark-technical-interactive": "Turn a Dark Technical diagram into one interactive HTML page: hover details, pinned panel, search, zoom, slides with animations, and SVG, PNG, JSON or PDF export.",
-  "dark-technical-editor": "Build or extend editor-style tools for Dark Technical diagrams and org charts: canvas, shape and icon library, inspector, text animation, slides, undo and multi-format export.",
+  "greensystems": "Dark, high-contrast technical diagrams, org charts, flows, architecture maps, tables, charts, animated text and social formats with the GreenSystems design system.",
+  "greensystems-interactive": "Turn a GreenSystems diagram into one interactive HTML page: hover details, pinned panel, search, zoom, slides with animations, and SVG, PNG, JSON or PDF export.",
+  "greensystems-editor": "Build or extend editor-style tools for GreenSystems diagrams and org charts: canvas, shape and icon library, inspector, text animation, slides, undo and multi-format export.",
 };
 
 // Limits from the Claude.ai help centre (name, description) and the OpenAI

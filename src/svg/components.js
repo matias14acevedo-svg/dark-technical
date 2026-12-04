@@ -892,8 +892,8 @@ export const textMotionStyles = `
 export function svg(content, {
   width = 960,
   height = 540,
-  title = "Dark Technical diagram",
-  description = "Technical diagram rendered with the Dark Technical design system",
+  title = "GreenSystems diagram",
+  description = "Technical diagram rendered with the GreenSystems design system",
   background = theme.canvas,
   idPrefix = "dt",
   className = null,

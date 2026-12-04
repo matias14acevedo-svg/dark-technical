@@ -1,6 +1,6 @@
 # Publishing
 
-This document prepares the repository for a public GitHub release. The repository is `https://github.com/matias14acevedo-svg/dark-technical`; a fork that publishes elsewhere replaces `matias14acevedo-svg` with its own account.
+This document prepares the repository for a public GitHub release. The repository is `https://github.com/matias14acevedo-svg/greensystems`; a fork that publishes elsewhere replaces `matias14acevedo-svg` with its own account.
 
 ## Pre-flight
 
@@ -22,9 +22,9 @@ This document prepares the repository for a public GitHub release. The repositor
 ```bash
 git init
 git add .
-git commit -m "release: dark-technical v1.8.0"
+git commit -m "release: greensystems v2.0.0"
 git branch -M main
-git remote add origin https://github.com/matias14acevedo-svg/dark-technical.git
+git remote add origin https://github.com/matias14acevedo-svg/greensystems.git
 git push -u origin main
 ```
 
@@ -40,7 +40,7 @@ git config user.email "you@example.com"
 ### About
 
 - **Description:** `Dependency-free dark technical design system: SVG diagrams, 163 icons, an eighteen-head connector grammar, charts and a JSON generator.`
-- **Website:** `https://matias14acevedo-svg.github.io/dark-technical/`
+- **Website:** `https://matias14acevedo-svg.github.io/greensystems/`
 - **Topics:** `design-system`, `svg`, `diagrams`, `icons`, `charts`, `org-chart`, `flowchart`, `architecture`, `technical-documentation`, `zero-dependencies`.
 
 ### Social preview
@@ -62,7 +62,7 @@ The included workflow `.github/workflows/pages.yml` publishes the repository roo
 2. Set **Source** to **GitHub Actions**.
 3. Push to `main`.
 4. Wait for the `Deploy gallery to Pages` workflow.
-5. Open `https://matias14acevedo-svg.github.io/dark-technical/gallery/`.
+5. Open `https://matias14acevedo-svg.github.io/greensystems/gallery/`.
 
 The site is static:
 
@@ -104,7 +104,7 @@ No `npm install` is required.
 - [ ] Update version references in `README.md`, the gallery, and `assets/brand/social-preview.svg` (rebuild with `npm run build:showcase`).
 - [ ] Run `npm run check`.
 - [ ] Commit generated assets.
-- [ ] Tag: `git tag v1.8.0 && git push --tags`.
+- [ ] Tag: `git tag v2.0.0 && git push --tags`.
 - [ ] Create a GitHub release using the changelog section.
 - [ ] Attach the social preview PNG if desired.
 

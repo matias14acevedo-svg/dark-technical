@@ -48,7 +48,7 @@ const grid = (width, height, step = 64, opacity = 0.045) => {
 };
 
 const posterHeader = (title, description, {
-  eyebrow = "DARK TECHNICAL / VISUAL SYSTEM",
+  eyebrow = "GREENSYSTEMS / VISUAL SYSTEM",
   x = 72,
   y = 66,
   titleSize = 36,
@@ -59,13 +59,13 @@ const posterHeader = (title, description, {
 `;
 
 const posterFooter = (width, height, label = "DESIGN SYSTEM") =>
-  C.text(72, height - 40, `DARK TECHNICAL / ${label}`, {
+  C.text(72, height - 40, `GREENSYSTEMS / ${label}`, {
     size: 10,
     fill: theme.textMuted,
     family: "var(--dt-font-mono)",
     "letter-spacing": "0.12em",
   }) +
-  C.text(width - 72, height - 40, "01 / DARK TECHNICAL", {
+  C.text(width - 72, height - 40, "01 / GREENSYSTEMS", {
     size: 10,
     fill: theme.textMuted,
     family: "var(--dt-font-mono)",
@@ -104,7 +104,7 @@ const page = (content, { width, height, title, description, background = theme.c
     return `<g><rect x="${x}" y="${y}" width="${tileWidth}" height="${tileHeight}" rx="8" fill="${theme.surface}" stroke="${theme.line}" stroke-width="1"/>${C.icon(name, { x: x + 14, y: y + 12, size: 26 })}${C.text(x + 8, y + 70, label, { size: 7.5, fill: theme.textMuted, family: "var(--dt-font-mono)" })}</g>`;
   }).join("");
   const content = `
-    ${posterHeader(`${C.iconCount} technical icons`, "A single outline family on a 24 × 24 grid. Every icon carries one restrained lime accent.", { eyebrow: "DARK TECHNICAL / ICONOGRAPHY" })}
+    ${posterHeader(`${C.iconCount} technical icons`, "A single outline family on a 24 × 24 grid. Every icon carries one restrained lime accent.", { eyebrow: "GREENSYSTEMS / ICONOGRAPHY" })}
     ${C.text(1528, 116, "24 × 24 / 1.6 PX", { size: 10, fill: theme.textMuted, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.1em" })}
     ${C.text(1528, 134, "MIT LICENSED", { size: 10, fill: theme.accent, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.1em" })}
     ${elements}
@@ -113,7 +113,7 @@ const page = (content, { width, height, title, description, background = theme.c
   emit("examples/library-icons.svg", page(content, {
     width,
     height,
-    title: "Dark Technical icon library",
+    title: "GreenSystems icon library",
     description: `${C.iconCount} outline icons for technical diagrams`,
   }));
 }
@@ -142,14 +142,14 @@ const page = (content, { width, height, title, description, background = theme.c
   }
   const height = y + 70;
   const content = `
-    ${posterHeader(`${C.illustrationNames.length} line illustrations`, "Hardware, networks, servers and code, energy, security, people, media, tools and vehicles, office apps and app icons. White outline, silver detail and one lime accent; the make, model or app name goes in the text.", { eyebrow: "DARK TECHNICAL / ILLUSTRATIONS" })}
+    ${posterHeader(`${C.illustrationNames.length} line illustrations`, "Hardware, networks, servers and code, energy, security, people, media, tools and vehicles, office apps and app icons. White outline, silver detail and one lime accent; the make, model or app name goes in the text.", { eyebrow: "GREENSYSTEMS / ILLUSTRATIONS" })}
     ${parts.join("")}
     ${posterFooter(width, height, "ILLUSTRATIONS")}
   `;
   emit("examples/library-illustrations.svg", page(content, {
     width,
     height,
-    title: "Dark Technical illustrations",
+    title: "GreenSystems illustrations",
     description: `${C.illustrationNames.length} line illustrations of hardware, networks, servers, data and code, buildings, energy, security, people, photos, video and music, tools and vehicles, office apps and app icons`,
   }));
 }
@@ -233,7 +233,7 @@ const page = (content, { width, height, title, description, background = theme.c
   }).join("");
 
   const content = `
-    ${posterHeader("Connector grammar", "Eighteen arrowheads in three families, three placements and six opt-in motions. Shape carries meaning; motion carries timing.", { eyebrow: "DARK TECHNICAL / CONNECTORS" })}
+    ${posterHeader("Connector grammar", "Eighteen arrowheads in three families, three placements and six opt-in motions. Shape carries meaning; motion carries timing.", { eyebrow: "GREENSYSTEMS / CONNECTORS" })}
     ${C.text(1528, 116, "18 HEADS / 3 PLACEMENTS / 6 MOTIONS", { size: 10, fill: theme.textMuted, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.1em" })}
     ${C.text(1528, 134, "MOTION IS OPT-IN", { size: 10, fill: theme.accent, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.1em" })}
     ${C.eyebrow(90, 190, "01 / ARROWHEADS")}
@@ -247,7 +247,7 @@ const page = (content, { width, height, title, description, background = theme.c
   emit("examples/library-arrowheads.svg", page(content, {
     width,
     height,
-    title: "Dark Technical connector arrowheads",
+    title: "GreenSystems connector arrowheads",
     description: "Eighteen arrowhead shapes, three placements and six motion variants for technical diagrams",
   }));
 }
@@ -302,7 +302,7 @@ const page = (content, { width, height, title, description, background = theme.c
     ],
   });
   const content = `
-    ${posterHeader("Entity relationships", "Cardinality is a grammar: one bar, many feet, optional circles. Fields are illustrative.", { eyebrow: "DARK TECHNICAL / DATA MODEL" })}
+    ${posterHeader("Entity relationships", "Cardinality is a grammar: one bar, many feet, optional circles. Fields are illustrative.", { eyebrow: "GREENSYSTEMS / DATA MODEL" })}
     ${C.text(1528, 116, "5 ENTITIES / 5 RELATIONSHIPS", { size: 10, fill: theme.textMuted, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.1em" })}
     ${C.text(1528, 134, "CARDINALITY IS GRAMMAR", { size: 10, fill: theme.accent, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.1em" })}
     ${C.connector([[440, 335], [620, 335]], { color: theme.lineStrong, label: "places", labelPosition: { x: 530, y: 327, anchor: "middle" }, arrow: { start: "bar", end: "crowfoot" } })}
@@ -328,7 +328,7 @@ const page = (content, { width, height, title, description, background = theme.c
   emit("examples/library-er.svg", page(content, {
     width,
     height,
-    title: "Dark Technical entity relationship diagram",
+    title: "GreenSystems entity relationship diagram",
     description: "Entity relationship diagram with one-to-many cardinality, optional addresses and primary and foreign keys",
   }));
 }
@@ -405,7 +405,7 @@ const page = (content, { width, height, title, description, background = theme.c
     return `${C.text(x, 760, time, { size: 10, fill: theme.accent, family: "var(--dt-font-mono)", "letter-spacing": "0.1em" })}${C.text(x + 52, 760, motion, { size: 10, fill: theme.text, family: "var(--dt-font-mono)", "letter-spacing": "0.1em" })}${C.text(x, 778, label, { size: 11, fill: theme.textMuted })}`;
   }).join("");
   const content = `
-    ${posterHeader("Organization, in motion", "The structure builds in reading order, once, then holds. Sample roles are placeholders.", { eyebrow: "DARK TECHNICAL / ORGANIZATION / MOTION" })}
+    ${posterHeader("Organization, in motion", "The structure builds in reading order, once, then holds. Sample roles are placeholders.", { eyebrow: "GREENSYSTEMS / ORGANIZATION / MOTION" })}
     ${C.text(1528, 116, "REVEAL + DRAW / 3.8 S", { size: 10, fill: theme.textMuted, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.1em" })}
     ${C.text(1528, 134, "PLAYS ONCE, THEN HOLDS", { size: 10, fill: theme.accent, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.1em" })}
     ${trunk}
@@ -585,7 +585,7 @@ const page = (content, { width, height, title, description, background = theme.c
   emit("examples/library-charts.svg", page(content, {
     width,
     height,
-    title: "Dark Technical statistical charts",
+    title: "GreenSystems statistical charts",
     description: "Histogram, normal distribution, bar chart, donut and legend components",
   }));
 }
@@ -645,7 +645,7 @@ const page = (content, { width, height, title, description, background = theme.c
   }).join("");
 
   const content = `
-    ${posterHeader("Shape catalogue", "Twenty shapes beyond the rectangle. Each one carries a fixed meaning, so a reader can decode a diagram without a legend.", { eyebrow: "DARK TECHNICAL / SHAPES" })}
+    ${posterHeader("Shape catalogue", "Twenty shapes beyond the rectangle. Each one carries a fixed meaning, so a reader can decode a diagram without a legend.", { eyebrow: "GREENSYSTEMS / SHAPES" })}
     ${C.text(1528, 116, "20 SHAPES / 4 FAMILIES", { size: 10, fill: theme.lineStrong, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.1em" })}
     ${C.text(1528, 134, "ONE CALL: shape(id, x, y, w, h, label)", { size: 10, fill: theme.accent, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.1em" })}
     ${C.eyebrow(88, 190, "01 / CATALOGUE")}
@@ -658,7 +658,7 @@ const page = (content, { width, height, title, description, background = theme.c
   emit("examples/library-shapes.svg", page(content, {
     width,
     height,
-    title: "Dark Technical shape catalogue",
+    title: "GreenSystems shape catalogue",
     description: "Twenty flow, system, annotation and people shapes for diagrams and org charts",
   }));
 }
@@ -668,7 +668,7 @@ const page = (content, { width, height, title, description, background = theme.c
   const width = 1600;
   const height = 900;
   const content = `
-    ${posterHeader("Tables", "Four tables for the facts a diagram cannot carry: comparisons, responsibilities, properties and people.", { eyebrow: "DARK TECHNICAL / TABLES" })}
+    ${posterHeader("Tables", "Four tables for the facts a diagram cannot carry: comparisons, responsibilities, properties and people.", { eyebrow: "GREENSYSTEMS / TABLES" })}
     ${C.text(1528, 116, "MATRIX / RACI / KEY-VALUE / ROSTER", { size: 10, fill: theme.lineStrong, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.1em" })}
     ${C.text(1528, 134, "ILLUSTRATIVE DATA", { size: 10, fill: theme.accent, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.1em" })}
     ${C.eyebrow(88, 196, "01 / COMPARISON MATRIX")}
@@ -721,7 +721,7 @@ const page = (content, { width, height, title, description, background = theme.c
   emit("examples/library-tables.svg", page(content, {
     width,
     height,
-    title: "Dark Technical tables",
+    title: "GreenSystems tables",
     description: "Comparison matrix, RACI matrix, key-value sheet and people roster",
   }));
 }
@@ -731,9 +731,9 @@ const page = (content, { width, height, title, description, background = theme.c
   const width = 1600;
   const height = 920;
   const macLines = [
-    { banner: "DARK TECHNICAL" },
+    { banner: "GREENSYSTEMS" },
     { command: "npm run check" },
-    "> dark-technical@1.8.0 check",
+    "> greensystems@2.0.0 check",
     { text: "✓ tests, examples, icons and skills are in sync", tone: "accent" },
     { command: "npm run generate -- examples/org-chart-animated.json --svg" },
     { text: "Generado: dist/org-chart-animated.svg", tone: "strong" },
@@ -762,7 +762,7 @@ const page = (content, { width, height, title, description, background = theme.c
     ${C.keyValueTable(sheet.x + 24, sheet.y + 24, [
       ["Chrome", "macOS or Windows"],
       ["Title face", "Sans, mono or tech"],
-      ["Content", "Any Dark Technical markup"],
+      ["Content", "Any GreenSystems markup"],
       { key: "Colours", value: "Main palette only", accent: true },
     ], { width: 330, title: "Window" })}
     ${C.heading(sheet.x + 390, sheet.y + 62, "NO TRAFFIC", { face: "tech", size: 30 })}
@@ -772,11 +772,11 @@ const page = (content, { width, height, title, description, background = theme.c
     ${C.text(sheet.x + 390, sheet.y + 166, "No operating-system logos.", { size: 11, fill: theme.lineStrong })}
   `;
   const content = `
-    ${posterHeader("Windows and terminals", "macOS and Windows chrome in the main palette. Terminals type their commands once and hold the final screen.", { eyebrow: "DARK TECHNICAL / WINDOWS" })}
+    ${posterHeader("Windows and terminals", "macOS and Windows chrome in the main palette. Terminals type their commands once and hold the final screen.", { eyebrow: "GREENSYSTEMS / WINDOWS" })}
     ${C.text(1528, 116, "MACOS + WINDOWS / TERMINAL + APP", { size: 10, fill: theme.lineStrong, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.1em" })}
     ${C.text(1528, 134, "TYPING IS OPT-IN", { size: 10, fill: theme.accent, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.1em" })}
     ${C.eyebrow(88, 196, "01 / TERMINAL, MACOS")}
-    ${C.terminal(88, 214, 700, 300, { os: "macos", title: "zsh — dark-technical", lines: macLines, typing: true, fontSize: 13 })}
+    ${C.terminal(88, 214, 700, 300, { os: "macos", title: "zsh — greensystems", lines: macLines, typing: true, fontSize: 13 })}
     ${C.eyebrow(812, 196, "02 / TERMINAL, WINDOWS")}
     ${C.terminal(812, 214, 700, 300, { os: "windows", title: "Windows PowerShell", fontSize: 13, prompt: "PS C:\\dev>", lines: winLines, typing: true, delay: macDuration })}
     ${C.eyebrow(88, 536, "03 / APPLICATION WINDOW, WINDOWS")}
@@ -789,7 +789,7 @@ const page = (content, { width, height, title, description, background = theme.c
   emit("examples/library-windows.svg", page(content, {
     width,
     height,
-    title: "Dark Technical windows and terminals",
+    title: "GreenSystems windows and terminals",
     description: "macOS and Windows window frames with typing terminals and application content",
     fonts: ["lazenby-computer-smooth"],
   }));
@@ -844,7 +844,7 @@ const page = (content, { width, height, title, description, background = theme.c
     </g>`;
   }).join("");
   const content = `
-    ${posterHeader("Typography", "Three bundled faces with full Spanish coverage, three system stacks, and a local slot for fonts that cannot be redistributed.", { eyebrow: "DARK TECHNICAL / TYPE" })}
+    ${posterHeader("Typography", "Three bundled faces with full Spanish coverage, three system stacks, and a local slot for fonts that cannot be redistributed.", { eyebrow: "GREENSYSTEMS / TYPE" })}
     ${C.text(1528, 116, "DISPLAY / TECH / SANS / BODY / MONO", { size: 10, fill: theme.lineStrong, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.1em" })}
     ${C.text(1528, 134, "OFL 1.1 + CC BY-SA 4.0", { size: 10, fill: theme.accent, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.1em" })}
     ${rows}
@@ -859,7 +859,7 @@ const page = (content, { width, height, title, description, background = theme.c
   emit("examples/library-typography.svg", page(content, {
     width,
     height,
-    title: "Dark Technical typography",
+    title: "GreenSystems typography",
     description: "Bundled display and tech faces, system stacks and local-only faces",
     fonts: ["lazenby-computer-smooth", "lazenby-computer-liquid"],
   }));
@@ -914,7 +914,7 @@ const page = (content, { width, height, title, description, background = theme.c
     return `<g>${C.icon("check", { x, y: y - 12, size: 14 })}${C.text(x + 24, y, rule, { size: 12, fill: theme.text })}</g>`;
   }).join("");
   const content = `
-    ${posterHeader("Main palette", "Eight colours. Carbon and graphite carry the canvas, silver and white carry the information, and lime is spent only where it matters.", { eyebrow: "DARK TECHNICAL / COLOUR" })}
+    ${posterHeader("Main palette", "Eight colours. Carbon and graphite carry the canvas, silver and white carry the information, and lime is spent only where it matters.", { eyebrow: "GREENSYSTEMS / COLOUR" })}
     ${C.text(1528, 116, "8 COLOURS / 65 · 20 · 8 · 7", { size: 10, fill: theme.lineStrong, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.1em" })}
     ${C.text(1528, 134, "NO MULTICOLOUR GRADIENTS", { size: 10, fill: theme.accent, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.1em" })}
     ${C.eyebrow(startX, 196, "01 / COLOURS")}
@@ -928,7 +928,7 @@ const page = (content, { width, height, title, description, background = theme.c
   emit("examples/library-palette.svg", page(content, {
     width,
     height,
-    title: "Dark Technical main palette",
+    title: "GreenSystems main palette",
     description: "Eight palette colours, their target distribution and the rules for using them",
   }));
 }
@@ -938,7 +938,7 @@ const page = (content, { width, height, title, description, background = theme.c
   const width = 1600;
   const height = 900;
   const content = `
-    ${posterHeader("Request validation flow", "A clear workflow with a decision, a correction loop and one active path.", { eyebrow: "DARK TECHNICAL / WORKFLOW" })}
+    ${posterHeader("Request validation flow", "A clear workflow with a decision, a correction loop and one active path.", { eyebrow: "GREENSYSTEMS / WORKFLOW" })}
     ${C.brandMark(1452, 58, 56)}
     ${C.terminator(200, 410, "Start", { radius: 40, icon: "start" })}
     ${C.processStep(320, 350, "Receive request", { subtitle: "Ingress", icon: "download", width: 230, height: 120, number: 1 })}
@@ -966,7 +966,7 @@ const page = (content, { width, height, title, description, background = theme.c
   const width = 1600;
   const height = 900;
   const content = `
-    ${posterHeader("Organizational structure", "A three-department hierarchy. Sample roles are placeholders.", { eyebrow: "DARK TECHNICAL / ORGANIZATION" })}
+    ${posterHeader("Organizational structure", "A three-department hierarchy. Sample roles are placeholders.", { eyebrow: "GREENSYSTEMS / ORGANIZATION" })}
     ${C.brandMark(1452, 58, 56)}
     ${C.personCard(640, 215, { name: "Chief Executive", role: "Executive office", width: 320, height: 100, accent: true, icon: "user", status: "active" })}
     ${C.teamCard(160, 450, { name: "Operations", owner: "Operations Lead", members: "DEPARTMENT OWNER", icon: "briefcase", width: 340, height: 140 })}
@@ -992,7 +992,7 @@ const page = (content, { width, height, title, description, background = theme.c
   const width = 1600;
   const height = 900;
   const content = `
-    ${posterHeader("System architecture", "Presentation, application and data layers with explicit interfaces.", { eyebrow: "DARK TECHNICAL / ARCHITECTURE" })}
+    ${posterHeader("System architecture", "Presentation, application and data layers with explicit interfaces.", { eyebrow: "GREENSYSTEMS / ARCHITECTURE" })}
     ${C.brandMark(1452, 58, 56)}
     ${C.architectureBoundary(70, 200, 1460, 150, "01 / PRESENTATION", { icon: "monitor" })}
     ${C.architectureBoundary(70, 390, 1460, 150, "02 / APPLICATION", { icon: "box", accent: true })}
@@ -1038,7 +1038,7 @@ const page = (content, { width, height, title, description, background = theme.c
   const width = 1600;
   const height = 900;
   const content = `
-    ${posterHeader("Technical dashboard", "Illustrative sample values and trends; not real operational data.", { eyebrow: "DARK TECHNICAL / DASHBOARD" })}
+    ${posterHeader("Technical dashboard", "Illustrative sample values and trends; not real operational data.", { eyebrow: "GREENSYSTEMS / DASHBOARD" })}
     ${C.brandMark(1452, 58, 56)}
     ${C.metricCard(72, 200, { label: "System health", value: "98.4", unit: "%", delta: "Illustrative value", trend: "up", icon: "activity", width: 330, height: 130, accent: true })}
     ${C.metricCard(432, 200, { label: "Active services", value: "24", delta: "Illustrative value", trend: "neutral", icon: "server", width: 330, height: 130 })}
@@ -1072,7 +1072,7 @@ const page = (content, { width, height, title, description, background = theme.c
   const mark = C.svg(C.brandMark(16, 16, 96), {
     width: 128,
     height: 128,
-    title: "Dark Technical mark",
+    title: "GreenSystems mark",
     description: "Geometric N inside technical corner brackets",
     background: "transparent",
   });
@@ -1081,8 +1081,8 @@ const page = (content, { width, height, title, description, background = theme.c
   const mono = C.svg(`<g transform="translate(16 16)">${C.brandMark(0, 0, 96, { color: "#F3F5F5", accent: "#F3F5F5", frameColor: "#62696D" })}</g>`, {
     width: 128,
     height: 128,
-    title: "Dark Technical mark — monochrome",
-    description: "Monochrome version of the Dark Technical mark",
+    title: "GreenSystems mark — monochrome",
+    description: "Monochrome version of the GreenSystems mark",
     background: "transparent",
   });
   emit("assets/brand/logo-mark-mono.svg", mono);
@@ -1090,18 +1090,28 @@ const page = (content, { width, height, title, description, background = theme.c
   const lockup = C.svg(C.brandLockup(32, 44, { scale: 1.35, markSize: 64 }), {
     width: 640,
     height: 160,
-    title: "Dark Technical lockup",
+    title: "GreenSystems lockup",
     description: "Mark and wordmark",
     background: "transparent",
     fontFace: displayFontFace,
   });
   emit("assets/brand/lockup.svg", lockup);
 
+  const logoWidth = 640;
+  const logoHeight = Math.ceil(C.brandLogoHeight(logoWidth));
+  emit("assets/brand/logo.svg", C.svg(C.brandLogo(8, 8, logoWidth), {
+    width: logoWidth + 16,
+    height: logoHeight + 16,
+    title: "GreenSystems",
+    description: "GreenSystems logo: outlined GREEN in lime and SYSTEMS in white inside a technical frame",
+    background: "transparent",
+  }));
+
   const faviconContent = `<rect width="64" height="64" rx="14" fill="#101214"/><g transform="translate(8 8)">${C.brandMark(0, 0, 48, { stroke: 3 })}</g>`;
   const favicon = C.svg(faviconContent, {
     width: 64,
     height: 64,
-    title: "Dark Technical",
+    title: "GreenSystems",
     description: "Favicon",
     background: "transparent",
   });
@@ -1111,18 +1121,18 @@ const page = (content, { width, height, title, description, background = theme.c
     ${grid(1280, 640, 64, 0.05)}
     ${C.cornerBrackets(36, 36, 1208, 568)}
     ${C.brandLockup(80, 78, { scale: 1.1, markSize: 58 })}
-    ${C.eyebrow(80, 214, "DESIGN SYSTEM / V1.8.0")}
+    ${C.eyebrow(80, 214, "DESIGN SYSTEM / V2.0.0")}
     ${C.heading(80, 286, "TECHNICAL CLARITY", { size: 58, face: "display" })}
     ${C.text(80, 330, "Diagrams, org charts, icons and statistical charts for dark technical products.", { size: 17, fill: theme.textMuted })}
     ${C.text(80, 386, "100+ ICONS  ·  7 TEMPLATES  ·  0 DEPENDENCIES", { size: 11, fill: theme.accent, family: "var(--dt-font-mono)", "letter-spacing": "0.14em" })}
     ${[["#101214", "CANVAS"], ["#171A1C", "SURFACE"], ["#62696D", "LINE"], ["#C7CCCE", "SILVER"], ["#F3F5F5", "TEXT"], ["#B9F21D", "ACCENT"]].map(([color, label], index) => `<g transform="translate(${80 + index * 115} 450)"><rect width="96" height="16" rx="3" fill="${color}" stroke="${theme.line}" stroke-width="1"/><text x="0" y="32" fill="${theme.textMuted}" font-size="8" font-family="var(--dt-font-mono)" letter-spacing="0.1em">${label}</text></g>`).join("")}
     ${["database", "chart-bar", "network", "sparkles", "workflow", "user", "shield", "file-text"].map((name, index) => `<g transform="translate(${80 + index * 58} 530)"><rect width="46" height="46" rx="9" fill="${theme.surface}" stroke="${theme.line}" stroke-width="1"/>${C.icon(name, { x: 12, y: 12, size: 22 })}</g>`).join("")}
-    ${C.text(1200, 594, "DARKTECHNICAL.SYSTEM", { size: 10, fill: theme.textMuted, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.12em" })}
+    ${C.text(1200, 594, "GREENSYSTEMS", { size: 10, fill: theme.textMuted, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.12em" })}
   `;
   emit("assets/brand/social-preview.svg", C.svg(socialContent, {
     width: 1280,
     height: 640,
-    title: "Dark Technical — social preview",
+    title: "GreenSystems — social preview",
     description: "Design system for diagrams, org charts, icons and technical charts",
     background: theme.canvas,
     fontFace: displayFontFace,
@@ -1131,7 +1141,7 @@ const page = (content, { width, height, title, description, background = theme.c
   emit("examples/library-brand.svg", C.brandBoard({
     width: 1280,
     height: 720,
-    title: "Dark Technical brand board",
+    title: "GreenSystems brand board",
     description: "Mark, wordmark, palette, icons and typography",
     fontFace: displayFontFace,
   }));

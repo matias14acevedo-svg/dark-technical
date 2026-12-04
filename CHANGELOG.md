@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## 2.0.0
+
+### Changed
+
+- **The design system is now GreenSystems.** New logo, traced from the supplied artwork and drawn as paths in the palette: the outlined GREEN and its frame in Electric Lime (`#B9F21D`), SYSTEMS in Technical White (`src/svg/logo.js`, `brandLogo()` in `src/svg/brand.js`, `assets/brand/logo.svg`). The square mark is the logo's G inside the corner brackets, for the favicon and narrow screens. The gallery, the editor, the HTML and interactive exports, the brand board, the lockup and the social preview use them.
+- **Breaking: the skills are renamed** `greensystems`, `greensystems-editor` and `greensystems-interactive` (were `dark-technical`, `dark-technical-editor` and `dark-technical-interactive`), and so is the package. Reinstall them under the new names. The repository moves to `matias14acevedo-svg/greensystems`.
+- The editor carries a design, language and choices saved under the old name over to the new one on the first visit.
+- Internal prefixes (`dt-` classes, `--dt-` variables, the `dt-generate` command) keep their names, so existing specifications, styles and scripts keep working.
 
 ### Added
 

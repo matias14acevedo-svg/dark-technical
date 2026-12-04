@@ -1,4 +1,4 @@
-// Dark Technical icon system — 163 outline icons on a 24×24 grid.
+// GreenSystems icon system — 163 outline icons on a 24×24 grid.
 // Each icon is a fragment with one restrained lime accent detail.
 import { attrs, compact, escapeXml } from "./utils.js";
 
@@ -596,7 +596,7 @@ export function iconSvg(name, {
   const meta = getIcon(name);
   if (!meta) return "";
   const label = title || meta.label;
-  const desc = description || `Dark Technical icon: ${meta.label}`;
+  const desc = description || `GreenSystems icon: ${meta.label}`;
   const backgroundMarkup = background
     ? `<rect width="24" height="24" rx="4" fill="${escapeXml(background)}"/>`
     : "";

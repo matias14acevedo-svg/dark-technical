@@ -1,15 +1,15 @@
-# Dark Technical
+# GreenSystems
 
 **A dependency-free design system for technical clarity.** Dark canvas, silver linework, electric lime accent, 163 outline icons, twenty flowchart shapes, tables, macOS and Windows terminal windows, statistical charts, entity relationship diagrams, and a validated JSON-to-SVG generator.
 
-[![Version](https://img.shields.io/badge/version-1.8.0-B9F21D?style=flat-square&labelColor=101214)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.0.0-B9F21D?style=flat-square&labelColor=101214)](CHANGELOG.md)
 [![Icons](https://img.shields.io/badge/icons-163-B9F21D?style=flat-square&labelColor=101214)](docs/icons.md)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-C7CCCE?style=flat-square&labelColor=101214)](package.json)
 [![License](https://img.shields.io/badge/license-MIT-C7CCCE?style=flat-square&labelColor=101214)](LICENSE)
 
-![Dark Technical social preview](assets/brand/social-preview.svg)
+![GreenSystems social preview](assets/brand/social-preview.svg)
 
-Dark Technical is a reusable visual system for software architecture, workflows, organization charts, data models, dashboards, technical infographics, and statistical charts. It ships as design tokens, composable SVG modules, a lightweight generator, a browsable gallery, and project-level skills for AI coding agents.
+GreenSystems is a reusable visual system for software architecture, workflows, organization charts, data models, dashboards, technical infographics, and statistical charts. It ships as design tokens, composable SVG modules, a lightweight generator, a browsable gallery, and project-level skills for AI coding agents.
 
 ## What's included
 
@@ -247,18 +247,18 @@ svg(shell, { width: 680, height: 350, title: "Running the checks" });
 | Electric Lime | `accent` | `#B9F21D` | main accent |
 | Lime Dark | `accentSecondary` | `#8DBB18` | secondary accent |
 
-About 65% background, 20% white and grey, 8% dark grey and 7% lime. Lime must not dominate; white is for important information; grey draws structure; green marks actions, states, active connections and relevant data; no multicolour gradients. The status colours (`danger`, `warning`, `info`) and two derived tints are documented as extras outside this palette. See `examples/library-palette.svg` and the [colour reference](.agents/skills/dark-technical/references/color-palette.md).
+About 65% background, 20% white and grey, 8% dark grey and 7% lime. Lime must not dominate; white is for important information; grey draws structure; green marks actions, states, active connections and relevant data; no multicolour gradients. The status colours (`danger`, `warning`, `info`) and two derived tints are documented as extras outside this palette. See `examples/library-palette.svg` and the [colour reference](.agents/skills/greensystems/references/color-palette.md).
 
 ## Repository structure
 
 ```text
 .agents/skills/                  Canonical agent skills:
-  dark-technical/                  design system and diagrams
-  dark-technical-interactive/      interactive diagrams and presentations
-  dark-technical-editor/           editor interfaces
+  greensystems/                  design system and diagrams
+  greensystems-interactive/      interactive diagrams and presentations
+  greensystems-editor/           editor interfaces
 .claude/skills/                  Claude Code mirrors
 .opencode/skills/                OpenCode mirrors
-assets/brand/                    Mark, lockup, favicon, social preview
+assets/brand/                    Logo, mark, lockup, favicon, social preview
 assets/css/tokens.css            CSS custom properties
 assets/fonts/chakra-petch/       Display face (OFL 1.1)
 assets/fonts/tektur/             Gallery hero title (OFL 1.1)
@@ -278,7 +278,7 @@ src/svg/org-chart.js             Organizational components
 src/svg/flowchart.js             Flowchart and swimlane components
 src/svg/architecture.js          Software architecture components
 src/svg/dashboard.js             KPI and dashboard components
-src/svg/brand.js                 Brand mark and board
+src/svg/brand.js                 Logo, mark and brand board (paths in src/svg/logo.js)
 src/generator/render.js          HTML/SVG renderer and edge routing
 src/generator/validate.js        Runtime spec validation
 src/generator/fonts.js           Font embedding for the CLI and builders
@@ -312,7 +312,7 @@ docs/                            Installation, usage, icons, publishing, QA
 
 Display: **Chakra Petch**, self-hosted under the SIL Open Font License 1.1. Secondary display and interface: **Space Grotesk**. Body: **Inter**. Metadata: **IBM Plex Mono**.
 
-Chakra Petch is an angular technical sans by Cadson Demak. The repository ships weights 500, 600 and 700 in `assets/fonts/chakra-petch/` with its `OFL.txt`, and `assets/css/tokens.css` loads them with `@font-face`. Showcase and brand SVGs embed the 600 cut so they stay branded when consumed as images; generated diagrams fall back to Space Grotesk or Arial unless you pass a `fontFace`. The gallery's Overview title uses **Tektur** (weights 600, 800 and 900, latin) from `assets/fonts/tektur/`, also under the SIL Open Font License 1.1. See the [font source](https://fonts.google.com/specimen/Chakra+Petch) and [typography guidance](.agents/skills/dark-technical/references/typography.md).
+Chakra Petch is an angular technical sans by Cadson Demak. The repository ships weights 500, 600 and 700 in `assets/fonts/chakra-petch/` with its `OFL.txt`, and `assets/css/tokens.css` loads them with `@font-face`. Showcase and brand SVGs embed the 600 cut so they stay branded when consumed as images; generated diagrams fall back to Space Grotesk or Arial unless you pass a `fontFace`. The gallery's Overview title uses **Tektur** (weights 600, 800 and 900, latin) from `assets/fonts/tektur/`, also under the SIL Open Font License 1.1. See the [font source](https://fonts.google.com/specimen/Chakra+Petch) and [typography guidance](.agents/skills/greensystems/references/typography.md).
 
 ### Lazenby Computer and local fonts
 
@@ -330,9 +330,9 @@ Three skills are packaged in conventional project-level locations:
 
 | Skill | Use it for |
 |---|---|
-| `dark-technical` | diagrams, org charts, tables, windows, charts and the visual system |
-| `dark-technical-interactive` | interactive pages: details on hover, slides, presentation and export |
-| `dark-technical-editor` | building or extending editor-style interfaces for diagrams and org charts |
+| `greensystems` | diagrams, org charts, tables, windows, charts and the visual system |
+| `greensystems-interactive` | interactive pages: details on hover, slides, presentation and export |
+| `greensystems-editor` | building or extending editor-style interfaces for diagrams and org charts |
 
 | Agent | Folder |
 |---|---|

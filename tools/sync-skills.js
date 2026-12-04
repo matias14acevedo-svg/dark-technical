@@ -42,8 +42,8 @@ function skillNames(directory) {
 }
 
 const skills = skillNames(sourceRoot);
-if (!skills.includes("dark-technical")) {
-  console.error(`✗ canonical skill not found: ${path.relative(root, path.join(sourceRoot, "dark-technical"))}`);
+if (!skills.includes("greensystems")) {
+  console.error(`✗ canonical skill not found: ${path.relative(root, path.join(sourceRoot, "greensystems"))}`);
   process.exit(1);
 }
 

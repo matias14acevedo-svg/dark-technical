@@ -11,7 +11,7 @@
 
 Do **not** open a public issue for a security problem. Use GitHub's private vulnerability reporting:
 
-<https://github.com/matias14acevedo-svg/dark-technical/security/advisories/new>
+<https://github.com/matias14acevedo-svg/greensystems/security/advisories/new>
 
 Include:
 

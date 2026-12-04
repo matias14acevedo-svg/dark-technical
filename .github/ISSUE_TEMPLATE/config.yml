@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Documentation
-    url: https://github.com/matias14acevedo-svg/dark-technical/tree/main/docs
+    url: https://github.com/matias14acevedo-svg/greensystems/tree/main/docs
     about: Installation, usage, components, icons, charts, generator and publishing.
   - name: Security report
-    url: https://github.com/matias14acevedo-svg/dark-technical/security/advisories/new
+    url: https://github.com/matias14acevedo-svg/greensystems/security/advisories/new
     about: Report a vulnerability privately. Do not open a public issue.

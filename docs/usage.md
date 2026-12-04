@@ -1,6 +1,6 @@
 # Usage
 
-There are three ways to use Dark Technical:
+There are three ways to use GreenSystems:
 
 1. **Compose SVG fragments** with the component library.
 2. **Generate** SVG or HTML from a JSON specification.

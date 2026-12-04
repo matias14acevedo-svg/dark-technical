@@ -290,7 +290,7 @@ test("satellite internet kit: dish, router, cable, phone screens and setup, foun
 });
 
 test("the skill's generator reference names every illustration", () => {
-  const reference = read(".agents/skills/dark-technical/references/generator.md");
+  const reference = read(".agents/skills/greensystems/references/generator.md");
   const missing = illustrationNames.filter((name) => !reference.includes(`\`${name}\``));
   assert.deepEqual(missing, [], "add new arts to the Illustration nodes list");
 });

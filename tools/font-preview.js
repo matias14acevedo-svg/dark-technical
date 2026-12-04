@@ -10,7 +10,7 @@ import { theme } from "../src/svg/components.js";
 import { availableFonts, embedFonts } from "../src/generator/fonts.js";
 
 const sampleArgument = process.argv.slice(2).find((arg) => !arg.startsWith("--"));
-const sample = sampleArgument || "DARK TECHNICAL 0123456789";
+const sample = sampleArgument || "GREENSYSTEMS 0123456789";
 const accented = "DIRECCIÓN TÉCNICA · SEÑAL";
 
 const ids = availableFonts();
@@ -35,7 +35,7 @@ const rows = ids.map((id, index) => {
 }).join("");
 
 const content = `
-  ${C.eyebrow(60, 56, "DARK TECHNICAL / LOCAL TYPE PREVIEW")}
+  ${C.eyebrow(60, 56, "GREENSYSTEMS / LOCAL TYPE PREVIEW")}
   ${C.heading(60, 104, "Fonts on this machine", { size: 34, face: "display" })}
   ${C.text(width - 60, 104, `${ids.length} of ${C.fontIds.length} catalogue faces found`, { size: 11, fill: theme.lineStrong, family: "var(--dt-font-mono)", anchor: "end" })}
   ${rows}
@@ -45,11 +45,11 @@ const content = `
 const svg = C.svg(content, {
   width,
   height,
-  title: "Dark Technical local type preview",
+  title: "GreenSystems local type preview",
   description: "Specimen of the catalogue faces available on this machine",
   fontFace: embedFonts(ids).css,
 });
-const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Dark Technical — local type preview</title><style>body{margin:0;background:#101214}svg{display:block;width:100%;height:auto;max-width:1400px;margin:0 auto}</style></head><body>${svg}</body></html>`;
+const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>GreenSystems — local type preview</title><style>body{margin:0;background:#101214}svg{display:block;width:100%;height:auto;max-width:1400px;margin:0 auto}</style></head><body>${svg}</body></html>`;
 
 const destination = path.join("dist", "typography-local.html");
 fs.mkdirSync(path.dirname(destination), { recursive: true });

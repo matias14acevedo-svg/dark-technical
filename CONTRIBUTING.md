@@ -1,10 +1,10 @@
 # Contributing
 
-Thanks for improving Dark Technical. The project is deliberately dependency-free, deterministic, and visual-first.
+Thanks for improving GreenSystems. The project is deliberately dependency-free, deterministic, and visual-first.
 
 ## Before you start
 
-- Read `.agents/skills/dark-technical/SKILL.md`.
+- Read `.agents/skills/greensystems/SKILL.md`.
 - Read `docs/svg-component-library.md` and `docs/quality-and-testing.md`.
 - Open an issue for large changes or new component families.
 - Do not add npm dependencies.
@@ -12,8 +12,8 @@ Thanks for improving Dark Technical. The project is deliberately dependency-free
 ## Setup
 
 ```bash
-git clone <your-repository-url> dark-technical
-cd dark-technical
+git clone <your-repository-url> greensystems
+cd greensystems
 npm test
 npm run check
 npm run gallery
@@ -58,7 +58,7 @@ On Windows PowerShell, use `npm.cmd` if `npm.ps1` is blocked.
 
 ### Skill
 
-The canonical skills live under `.agents/skills/`: `dark-technical`, `dark-technical-interactive` and `dark-technical-editor`. Each folder with a `SKILL.md` is mirrored. Edit them there, then:
+The canonical skills live under `.agents/skills/`: `greensystems`, `greensystems-interactive` and `greensystems-editor`. Each folder with a `SKILL.md` is mirrored. Edit them there, then:
 
 ```bash
 npm run sync:skills

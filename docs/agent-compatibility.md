@@ -1,12 +1,12 @@
 # Agent compatibility
 
-Dark Technical includes three project-level skills for AI coding agents.
+GreenSystems includes three project-level skills for AI coding agents.
 
 | Skill | Teaches |
 |---|---|
-| `dark-technical` | the visual system, component APIs, composition rules and quality gate |
-| `dark-technical-interactive` | interactive pages: hover text, facts, slides, presentation and export |
-| `dark-technical-editor` | editor-style interfaces: document model, interaction rules and interface kit |
+| `greensystems` | the visual system, component APIs, composition rules and quality gate |
+| `greensystems-interactive` | interactive pages: hover text, facts, slides, presentation and export |
+| `greensystems-editor` | editor-style interfaces: document model, interaction rules and interface kit |
 
 ## Locations
 
@@ -29,7 +29,7 @@ Claude.ai and the Claude apps, ChatGPT and the OpenAI API take skills as uploade
 npm run pack:skills
 ```
 
-This writes `dist/skills/dark-technical.zip`, `dark-technical-interactive.zip` and `dark-technical-editor.zip`. Each holds one top-level folder named like the skill with exactly one `SKILL.md`, as both platforms require. The archived `SKILL.md` carries a short description (200 characters at most, the Claude.ai limit); the repository copy keeps the full one. The published site also serves them under `downloads/skills/`.
+This writes `dist/skills/greensystems.zip`, `greensystems-interactive.zip` and `greensystems-editor.zip`. Each holds one top-level folder named like the skill with exactly one `SKILL.md`, as both platforms require. The archived `SKILL.md` carries a short description (200 characters at most, the Claude.ai limit); the repository copy keeps the full one. The published site also serves them under `downloads/skills/`.
 
 - **Claude.ai / Claude apps:** upload the ZIP as a custom skill, following the Claude help article listed under Sources.
 - **ChatGPT:** Plugins › Plugin Directory › Skills › Add › Upload from your computer. Available on Business, Enterprise, Edu and Healthcare plans.
@@ -86,7 +86,7 @@ Example prompts:
 
 - “Diagram our checkout flow with the payment service, retry branch, and queue.”
 - “Create an org chart for the platform team from this reporting list.”
-- “Turn this incident timeline into a Dark Technical SVG.”
+- “Turn this incident timeline into a GreenSystems SVG.”
 - “Add a histogram and a normal overlay to explain the latency distribution.”
 - “Build an icon-led architecture map for the data platform.”
 
@@ -140,6 +140,6 @@ Do not edit `.claude`, `.opencode` or `.github/skills` directly; the next sync w
 - **Skill not detected:** confirm the file is inside the project root and named exactly `SKILL.md`.
 - **Upload rejected:** upload the ZIP from `npm run pack:skills`, not a ZIP of the repository or of loose files; it must hold one top-level folder named like the skill.
 - **Mirror check fails:** run `npm run sync:skills`.
-- **Agent ignores the palette:** point it at `.agents/skills/dark-technical/SKILL.md` and the token file explicitly.
+- **Agent ignores the palette:** point it at `.agents/skills/greensystems/SKILL.md` and the token file explicitly.
 - **Agent invents data:** restate the facts and the rule that missing facts must be requested, not guessed.
 - **Generated SVG has duplicate IDs:** use the document helpers (`svg`, `orgChart`, `flowchart`, `architecture`, `dashboard`) rather than hand-writing `<svg>` wrappers.

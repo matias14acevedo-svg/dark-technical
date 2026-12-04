@@ -23,7 +23,7 @@ const points = (value) => Number(Number(value).toFixed(2));
  * RGB, 8 bits a channel) or "DCTDecode" (a JPEG file). The image fills its page.
  * Returns the file's bytes.
  */
-export function createPdf(pages, { title = "", creator = "Dark Technical" } = {}) {
+export function createPdf(pages, { title = "", creator = "GreenSystems" } = {}) {
   if (!pages.length) throw new Error("a PDF needs at least one page");
   const parts = [];
   const offsets = [];

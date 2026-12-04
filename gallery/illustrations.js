@@ -69,7 +69,7 @@ function artDocument(name, { live = true, draw = false, text = "", width = null,
     width: w + pad * 2,
     height: h + pad * 2,
     title: entry.label,
-    description: `Dark Technical illustration: ${entry.label}`,
+    description: `GreenSystems illustration: ${entry.label}`,
     idPrefix: `art-${name}`,
     background,
   });

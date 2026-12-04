@@ -1,6 +1,6 @@
 # Diagram editor
 
-`editor/` is a reference editor for Dark Technical diagrams and org charts. It is a working tool and, at the same time, the example the `dark-technical-editor` skill builds from: a thin interface over the same renderer, validator and JSON specification the rest of the library uses.
+`editor/` is a reference editor for GreenSystems diagrams and org charts. It is a working tool and, at the same time, the example the `greensystems-editor` skill builds from: a thin interface over the same renderer, validator and JSON specification the rest of the library uses.
 
 ```bash
 npm run gallery          # or: npm run editor
@@ -84,6 +84,6 @@ Documents live in the browser and in the files you export. Nothing is uploaded.
 
 ## Extending it
 
-Add the operation to `src/editor/model.js` with a test, then wire one entry in the `actions` map of `editor/editor.js` and a button with `data-act`. The skill at `.agents/skills/dark-technical-editor/` documents the architecture, the interaction rules, the interface classes and a minimal template for a new tool.
+Add the operation to `src/editor/model.js` with a test, then wire one entry in the `actions` map of `editor/editor.js` and a button with `data-act`. The skill at `.agents/skills/greensystems-editor/` documents the architecture, the interaction rules, the interface classes and a minimal template for a new tool.
 
 The gallery links to the editor from its navigation. Its pages are otherwise not part of the editor and are left unchanged by it.

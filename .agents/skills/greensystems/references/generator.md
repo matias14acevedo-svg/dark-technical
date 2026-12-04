@@ -330,7 +330,7 @@ A document can hold several independent sheets, each with its own canvas, size, 
 
 | Level | Fields |
 |---|---|
-| Document | `title`, `description`, `lang`, `fonts`, `presentation`, `pages` |
+| Document | `title`, `description`, `lang`, `fonts`, `presentation`, `sound`, `pages` |
 | Sheet | `name`, `width`, `height`, `motion`, `videoDuration`, `nodes`, `edges`, `groups`, `annotations`, `legend`, `slides` |
 
 - `videoDuration` (1 to 120 s) fixes how long the editor's video and GIF export of that sheet last; without it the length follows the animations (3 to 60 s).
@@ -340,6 +340,26 @@ A document can hold several independent sheets, each with its own canvas, size, 
 - `renderDiagram(doc)` and the default HTML output show every sheet on one canvas, one under another, each framed and named.
 - `npm run generate -- doc.json --svg` writes one file per sheet (`dist/doc.p1.svg`, `doc.p2.svg`…); `--sheet 2` writes only that sheet; `--format` applies to each.
 - `--interactive` presents the sheets in order. A sheet without slides gets one slide that frames it; a sheet's own slides keep their focus and zoom within that sheet. `examples/sheets-deck.json` has three sheets.
+
+## Motion sounds
+
+`"sound": true` on the document (or `"sound": { "volume": 0.5 }`, 0 to 1, default 0.7) adds short sounds, made in code with Web Audio (no audio files), when things appear. Off by default. `"enabled": false` keeps the volume and mutes.
+
+| What appears | Sound |
+|---|---|
+| A node or element revealing (`animate: "reveal"`, `motion: "build"`) | `pop` |
+| Letters typed (`type`, `scramble`), terminal lines with `typing` | `tick` per letter |
+| Words or sentences fading or inking in | `soft` |
+| Text that rises, splits or slides (`rise`, `mask`, `split`, `marquee`) | `whoosh` |
+| Text that swells (`weight`) | `pulse` |
+| A connector drawing its line / starting a loop / glowing (`neon`) | `sweep` / `zip` / `hum` |
+| An illustration tracing its lines (`draw`) / lighting its accent fills | `trace` / `spark` |
+| Lights and ports starting to blink / fans and parts starting to move (`live`) | `beep` / `whirr` |
+
+- `"sound": false` on a node or edge keeps that element silent.
+- The timing comes from the rendered animation itself (`soundTimeline(spec)` in `src/generator/sound.js`), so sound and picture stay together; static elements make no sound.
+- Sounds play in the editor's Play and in the video export (as the file's audio track), and in the interactive page and presentation after the reader turns them on (button or `S`; browsers only play sound after a click). SVG, PNG, GIF and PDF are silent.
+- `sound` is a document field: in a document with `pages` it lives at the top level.
 
 ## Groups
 

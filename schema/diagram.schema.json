@@ -81,6 +81,9 @@
     "presentation": {
       "$ref": "#/$defs/presentation"
     },
+    "sound": {
+      "$ref": "#/$defs/sound"
+    },
     "pages": {
       "type": "array",
       "minItems": 1,
@@ -320,6 +323,10 @@
           "type": "number",
           "minimum": 0.1,
           "maximum": 30
+        },
+        "sound": {
+          "description": "false: this element makes no sound when it appears, even with the document's sound on.",
+          "type": "boolean"
         },
         "textScale": {
           "description": "Size of the text inside a chart, table, roster, key-value table, window or terminal, as a factor of its own sizes (1 = as designed, 1.5 = half again larger).",
@@ -946,6 +953,10 @@
           "type": "number",
           "minimum": 0.1
         },
+        "sound": {
+          "description": "false: this element makes no sound when it appears, even with the document's sound on.",
+          "type": "boolean"
+        },
         "textScale": {
           "description": "Size of the connector's label as a factor of its own size (1 = 10 px).",
           "type": "number",
@@ -1401,6 +1412,30 @@
         }
       },
       "additionalProperties": true
+    },
+    "sound": {
+      "description": "Motion sounds, made in code (Web Audio), when texts, elements, connectors and illustrations appear. Off by default. They play in the editor, the interactive page and the presentation (after a click) and in the video export; SVG, GIF, PNG and PDF are silent. true turns them on at volume 0.7.",
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "description": "false keeps the volume but mutes. Defaults to true.",
+              "type": "boolean"
+            },
+            "volume": {
+              "description": "0 (silent) to 1. Defaults to 0.7.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
     },
     "mark": {
       "type": "object",

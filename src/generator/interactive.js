@@ -7,6 +7,8 @@ import { iconInline } from "../svg/icons.js";
 import { escapeXml, toNumber } from "../svg/utils.js";
 import { interactiveStyles } from "../interactive/styles.js";
 import { runtime } from "../interactive/runtime.js";
+import { soundEngine } from "../interactive/sound.js";
+import { soundTimeline } from "./sound.js";
 import { isPaged, mergePages } from "./pages.js";
 import { pageColors } from "../svg/theme.js";
 import { brandMark } from "../svg/brand.js";
@@ -48,6 +50,9 @@ const LABELS = {
     motion: "Animations",
     motionOn: "Animations on",
     motionOff: "Animations off",
+    soundOn: "Sound on",
+    soundOff: "Sound off",
+    soundKey: ["S", "Turn the motion sounds on or off (replays the animation)"],
     slide: "Slide",
     of: "of",
     overview: "Overview",
@@ -112,6 +117,9 @@ const LABELS = {
     motion: "Animaciones",
     motionOn: "Animaciones activadas",
     motionOff: "Animaciones desactivadas",
+    soundOn: "Sonido activado",
+    soundOff: "Sonido desactivado",
+    soundKey: ["S", "Activar o quitar los sonidos de movimiento (repite la animación)"],
     slide: "Diapositiva",
     of: "de",
     overview: "Vista general",
@@ -270,6 +278,8 @@ export function interactiveData(spec = {}) {
       animate: options.animate !== false,
     },
     labels,
+    // The motion sounds, when the document turns them on (see sound.js).
+    sound: soundTimeline(spec),
     spec,
   };
 }
@@ -294,7 +304,7 @@ export function renderInteractive(spec = {}, { fontFace = "" } = {}) {
   const title = escapeXml(data.title);
   const rows = (items, attribute) => items.map(([id, mark, label]) => `<button class="dti-row" type="button" ${attribute}="${id}"><span class="dti-row__mark">${escapeXml(mark)}</span><span class="dti-row__label">${escapeXml(label)}</span></button>`).join("");
   const dots = data.slides.map((slide, index) => `<button class="dti-dot" type="button" data-slide-dot="${index}" aria-label="${escapeXml(`${L.slide} ${index + 1}: ${slide.title}`)}" title="${escapeXml(slide.title)}"></button>`).join("");
-  const keys = L.shortcuts.map(([combo, label]) => `<dt>${escapeXml(combo)}</dt><dd>${escapeXml(label)}</dd>`).join("");
+  const keys = (data.sound ? [...L.shortcuts.slice(0, -1), L.soundKey, ...L.shortcuts.slice(-1)] : L.shortcuts).map(([combo, label]) => `<dt>${escapeXml(combo)}</dt><dd>${escapeXml(label)}</dd>`).join("");
 
   const body = [
     `<header class="dti-bar">`,
@@ -309,6 +319,8 @@ export function renderInteractive(spec = {}, { fontFace = "" } = {}) {
     button("fit", L.fit, "expand"),
     `<span class="dti-sep" aria-hidden="true"></span>`,
     button("replay", L.replay, "refresh"),
+    // Off until a click: browsers only play sound after one.
+    data.sound ? button("sound", L.soundOff, "waveform", { extra: ' aria-pressed="false"' }) : "",
     button("export", L.exportLabel, "download", { extra: ' aria-expanded="false"' }),
     button("help", L.help, "keyboard", { extra: ' aria-expanded="false"' }),
     `<button class="dti-btn dti-btn--text dti-btn--accent" type="button" data-act="present">${icon("monitor")}<span>${escapeXml(L.present)}</span></button>`,
@@ -333,6 +345,7 @@ export function renderInteractive(spec = {}, { fontFace = "" } = {}) {
     `<div class="dti-toast dti-card" hidden></div>`,
     `<div class="dti-live dti-sr" aria-live="polite"></div>`,
     `<script type="application/json" id="dti-data">${json}</script>`,
+    data.sound ? `<script>window.GSSound=(${soundEngine.toString()})();</script>` : "",
     `<script>(${runtime.toString()})();</script>`,
   ].join("");
 

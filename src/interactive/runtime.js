@@ -26,6 +26,8 @@ export function runtime() {
   const H = data.height;
   const SVG_NS = "http://www.w3.org/2000/svg";
   let still = !data.presentation.animate;
+  // Motion sounds: off until the visitor turns them on (browsers need a click).
+  const sound = { on: false, playing: null };
   const STILL = "[class*=dt-anim-]{animation:none!important}.dt-anim-draw{stroke-dasharray:none!important;stroke-dashoffset:0!important;opacity:1}.dt-anim-draw-head{opacity:1}.dt-anim-flow,.dt-anim-travel,.dt-anim-type,.dt-anim-caret,.dt-anim-caret-rest{display:none}";
 
   const nodes = new Map(data.nodes.map((node) => [node.id, node]));
@@ -486,6 +488,7 @@ export function runtime() {
   // Animations on or off: off, the camera jumps and nothing in the diagram moves.
   function setMotion(on, announce = false) {
     still = !on;
+    if (still) stopSound();
     let rule = $("style[data-dti-still]", svg);
     if (still && !rule) {
       rule = doc.createElementNS(SVG_NS, "style");
@@ -507,6 +510,29 @@ export function runtime() {
     svg.classList.add("dti-reset");
     svg.getBoundingClientRect();
     svg.classList.remove("dti-reset");
+    if (sound.on && !still) startSound();
+  }
+  function stopSound() {
+    if (sound.playing) sound.playing.stop();
+    sound.playing = null;
+  }
+  function startSound() {
+    stopSound();
+    if (data.sound && window.GSSound) sound.playing = window.GSSound.play(data.sound, { volume: data.sound.volume });
+  }
+  // On: the animation starts again with its sounds. Off: silence at once.
+  function setSound(on) {
+    if (!data.sound || !window.GSSound || !window.GSSound.available) return toast(L.failed);
+    sound.on = on;
+    $$("[data-act=sound]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(on));
+      button.setAttribute("aria-label", on ? L.soundOn : L.soundOff);
+      button.title = on ? L.soundOn : L.soundOff;
+    });
+    toast(on ? L.soundOn : L.soundOff);
+    if (!on) return stopSound();
+    if (still) setMotion(true);
+    else replay();
   }
 
   // ── Export ──────────────────────────────────────────────────────────────
@@ -662,6 +688,7 @@ export function runtime() {
     next: () => step(1),
     play: () => setPlaying(!state.playing),
     motion: () => setMotion(still, true),
+    sound: () => setSound(!sound.on),
     fullscreen,
     exit: leave,
   };
@@ -828,9 +855,9 @@ export function runtime() {
     }
     const shortcut = {
       "+": "zoom-in", "=": "zoom-in", "-": "zoom-out", "0": "fit", f: "fullscreen", p: "present",
-      r: "replay", e: "export", "?": "help", "/": "search", a: "motion",
+      r: "replay", e: "export", "?": "help", "/": "search", a: "motion", s: "sound",
     }[key.length === 1 ? key.toLowerCase() : key];
-    if (!shortcut) return;
+    if (!shortcut || (shortcut === "sound" && !data.sound)) return;
     event.preventDefault();
     actions[shortcut]($(`[data-act=${shortcut}]`));
   });

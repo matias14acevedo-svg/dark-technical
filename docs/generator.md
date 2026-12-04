@@ -333,9 +333,29 @@ renderDiagram({ ...spec, theme });
 
 `"type": "illustration"` draws a line illustration, larger and more detailed than an icon: white outline, silver detail and one lime accent. `art` is one of `monitor`, `pc-tower`, `laptop`, `laptop-slim`, `smartphone`, `keyboard`, `mouse` (computers); `cpu`, `cpu-square`, `gpu`, `gpu-dual`, `ram`, `motherboard`, `hdd`, `ssd`, `nvme`, `psu`, `fan` (components); `router`, `server-rack`, `satellite-dish`, `satellite`, `router-enterprise`, `access-point`, `poe-injector`, `switch-5`, `switch-8`, `switch-poe-8`, `switch-16`, `switch-24`, `rj45`, `patch-cable`, `wall-jack` (network and space); `building`, `datacenter`, `sun`, `solar-panel`, `plug`, `outlet`, `energy`, `battery`, `power-tower` (buildings and energy); `virus`, `antivirus`, `bug`, `error`, `warning`, `no-connection`, `cable-unplugged`, `firewall`, `phishing` (security and errors); `person`, `team`, `support-agent`, `person-laptop` (people); `doc-app`, `sheet-app`, `slides-app`, `mail-app`, `meeting-app`, `cloud-drive`, `intranet-app`, `notebook-app`, `database-app`, `form-app`, `board-app`, `todo-app`, `dashboard-app`, `flow-app`, `diagram-app`, `gantt-app`, `booking-app`, `video-app`, `whiteboard-app`, `assistant-app`, `device-app`, `identity-app`, `app-builder` (office apps: an application window for each kind of work, with no product logo). The drawing keeps its proportions inside the box. `subtitle` is written on the drawing where it has room on `monitor` (screen), `pc-tower`, `laptop` and `laptop-slim` (screen), `smartphone`, `cpu` and `cpu-square` (lid), `gpu` and `gpu-dual`, `ram`, `motherboard` (socket), `ssd`, `nvme`, `router`, `satellite-dish`, `battery`, `router-enterprise` (front panel), the switches (left panel), `rj45` (boot), `wall-jack` (label), `error` (message), `person` and `support-agent` (chest) and every office app (title bar, for the app's name); the drawing's decoration there (grid, windows, app icons, cells) gives way to the text, `caption` puts the label under it, `accent` draws the outline in lime, and `draw: true` traces the lines when it appears (once; reduced motion shows the finished drawing). `live: true` keeps the moving parts going in a loop: fans and disks turn, lights and pixels blink, signals and accents pulse, the satellite floats, the battery charges, the virus and the settings gear turn, people blink, the bug wiggles and the antivirus scans. Loops stop under reduced motion, in the editor while you edit (they play with Play), and in a presentation with `presentation.animate: false` or the `A` key. `ports` lights chosen RJ45 ports on `switch-5`, `switch-8`, `switch-poe-8`, `switch-16`, `switch-24`, `router-enterprise`, `router-wedge` (the satellite router: 1 dish port, 2 and 3 LAN, 4 power), `poe-injector` and `wall-jack`, to show where to connect: a list of port numbers, for example `"ports": [1, 14]`. Two-row switches count like a rack switch, odd ports on top and even below. The chosen ports turn lime and blink with `live`; the other ports dim and stop blinking. There are no brand logos: write the make, model or app name as text, for example `"subtitle": "RTX 4090"` or `"subtitle": "Excel"` on `sheet-app`.
 
+### Motion sounds
+
+`"sound": true` on the document (or `"sound": { "volume": 0.5 }`, 0 to 1, default 0.7) adds short sounds, made in code with Web Audio (no audio files), when things appear. Off by default. `"enabled": false` keeps the volume and mutes.
+
+| What appears | Sound |
+|---|---|
+| A node or element revealing (`animate: "reveal"`, `motion: "build"`) | `pop` |
+| Letters typed (`type`, `scramble`), terminal lines with `typing` | `tick` per letter |
+| Words or sentences fading or inking in | `soft` |
+| Text that rises, splits or slides (`rise`, `mask`, `split`, `marquee`) | `whoosh` |
+| Text that swells (`weight`) | `pulse` |
+| A connector drawing its line / starting a loop / glowing (`neon`) | `sweep` / `zip` / `hum` |
+| An illustration tracing its lines (`draw`) / lighting its accent fills | `trace` / `spark` |
+| Lights and ports starting to blink / fans and parts starting to move (`live`) | `beep` / `whirr` |
+
+- `"sound": false` on a node or edge keeps that element silent.
+- The timing comes from the rendered animation itself (`soundTimeline(spec)` in `src/generator/sound.js`), so sound and picture stay together; static elements make no sound.
+- Sounds play in the editor's Play and in the video export (as the file's audio track), and in the interactive page and presentation after the reader turns them on (button or `S`; browsers only play sound after a click). SVG, PNG, GIF and PDF are silent.
+- `sound` is a document field: in a document with `pages` it lives at the top level.
+
 ### Documents with sheets
 
-A document can hold several independent sheets in `pages`. The document keeps `title`, `description`, `lang`, `fonts`, `theme` and `presentation`; each sheet has its own `name`, `width`, `height`, `motion`, `nodes`, `edges`, `groups`, `annotations`, `legend` and `slides`.
+A document can hold several independent sheets in `pages`. The document keeps `title`, `description`, `lang`, `fonts`, `theme`, `presentation` and `sound`; each sheet has its own `name`, `width`, `height`, `motion`, `nodes`, `edges`, `groups`, `annotations`, `legend` and `slides`.
 
 ```js
 import { pageSpec, pageCount, mergePages } from "../src/generator/pages.js";

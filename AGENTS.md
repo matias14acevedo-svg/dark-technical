@@ -18,7 +18,7 @@ When generating or editing diagrams with this repository:
 14. Use only the eight colours of the main palette in new components: `canvas`, `surface`, `surfaceRaised`, `line`, `lineStrong`, `text`, `accent`, `accentSecondary`. Status colours are for real states only.
 15. Terminal text is evidence. Show only commands and output that are real, or mark the diagram as illustrative.
 16. Hover text, facts, links and slide notes are content: write only what the user or the sources provide. Never hand-edit a generated interactive page; change the specification and run `npm run generate -- <spec>.json --interactive`.
-17. The interactive runtime in `src/interactive/runtime.js` is one self-contained function that is inlined into the page: no imports, no network calls, no markup built from data.
+17. The interactive runtime in `src/interactive/runtime.js` is one self-contained function that is inlined into the page: no imports, no network calls, no markup built from data. The sound engine in `src/interactive/sound.js` follows the same rule. Motion sounds are synthesized with Web Audio, never audio files, off unless the document sets `sound`, and their timing comes from `soundTimeline()` so every output plays the same sounds at the same moments.
 18. In the editor, every change to a document is a pure function in `src/editor/model.js` with a test. The interface never draws nodes itself and never stores view state in the specification.
 19. Do not restyle or restructure the existing gallery pages when adding a tool. A new tool is a new folder that reuses the tokens and the registry icons.
 20. Every editor interface string lives in `editor/i18n.js`, in English and Spanish under the same key.

@@ -545,11 +545,17 @@ function sheetMarkup(sheets) {
  * every sheet on one canvas (see pages.js); render one sheet with
  * `renderDiagram(pageSpec(doc, index))`.
  */
-export function renderDiagram(spec = {}, { fontFace = "", interactive = false, format = null, padding = null, sheets = null } = {}) {
+export function renderDiagram(spec = {}, { fontFace = "", interactive = false, format = null, padding = null, sheets = null, cues = null } = {}) {
   if (isPaged(spec)) {
     const merged = mergePages(spec, { buildSequence });
-    return renderDiagram(merged.spec, { fontFace, interactive, format, padding, sheets: merged.sheets });
+    return renderDiagram(merged.spec, { fontFace, interactive, format, padding, sheets: merged.sheets, cues });
   }
+  // `cues` (an array) collects the markup of every node and edge, for the
+  // sound timeline (see sound.js). It does not change the drawing.
+  const collect = (entry) => {
+    if (cues && entry.markup) cues.push(entry);
+    return entry.markup;
+  };
   const wrap = (kind, attributes, markup) => (interactive && markup ? `<g class="dt-${kind}" ${attributes}>${markup}</g>` : markup);
   const fonts = spec.fonts && typeof spec.fonts === "object" ? spec.fonts : null;
   const width = toNumber(spec.width, 1100);
@@ -579,7 +585,7 @@ export function renderDiagram(spec = {}, { fontFace = "", interactive = false, f
       toPort: edge.toPort || "auto",
       points: edge.points,
     });
-    return wrap("edge", `data-edge="${index}" data-from="${escapeXml(from.id)}" data-to="${escapeXml(to.id)}"`, C.connector(points, {
+    return wrap("edge", `data-edge="${index}" data-from="${escapeXml(from.id)}" data-to="${escapeXml(to.id)}"`, collect({ kind: "edge", raw: edge, neon: Boolean(neonOf(edge)), markup: C.connector(points, {
       label: edge.label || null,
       dash: edge.dashed ? "5 5" : null,
       color: neonOf(edge) ? textColors[neonOf(edge)] : edge.color || (edge.accent ? C.theme.accent : C.theme.lineStrong),
@@ -592,7 +598,7 @@ export function renderDiagram(spec = {}, { fontFace = "", interactive = false, f
       delay: edge.delay ?? (sequence && !edge.animate ? sequence.edgeDelay(edge) : null),
       labelPosition: edge.labelPosition || null,
       labelScale: textScaleOf(edge),
-    }));
+    }) }));
   }).join("");
 
   const annotationMarkup = (spec.annotations || [])
@@ -627,7 +633,7 @@ export function renderDiagram(spec = {}, { fontFace = "", interactive = false, f
     const markup = nodeMarkup(node, { delay });
     const own = toNumber((node.raw || node).duration, 0);
     const duration = own > 0 ? own : null;
-    return wrap("node", `data-node="${escapeXml(node.id)}"`, animated ? C.reveal(markup, { delay, duration }) : markup);
+    return wrap("node", `data-node="${escapeXml(node.id)}"`, collect({ kind: "node", raw: node.raw || node, type: node.type, markup: animated ? C.reveal(markup, { delay, duration }) : markup }));
   }).join("");
 
   const content = (sheets ? sheetMarkup(sheets) : "") + groupMarkup + edgeMarkup + nodesMarkup + annotationMarkup + legend;

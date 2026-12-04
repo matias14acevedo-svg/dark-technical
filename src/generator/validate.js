@@ -382,6 +382,7 @@ function validateSheet(spec) {
         checkEnum(node.animate, `${at}.animate`, errors, nodeAnimations);
       }
       checkOptionalNumber(node.delay, `${at}.delay`, errors, { min: 0 });
+      checkOptionalBoolean(node.sound, `${at}.sound`, errors);
       checkOptionalNumber(node.duration, `${at}.duration`, errors, { min: 0.1, max: 30 });
       checkOptionalNumber(node.textScale, `${at}.textScale`, errors, { min: 0.5, max: 4 });
       checkContent(node, at, errors);
@@ -419,6 +420,7 @@ function validateSheet(spec) {
         }
         checkOptionalNumber(edge.delay, `${at}.delay`, errors, { min: 0 });
         checkOptionalNumber(edge.duration, `${at}.duration`, errors, { min: 0.1 });
+        checkOptionalBoolean(edge.sound, `${at}.sound`, errors);
         checkOptionalNumber(edge.textScale, `${at}.textScale`, errors, { min: 0.5, max: 4 });
         checkOptionalNumber(edge.thickness, `${at}.thickness`, errors, { min: 0.5, max: 12 });
         if (edge.neon !== undefined && edge.neon !== false && edge.neon !== true && !["accent", "accentSecondary", "text", "lineStrong"].includes(edge.neon)) {
@@ -538,6 +540,16 @@ function validateSheet(spec) {
       checkOptionalBoolean(spec.presentation.loop, "presentation.loop", errors);
       checkOptionalBoolean(spec.presentation.animate, "presentation.animate", errors);
       checkOptionalNumber(spec.presentation.autoplay, "presentation.autoplay", errors, { min: 2 });
+    }
+  }
+
+  if (spec.sound !== undefined && typeof spec.sound !== "boolean") {
+    if (!isObject(spec.sound)) {
+      fail(errors, "sound", "must be true, false or an object");
+    } else {
+      checkOptionalBoolean(spec.sound.enabled, "sound.enabled", errors);
+      checkOptionalNumber(spec.sound.volume, "sound.volume", errors, { min: 0, max: 1 });
+      for (const key of Object.keys(spec.sound)) if (!["enabled", "volume"].includes(key)) fail(errors, `sound.${key}`, "unknown setting; use enabled or volume");
     }
   }
 

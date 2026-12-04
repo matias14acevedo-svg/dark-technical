@@ -6,6 +6,8 @@
 // selection, camera, the gesture in progress, and the interface language.
 import { renderDiagram, buildSequence } from "../src/generator/render.js";
 import { renderInteractive, slugify } from "../src/generator/interactive.js";
+import { DEFAULT_VOLUME, soundOptions, soundTimeline } from "../src/generator/sound.js";
+import { soundEngine } from "../src/interactive/sound.js";
 import {
   validateSpec, nodeTypes, edgePorts, chartKinds, iconVariants, textFontNames, textColorIds, textWeights,
   textAligns, textValigns, textMotionUnits, textEffectIds,
@@ -365,14 +367,22 @@ function motionLength(spec) {
   }
   return loops ? Math.max(end, 4) : end;
 }
+// Motion sounds (off by default; the document's "sound" turns them on) play
+// with the animations, made in code with Web Audio.
+const sounds = soundEngine();
 function play() {
-  const length = motionLength(pageNow());
+  const spec = pageNow();
+  const length = motionLength(spec);
   if (!length) return toast(t("toast.noMotion"));
   ui.playing = true;
   renderCanvas();
+  if (play.sound) play.sound.stop();
+  const timeline = soundTimeline(spec);
+  play.sound = timeline ? sounds.play(timeline, { volume: timeline.volume }) : null;
   window.clearTimeout(play.timer);
   play.timer = window.setTimeout(() => {
     ui.playing = false;
+    play.sound = null;
     renderCanvas();
   }, (length + 0.8) * 1000);
 }
@@ -609,6 +619,7 @@ function nodeFields(node) {
     [t("f.reveal"), "animate", node.animate === "reveal", { type: "checkbox" }],
     [t("f.delay"), "delay", number(node.delay, 0), { type: "number", half: true, min: 0, step: 0.1 }],
     [t("f.duration"), "duration", node.duration ?? "", { type: "number", half: true, min: 0, step: 0.1, placeholder: t("opt.auto") }],
+    ...(soundOptions(docNow()) ? [[t("f.elementSound"), "sound", node.sound !== false, { type: "checkbox" }]] : []),
     ["rule"],
     [t("f.info"), "info", node.info || "", { type: "textarea" }],
     [t("f.details"), "details", M.formatDetails(node.details), { type: "textarea", kind: "details" }],
@@ -648,6 +659,7 @@ function inspectorModel() {
         [t("f.toPort"), "toPort", edge.toPort || "auto", { type: "select", options: edgePorts.map((port) => [port, port === "auto" ? t("opt.auto") : t(`opt.${port}`)]), half: true }],
         [t("f.dashed"), "dashed", Boolean(edge.dashed), { type: "checkbox" }],
         [t("f.edgeAccent"), "accent", Boolean(edge.accent), { type: "checkbox" }],
+        ...(soundOptions(docNow()) ? [[t("f.elementSound"), "sound", edge.sound !== false, { type: "checkbox" }]] : []),
       ],
       actions: [["play", "start", t("act.play")], ["delete", "trash", t("act.deleteEdge")]],
     };
@@ -703,6 +715,8 @@ function inspectorModel() {
       [t("f.autoplay"), "autoplay", number(presentation.autoplay, 0), { type: "number", min: 0 }],
       [t("f.presentationAnimate"), "presentationAnimate", presentation.animate !== false, { type: "checkbox" }],
       [t("f.videoDuration"), "videoDuration", spec.videoDuration ?? "", { type: "number", min: 0, step: 1, placeholder: t("f.videoAuto", { s: Math.round(Math.min(60, Math.max(3, motionLength(spec) + 1.2))) }) }],
+      [t("f.sound"), "sound", Boolean(soundOptions(spec)), { type: "checkbox" }],
+      [t("f.soundVolume"), "soundVolume", Math.round(soundVolumeOf(spec) * 100), { type: "number", min: 0, max: 100, step: 10 }],
       ["rule"],
       ["custom", "palette"],
     ],
@@ -1266,6 +1280,7 @@ inspector.addEventListener("change", (event) => {
     if (key === "color" && value === "text") value = undefined;
     if (key === "tracking" && !value) value = undefined;
     if (["accent", "typing", "uppercase", "caption", "legend", "border"].includes(key) && !value) value = undefined;
+    if (key === "sound") value = value ? undefined : false;
     if (key === "fit" && value === "contain") value = undefined;
     return commit(M.updateNode(spec, id, { [key]: value }));
   }
@@ -1280,6 +1295,7 @@ inspector.addEventListener("change", (event) => {
     }
     if (key === "fromPort" || key === "toPort") value = value === "auto" ? undefined : value;
     if ((key === "dashed" || key === "accent") && !value) value = undefined;
+    if (key === "sound") value = value ? undefined : false;
     if (key === "delay" && !value) value = undefined;
     if (key === "duration") value = value > 0 ? Math.max(0.1, value) : undefined;
     if (key === "textScale") value = value && Math.round(value) !== 100 ? clamp(value / 100, 0.5, 4) : undefined;
@@ -1312,6 +1328,13 @@ inspector.addEventListener("change", (event) => {
     } else if (key === "videoDuration") {
       if (value >= 1) next.videoDuration = Math.min(120, Math.round(value));
       else delete next.videoDuration;
+    } else if (key === "sound" || key === "soundVolume") {
+      const on = key === "sound" ? value : Boolean(soundOptions(next));
+      const volume = key === "soundVolume" ? clamp(value, 0, 100) / 100 : soundVolumeOf(next);
+      const custom = Math.abs(volume - DEFAULT_VOLUME) > 0.001;
+      if (on) next.sound = custom ? { volume } : true;
+      else if (custom) next.sound = { enabled: false, volume };
+      else delete next.sound;
     } else if (key === "width" || key === "height") {
       next[key] = Math.max(200, value);
     } else if (key === "title") {
@@ -1772,9 +1795,11 @@ function backgroundRgb(spec) {
 const VIDEO_FPS = 30;
 const VIDEO_LEAD = 0.8;
 const VIDEO_TYPES = [["video/mp4;codecs=avc1.640028", "mp4"], ["video/mp4;codecs=avc1", "mp4"], ["video/mp4", "mp4"], ["video/webm;codecs=vp9", "webm"], ["video/webm;codecs=vp8", "webm"], ["video/webm", "webm"]];
-function videoType() {
+// With sound: the same containers with an audio codec named.
+const VIDEO_AUDIO_TYPES = [["video/mp4;codecs=avc1.640028,mp4a.40.2", "mp4"], ["video/mp4;codecs=avc1,mp4a.40.2", "mp4"], ["video/mp4;codecs=avc1,opus", "mp4"], ["video/webm;codecs=vp9,opus", "webm"], ["video/webm;codecs=vp8,opus", "webm"]];
+function videoType(withAudio = false) {
   if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return null;
-  return VIDEO_TYPES.find(([type]) => MediaRecorder.isTypeSupported(type)) || null;
+  return (withAudio ? VIDEO_AUDIO_TYPES : VIDEO_TYPES).find(([type]) => MediaRecorder.isTypeSupported(type)) || null;
 }
 const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, Math.max(0, ms)));
 function svgImage(markup) {
@@ -1841,13 +1866,37 @@ async function animatedSheet(spec, format, longSide, { read = false } = {}) {
   return { w, h, seconds, canvas, context, drawAt, dispose: () => holder.remove() };
 }
 
+/** The volume of a document's sound, on or off (0 to 1). */
+function soundVolumeOf(spec) {
+  const value = spec && spec.sound;
+  return value && typeof value === "object" && value.volume !== undefined ? clamp(number(value.volume, DEFAULT_VOLUME), 0, 1) : DEFAULT_VOLUME;
+}
+/** An audio context whose output is a track of `stream`, for the video file. */
+function soundTrack(stream) {
+  const Context = window.AudioContext || window.webkitAudioContext;
+  if (!Context) return null;
+  const context = new Context();
+  if (!context.createMediaStreamDestination) {
+    context.close().catch(() => {});
+    return null;
+  }
+  context.resume().catch(() => {});
+  const destination = context.createMediaStreamDestination();
+  for (const track of destination.stream.getAudioTracks()) stream.addTrack(track);
+  return { context, destination };
+}
 async function videoBlob(spec, format, progress = () => {}) {
-  const type = videoType();
+  // With sound on, the motion sounds go into the file as its audio track
+  // (when the browser can record one; otherwise the video stays silent).
+  const timeline = soundTimeline(spec);
+  const sounded = timeline ? videoType(true) : null;
+  const type = sounded || videoType();
   if (!type) throw new Error("video");
   // The long side at 1920 px (Full HD).
   const sheet = await animatedSheet(spec, format, 1920);
   const { seconds, canvas, drawAt } = sheet;
   const stream = canvas.captureStream(VIDEO_FPS);
+  const audio = sounded ? soundTrack(stream) : null;
   const recorder = new MediaRecorder(stream, { mimeType: type[0], videoBitsPerSecond: 12e6 });
   const chunks = [];
   recorder.ondataavailable = (event) => { if (event.data && event.data.size) chunks.push(event.data); };
@@ -1865,6 +1914,7 @@ async function videoBlob(spec, format, progress = () => {}) {
       await wait(1000 / VIDEO_FPS);
     }
     const start = performance.now();
+    if (audio) sounds.play(timeline, { volume: timeline.volume, context: audio.context, destination: audio.destination, at: audio.context.currentTime });
     let second = -1;
     // Each frame shows the moment the recording has reached, so the video
     // keeps its real timing even when a slow machine draws fewer frames.
@@ -1886,6 +1936,7 @@ async function videoBlob(spec, format, progress = () => {}) {
   }
   await stopped;
   for (const track of stream.getTracks()) track.stop();
+  if (audio) audio.context.close().catch(() => {});
   return { blob: new Blob(chunks, { type: type[0].split(";")[0] }), extension: type[1] };
 }
 

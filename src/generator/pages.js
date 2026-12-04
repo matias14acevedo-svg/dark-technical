@@ -15,7 +15,7 @@ import { toNumber } from "../svg/utils.js";
 /** Fields shared by every sheet; they live on the document, never on a sheet. */
 export const documentKeys = ["title", "description", "lang", "fonts", "theme", "presentation"];
 /** Fields that belong to one sheet. */
-export const pageKeys = ["name", "width", "height", "motion", "nodes", "edges", "groups", "annotations", "legend", "slides"];
+export const pageKeys = ["name", "width", "height", "motion", "videoDuration", "nodes", "edges", "groups", "annotations", "legend", "slides"];
 
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const clone = (value) => JSON.parse(JSON.stringify(value));

@@ -28,6 +28,8 @@ import * as M from "../src/editor/model.js";
 import { getLang, labelOf, languages, nameOf, setLang, t, translatePage } from "./i18n.js";
 
 const STORAGE = "dark-technical-editor:spec";
+/** "1" when the person wants an empty canvas on every visit: nothing is kept after leaving. */
+const FRESH_STORE = "dark-technical-editor:fresh";
 const FORMAT_STORE = "dark-technical-editor:format";
 const SVG_NS = "http://www.w3.org/2000/svg";
 /** Announcement templates in examples/templates/<lang>/, each a 9:16 story and a 1:1 post. */
@@ -118,7 +120,28 @@ function loadFormat() {
   }
 }
 
-const history = M.createHistory(load() || M.emptySpec());
+function freshOn() {
+  try {
+    return window.localStorage.getItem(FRESH_STORE) === "1";
+  } catch (error) {
+    return false;
+  }
+}
+function forgetSaved() {
+  try {
+    window.localStorage.removeItem(STORAGE);
+  } catch (error) {
+    // Nothing stored, nothing to forget.
+  }
+}
+// An empty canvas on every visit: forget the last design before reading it,
+// and again when the page is left, so nothing stays in the browser.
+const freshStart = freshOn();
+if (freshStart) forgetSaved();
+window.addEventListener("pagehide", () => {
+  if (freshOn()) forgetSaved();
+});
+const history = M.createHistory(load() || (freshStart ? { ...M.emptySpec(), title: t("doc.untitled") } : M.emptySpec()));
 const ui = {
   selection: new Set(),
   edge: null,
@@ -328,10 +351,11 @@ function motionLength(spec) {
   let loops = false;
   for (const node of nodes) {
     const base = number(node.delay, sequence ? sequence.nodeDelay(node.id) : 0);
-    if (sequence || node.animate === "reveal") end = Math.max(end, base + 0.7);
+    const own = number(node.duration, 0) > 0 ? number(node.duration, 0) : null;
+    if (sequence || node.animate === "reveal") end = Math.max(end, base + (own ?? 0.7));
     if (node.textMotion) end = Math.max(end, base + textMotionDuration(node.label, node.textMotion));
     if (node.typing) end = Math.max(end, base + 5);
-    if (node.draw) end = Math.max(end, base + 1.8);
+    if (node.draw) end = Math.max(end, base + (own ?? 1.8));
     if (node.live) loops = true;
   }
   for (const edge of edges) {
@@ -480,6 +504,8 @@ function paletteHex(id) {
   return (own && own[id]) || (palette.find((item) => item.id === id) || {}).hex || id;
 }
 
+/** Node types whose text size can change (`textScale`). */
+const TEXT_SCALED = ["chart", "data-table", "matrix", "raci", "roster", "table", "window", "terminal"];
 function nodeFields(node) {
   const type = node.type || "rect";
   const typeOptions = nodeTypes.map((item) => [item, nameOf(item)]).sort((a, b) => a[1].localeCompare(b[1], getLang()));
@@ -570,6 +596,7 @@ function nodeFields(node) {
     fields.push([t("f.typing"), "typing", Boolean(node.typing), { type: "checkbox" }]);
   }
   if (type === "table") fields.push([t("f.rows"), "rows", M.formatDetails(node.rows), { type: "textarea", kind: "details" }]);
+  if (TEXT_SCALED.includes(type)) fields.push([t("f.textScale"), "textScale", Math.round(number(node.textScale, 1) * 100), { type: "number", min: 50, step: 10 }]);
   if (type === "block-arrow" || type === "line-arrow") {
     fields.push([t("f.direction"), "direction", node.direction || "right", { type: "select", options: options(shapeDirections, (value) => (value === "both" ? t("opt.both") : t(`opt.${value}`))) }]);
   }
@@ -577,7 +604,8 @@ function nodeFields(node) {
   fields.push(
     ["rule"],
     [t("f.reveal"), "animate", node.animate === "reveal", { type: "checkbox" }],
-    [t("f.delay"), "delay", number(node.delay, 0), { type: "number", min: 0, step: 0.1 }],
+    [t("f.delay"), "delay", number(node.delay, 0), { type: "number", half: true, min: 0, step: 0.1 }],
+    [t("f.duration"), "duration", node.duration ?? "", { type: "number", half: true, min: 0, step: 0.1, placeholder: t("opt.auto") }],
     ["rule"],
     [t("f.info"), "info", node.info || "", { type: "textarea" }],
     [t("f.details"), "details", M.formatDetails(node.details), { type: "textarea", kind: "details" }],
@@ -608,7 +636,10 @@ function inspectorModel() {
         [t("f.arrow"), "arrow", head.shape, { type: "select", half: true, options: arrowheadShapes.map((shape) => [shape, nameOf(`head-${shape}`, shape.replace(/-/g, " "))]) }],
         [t("f.arrowAt"), "arrowAt", head.at, { type: "select", half: true, options: [["end", t("opt.end")], ["start", t("opt.start")], ["both", t("opt.both")], ["none", t("opt.none")]] }],
         [t("f.motion"), "animate", edge.animate || "", { type: "select", options: [["", t("opt.none")], ...connectorMotions.map((motion) => [motion.id, nameOf(`motion-${motion.id}`, motion.label)])] }],
-        [t("f.delay"), "delay", number(edge.delay, 0), { type: "number", min: 0, step: 0.1 }],
+        [t("f.delay"), "delay", number(edge.delay, 0), { type: "number", half: true, min: 0, step: 0.1 }],
+        [t("f.duration"), "duration", edge.duration ?? "", { type: "number", half: true, min: 0, step: 0.1, placeholder: t("opt.auto") }],
+        [t("f.thickness"), "thickness", edge.thickness ?? "", { type: "number", half: true, min: 0.5, max: 12, step: 0.5, placeholder: edge.accent ? "2" : "1.6" }],
+        [t("f.textScale"), "textScale", Math.round(number(edge.textScale, 1) * 100), { type: "number", half: true, min: 50, step: 10 }],
         [t("f.fromPort"), "fromPort", edge.fromPort || "auto", { type: "select", options: edgePorts.map((port) => [port, port === "auto" ? t("opt.auto") : t(`opt.${port}`)]), half: true }],
         [t("f.toPort"), "toPort", edge.toPort || "auto", { type: "select", options: edgePorts.map((port) => [port, port === "auto" ? t("opt.auto") : t(`opt.${port}`)]), half: true }],
         [t("f.dashed"), "dashed", Boolean(edge.dashed), { type: "checkbox" }],
@@ -667,6 +698,7 @@ function inspectorModel() {
       [t("f.loop"), "loop", Boolean(presentation.loop), { type: "checkbox" }],
       [t("f.autoplay"), "autoplay", number(presentation.autoplay, 0), { type: "number", min: 0 }],
       [t("f.presentationAnimate"), "presentationAnimate", presentation.animate !== false, { type: "checkbox" }],
+      [t("f.videoDuration"), "videoDuration", spec.videoDuration ?? "", { type: "number", min: 0, step: 1, placeholder: t("f.videoAuto", { s: Math.round(Math.min(60, Math.max(3, motionLength(spec) + 1.2))) }) }],
       ["rule"],
       ["custom", "palette"],
     ],
@@ -714,6 +746,7 @@ function control(label, key, value, opts = {}) {
     if (opts.list) input.setAttribute("list", opts.list);
     if (opts.placeholder) input.placeholder = opts.placeholder;
     if (opts.min !== undefined) input.min = String(opts.min);
+    if (opts.max !== undefined) input.max = String(opts.max);
     if (opts.step !== undefined) input.step = String(opts.step);
   }
   input.value = String(value ?? "");
@@ -1221,6 +1254,8 @@ inspector.addEventListener("change", (event) => {
     if (key === "weight") value = Number(value) === 500 ? undefined : Number(value);
     if (key === "highlight") value = value >= 1 ? Math.round(value) - 1 : undefined;
     if (key === "delay" && !value) value = undefined;
+    if (key === "duration") value = value > 0 ? clamp(value, 0.1, 30) : undefined;
+    if (key === "textScale") value = value && Math.round(value) !== 100 ? clamp(value / 100, 0.5, 4) : undefined;
     if (key === "color" && value === "text") value = undefined;
     if (key === "tracking" && !value) value = undefined;
     if (["accent", "typing", "uppercase", "caption", "legend", "border"].includes(key) && !value) value = undefined;
@@ -1239,6 +1274,9 @@ inspector.addEventListener("change", (event) => {
     if (key === "fromPort" || key === "toPort") value = value === "auto" ? undefined : value;
     if ((key === "dashed" || key === "accent") && !value) value = undefined;
     if (key === "delay" && !value) value = undefined;
+    if (key === "duration") value = value > 0 ? Math.max(0.1, value) : undefined;
+    if (key === "textScale") value = value && Math.round(value) !== 100 ? clamp(value / 100, 0.5, 4) : undefined;
+    if (key === "thickness") value = value > 0 ? clamp(Math.round(value * 10) / 10, 0.5, 12) : undefined;
     return commit(M.updateEdge(spec, ui.edge, { [key]: value }));
   }
   if (scope === "diagram" && key === "sheetName") {
@@ -1263,6 +1301,9 @@ inspector.addEventListener("change", (event) => {
     } else if (key === "motion") {
       if (value) next.motion = "build";
       else delete next.motion;
+    } else if (key === "videoDuration") {
+      if (value >= 1) next.videoDuration = Math.min(120, Math.round(value));
+      else delete next.videoDuration;
     } else if (key === "width" || key === "height") {
       next[key] = Math.max(200, value);
     } else if (key === "title") {
@@ -1739,8 +1780,13 @@ function svgImage(markup) {
     image.src = url;
   }).finally(() => window.setTimeout(() => URL.revokeObjectURL(url), 0));
 }
-/** Seconds of video for a sheet: its animations, a short hold at the end, 3 to 60 s. */
-const videoSeconds = (spec) => Math.min(60, Math.max(3, motionLength(spec) + 1.2));
+/**
+ * Seconds of video and GIF for a sheet: the sheet's own `videoDuration` (1 to
+ * 120 s) when it has one, otherwise its animations and a short hold, 3 to 60 s.
+ */
+const videoSeconds = (spec) => (number(spec.videoDuration, 0) >= 1
+  ? Math.min(120, number(spec.videoDuration, 0))
+  : Math.min(60, Math.max(3, motionLength(spec) + 1.2)));
 /**
  * The sheet ready to be filmed: its exported SVG mounted out of sight with the
  * long side at `longSide` px (never more than twice the sheet; even sizes for
@@ -2145,6 +2191,13 @@ const actions = {
     target.append(el("p", "ed-menu__label", t("menu.templates")));
     const lang = getLang() === "es" ? "es" : "en";
     for (const id of TEMPLATES) target.append(item("9:16", t(`tpl.${id}`), { open: `templates/${lang}/${id}.json` }));
+    const check = el("label", "ed-check");
+    const box = el("input");
+    box.type = "checkbox";
+    box.checked = freshOn();
+    box.dataset.freshStart = "";
+    check.append(box, el("span", "", t("menu.fresh")));
+    target.append(el("hr", "ed-rule"), check, el("p", "ed-hint ed-hint--small ed-menu__note", t("menu.freshHint")));
   }),
   export: (button) => openMenu(button, (target) => {
     target.append(
@@ -2406,6 +2459,15 @@ document.addEventListener("click", (event) => {
 
 menu.addEventListener("change", (event) => {
   if (event.target.matches("[data-fit-content]")) ui.fitContent = event.target.checked;
+  if (event.target.matches("[data-fresh-start]")) {
+    try {
+      if (event.target.checked) window.localStorage.setItem(FRESH_STORE, "1");
+      else window.localStorage.removeItem(FRESH_STORE);
+    } catch (error) {
+      return toast(t("toast.freshBlocked"));
+    }
+    toast(t(event.target.checked ? "toast.freshOn" : "toast.freshOff"));
+  }
 });
 
 // Image files dropped on the canvas or pasted become image nodes.
@@ -2700,6 +2762,6 @@ const keepZoom = () => {
 };
 if (window.ResizeObserver) new ResizeObserver(keepZoom).observe(host);
 else window.addEventListener("resize", keepZoom);
-if (!load()) openExample(EXAMPLES[0]);
+if (!load() && !freshStart) openExample(EXAMPLES[0]);
 loadFileFonts();
 document.documentElement.setAttribute("data-editor", "ready");

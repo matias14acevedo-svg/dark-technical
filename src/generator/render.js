@@ -1,6 +1,6 @@
 import * as C from "../svg/index.js";
 import { getIcon } from "../svg/icons.js";
-import { clamp, escapeXml, imageSourcePattern, toNumber, uniquePrefix } from "../svg/utils.js";
+import { clamp, escapeXml, imageSourcePattern, scaleText, toNumber, uniquePrefix } from "../svg/utils.js";
 import { geometry, geometryIds, geometryInsets } from "../svg/geometry.js";
 import { caption, richText, textColors } from "../svg/text.js";
 import { fitToFormat } from "./formats.js";
@@ -163,13 +163,25 @@ function matrixValue(value) {
   return cell(value);
 }
 
+/** A node's `textScale` (1 = the component's own sizes), kept between 0.5 and 4. */
+/** Line width of a connection: its own `thickness` (0.5 to 12 px), else 2 for an accent and 1.6. */
+function edgeWidth(edge) {
+  const own = toNumber((edge.raw || edge).thickness, 0);
+  if (own > 0) return Math.min(12, Math.max(0.5, own));
+  return edge.accent ? 2 : 1.6;
+}
+
+const textScaleOf = (raw) => clamp(toNumber(raw && raw.textScale, 1) || 1, 0.5, 4);
+
 function chartCard(n) {
   const { x, y, width: w, height: h, raw } = n;
   const kind = raw.chart || "bar";
+  const k = textScaleOf(raw);
   const parts = [`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${C.theme.surface}" stroke="${n.accent ? C.theme.accent : C.theme.line}" stroke-width="1.5"/>`];
-  parts.push(C.text(x + 16, y + 24, n.label, { size: 12, weight: 600 }));
-  if (n.subtitle) parts.push(C.text(x + 16, y + 39, n.subtitle, { size: 9, fill: C.theme.lineStrong, family: "var(--dt-font-mono)" }));
-  const top = y + (n.subtitle ? 52 : 38);
+  parts.push(C.text(x + 16, y + 10 + 14 * k, n.label, { size: 12 * k, weight: 600 }));
+  if (n.subtitle) parts.push(C.text(x + 16, y + 10 + 29 * k, n.subtitle, { size: 9 * k, fill: C.theme.lineStrong, family: "var(--dt-font-mono)" }));
+  const top = y + (n.subtitle ? 14 + 38 * k : 14 + 24 * k);
+  const head = parts.length;
   const area = { x: x + 12, y: top, w: Math.max(40, w - 24), h: Math.max(30, y + h - top - 10) };
   const values = list(raw.values);
   const labels = list(raw.labels).map(cell);
@@ -214,7 +226,7 @@ function chartCard(n) {
       parts.push(C.barChart(area.x, area.y, flat, { width: area.w, height: area.h, labels, color: C.theme.accent }));
     }
   }
-  return `<g>${parts.join("")}</g>`;
+  return `<g>${parts.slice(0, head).join("")}${scaleText(parts.slice(head).join(""), k)}</g>`;
 }
 
 function iconNode(n) {
@@ -265,6 +277,7 @@ function illustrationNode(n, delay) {
     live: raw.live === true,
     ports: Array.isArray(raw.ports) ? raw.ports : null,
     delay,
+    ...(toNumber(raw.duration, 0) > 0 ? { duration: toNumber(raw.duration, 0) } : {}),
   });
   // A transparent box so a click inside the open line art still picks the node.
   const hit = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent" stroke="none"/>`;
@@ -275,13 +288,14 @@ function tableNode(n) {
   const { x, y, width: w, height: h, raw } = n;
   const columns = list(raw.columns).map(cell);
   const data = list(raw.data).map((row) => list(row));
-  const header = 34;
+  const textScale = textScaleOf(raw);
+  const header = Math.max(34, Math.round(22 + 12 * textScale));
   const rowHeight = (count) => Math.max(20, (h - header) / Math.max(1, count));
   switch (n.type) {
     case "data-table":
-      return C.dataTable(x, y, columns, data.map((row) => row.map(cell)), { width: w, headerHeight: header, rowHeight: rowHeight(data.length) });
+      return scaleText(C.dataTable(x, y, columns, data.map((row) => row.map(cell)), { width: w, headerHeight: header, rowHeight: rowHeight(data.length) }), textScale);
     case "matrix":
-      return C.matrixTable(x, y, {
+      return scaleText(C.matrixTable(x, y, {
         columns: columns.slice(1),
         corner: columns[0] || "",
         rows: data.map((row) => ({ label: cell(row[0]), cells: row.slice(1).map(matrixValue) })),
@@ -290,9 +304,10 @@ function tableNode(n) {
         rowHeight: rowHeight(data.length),
         highlight: Number.isInteger(raw.highlight) ? raw.highlight : null,
         accent: n.accent,
-      });
+        textScale,
+      }), textScale);
     case "raci":
-      return C.raciMatrix(x, y, {
+      return scaleText(C.raciMatrix(x, y, {
         roles: columns.slice(1),
         corner: columns[0] || "Activity",
         tasks: data.map((row) => ({ label: cell(row[0]), assign: row.slice(1).map(cell) })),
@@ -301,11 +316,12 @@ function tableNode(n) {
         rowHeight: rowHeight(data.length) - (raw.legend ? 26 / Math.max(1, data.length) : 0),
         legend: Boolean(raw.legend),
         accent: n.accent,
-      });
+        textScale,
+      }), textScale);
     default: {
       const people = list(raw.people).filter((person) => person && typeof person === "object");
       const shown = ["role", "team", "location"].filter((key) => people.some((person) => person[key]));
-      return C.rosterTable(x, y, people, { width: w, headerHeight: header, rowHeight: rowHeight(people.length), columns: shown.length ? shown : ["role"], accent: n.accent });
+      return scaleText(C.rosterTable(x, y, people, { width: w, headerHeight: header, rowHeight: rowHeight(people.length), columns: shown.length ? shown : ["role"], accent: n.accent, textScale }), textScale);
     }
   }
 }
@@ -362,7 +378,7 @@ function nodeMarkup(n, { delay = 0 } = {}) {
         icon: n.icon,
         accent: n.accent,
         content: n.subtitle
-          ? C.text(area.x + area.width / 2, area.y + area.height / 2 + 4, n.subtitle, { size: 11, fill: C.theme.lineStrong, family: "var(--dt-font-mono)", anchor: "middle" })
+          ? scaleText(C.text(area.x + area.width / 2, area.y + area.height / 2 + 4, n.subtitle, { size: 11, fill: C.theme.lineStrong, family: "var(--dt-font-mono)", anchor: "middle" }), textScaleOf(n.raw))
           : "",
       });
     }
@@ -377,14 +393,21 @@ function nodeMarkup(n, { delay = 0 } = {}) {
         ...(n.speed === null ? {} : { speed: n.speed }),
         ...(n.prompt === null ? {} : { prompt: n.prompt }),
         ...(n.icon ? { icon: n.icon } : {}),
+        // The terminal lays out its lines for its font size, so it scales natively.
+        ...(textScaleOf(n.raw) !== 1 ? { fontSize: Number((12 * textScaleOf(n.raw)).toFixed(2)) } : {}),
       });
-    case "table":
-      return C.keyValueTable(x, y, n.rows, {
+    case "table": {
+      const textScale = textScaleOf(n.raw);
+      const header = Math.max(34, Math.round(22 + 12 * textScale));
+      return scaleText(C.keyValueTable(x, y, n.rows, {
         width: w,
         title: n.label,
         accent: n.accent,
-        rowHeight: n.rows.length ? Math.max(18, (h - 34) / n.rows.length) : 28,
-      });
+        headerHeight: header,
+        textScale,
+        rowHeight: n.rows.length ? Math.max(18, (h - header) / n.rows.length) : 28,
+      }), textScale);
+    }
     case "decision":
       return C.decision(x + w / 2, y + h / 2, w, h, n.label, {
         stroke: n.accent === false ? C.theme.line : C.theme.accent,
@@ -548,13 +571,14 @@ export function renderDiagram(spec = {}, { fontFace = "", interactive = false, f
       label: edge.label || null,
       dash: edge.dashed ? "5 5" : null,
       color: edge.color || (edge.accent ? C.theme.accent : C.theme.lineStrong),
-      width: edge.accent ? 2 : 1.6,
+      width: edgeWidth(edge),
       arrow: edge.arrow ?? true,
       // An explicit `animate` wins; `false` keeps one edge static in a build.
       animate: edge.animate || (sequence && edge.animate !== false ? "draw" : null),
       duration: edge.duration ?? (sequence && !edge.animate ? sequence.edgeDuration : null),
       delay: edge.delay ?? (sequence && !edge.animate ? sequence.edgeDelay(edge) : null),
       labelPosition: edge.labelPosition || null,
+      labelScale: textScaleOf(edge),
     }));
   }).join("");
 
@@ -588,7 +612,9 @@ export function renderDiagram(spec = {}, { fontFace = "", interactive = false, f
     const animated = sequence || node.animate === "reveal";
     const delay = animated ? node.delay ?? (sequence ? sequence.nodeDelay(node.id) : 0) : node.delay ?? 0;
     const markup = nodeMarkup(node, { delay });
-    return wrap("node", `data-node="${escapeXml(node.id)}"`, animated ? C.reveal(markup, { delay }) : markup);
+    const own = toNumber((node.raw || node).duration, 0);
+    const duration = own > 0 ? own : null;
+    return wrap("node", `data-node="${escapeXml(node.id)}"`, animated ? C.reveal(markup, { delay, duration }) : markup);
   }).join("");
 
   const content = (sheets ? sheetMarkup(sheets) : "") + groupMarkup + edgeMarkup + nodesMarkup + annotationMarkup + legend;

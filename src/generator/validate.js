@@ -53,10 +53,11 @@ function fail(errors, path, message) {
   errors.push(`${path}: ${message}`);
 }
 
-function checkOptionalNumber(value, path, errors, { min = -Infinity } = {}) {
+function checkOptionalNumber(value, path, errors, { min = -Infinity, max = Infinity } = {}) {
   if (value === undefined) return;
   if (!isNumber(value)) return fail(errors, path, "must be a finite number");
   if (value < min) fail(errors, path, `must be >= ${min}`);
+  if (value > max) fail(errors, path, `must be <= ${max}`);
 }
 
 function checkOptionalString(value, path, errors) {
@@ -301,6 +302,7 @@ function validateSheet(spec) {
   checkOptionalString(spec.lang, "lang", errors);
   checkOptionalNumber(spec.width, "width", errors, { min: 1 });
   checkOptionalNumber(spec.height, "height", errors, { min: 1 });
+  checkOptionalNumber(spec.videoDuration, "videoDuration", errors, { min: 1, max: 120 });
   if (spec.fonts !== undefined && spec.fonts !== null) {
     if (!isObject(spec.fonts)) {
       fail(errors, "fonts", "must be an object");
@@ -380,6 +382,8 @@ function validateSheet(spec) {
         checkEnum(node.animate, `${at}.animate`, errors, nodeAnimations);
       }
       checkOptionalNumber(node.delay, `${at}.delay`, errors, { min: 0 });
+      checkOptionalNumber(node.duration, `${at}.duration`, errors, { min: 0.1, max: 30 });
+      checkOptionalNumber(node.textScale, `${at}.textScale`, errors, { min: 0.5, max: 4 });
       checkContent(node, at, errors);
       checkInfo(node, at, errors);
       checkRows(node.details, `${at}.details`, errors);
@@ -415,6 +419,8 @@ function validateSheet(spec) {
         }
         checkOptionalNumber(edge.delay, `${at}.delay`, errors, { min: 0 });
         checkOptionalNumber(edge.duration, `${at}.duration`, errors, { min: 0.1 });
+        checkOptionalNumber(edge.textScale, `${at}.textScale`, errors, { min: 0.5, max: 4 });
+        checkOptionalNumber(edge.thickness, `${at}.thickness`, errors, { min: 0.5, max: 12 });
         if (edge.points !== undefined) {
           if (!Array.isArray(edge.points) || edge.points.length < 2) {
             fail(errors, `${at}.points`, "must contain at least two [x, y] points");

@@ -13,6 +13,9 @@ function fit(value, width, size) {
   return characters.length > max ? `${characters.slice(0, max - 1).join("")}…` : label;
 }
 
+/** Truncation for text drawn `scale` times its size (see `textScale` in render.js). */
+const fitter = (scale) => (value, width, size) => fit(value, width, size * (Number(scale) > 0 ? Number(scale) : 1));
+
 /** Card, raised header band and outline shared by every table. */
 function frame(x, y, width, height, headerHeight, { accent = false } = {}) {
   const color = accent ? theme.accent : theme.line;
@@ -65,8 +68,10 @@ export function matrixTable(x, y, {
   corner = "",
   highlight = null,
   accent = false,
+  textScale = 1,
 } = {}) {
   if (!Array.isArray(columns) || !columns.length || !Array.isArray(rows)) return "";
+  const fitText = fitter(textScale);
   const first = labelWidth ?? Math.round(width * 0.36);
   const cell = (width - first) / columns.length;
   const height = tableHeight(rows.length, { rowHeight, headerHeight });
@@ -78,13 +83,13 @@ export function matrixTable(x, y, {
   }
   if (corner) parts.push(headerLabel(x + 14, y + headerHeight / 2 + 3.5, corner));
   columns.forEach((column, index) => {
-    parts.push(headerLabel(x + first + index * cell + cell / 2, y + headerHeight / 2 + 3.5, fit(column, cell - 8, 9), "middle"));
+    parts.push(headerLabel(x + first + index * cell + cell / 2, y + headerHeight / 2 + 3.5, fitText(column, cell - 8, 9), "middle"));
   });
   rows.forEach((row, rowIndex) => {
     const top = y + headerHeight + rowIndex * rowHeight;
     const middle = top + rowHeight / 2;
     if (rowIndex > 0) parts.push(divider(x, top, width));
-    parts.push(text(x + 14, round(middle + 4), fit(row.label, first - 22, 11), { size: 11, weight: 600 }));
+    parts.push(text(x + 14, round(middle + 4), fitText(row.label, first - 22, 11), { size: 11, weight: 600 }));
     (row.cells || []).slice(0, columns.length).forEach((value, index) => {
       parts.push(matrixMark(x + first + index * cell + cell / 2, middle, value));
     });
@@ -128,21 +133,23 @@ export function raciMatrix(x, y, {
   corner = "Activity",
   legend = false,
   accent = false,
+  textScale = 1,
 } = {}) {
   if (!Array.isArray(roles) || !roles.length || !Array.isArray(tasks)) return "";
+  const fitText = fitter(textScale);
   const first = labelWidth ?? Math.round(width * 0.38);
   const cell = (width - first) / roles.length;
   const height = tableHeight(tasks.length, { rowHeight, headerHeight });
   const parts = [frame(x, y, width, height, headerHeight, { accent })];
   parts.push(headerLabel(x + 14, y + headerHeight / 2 + 3.5, corner));
   roles.forEach((role, index) => {
-    parts.push(headerLabel(x + first + index * cell + cell / 2, y + headerHeight / 2 + 3.5, fit(role, cell - 8, 9), "middle"));
+    parts.push(headerLabel(x + first + index * cell + cell / 2, y + headerHeight / 2 + 3.5, fitText(role, cell - 8, 9), "middle"));
   });
   tasks.forEach((task, rowIndex) => {
     const top = y + headerHeight + rowIndex * rowHeight;
     const middle = top + rowHeight / 2;
     if (rowIndex > 0) parts.push(divider(x, top, width));
-    parts.push(text(x + 14, round(middle + 4), fit(task.label, first - 22, 11), { size: 11, weight: 600 }));
+    parts.push(text(x + 14, round(middle + 4), fitText(task.label, first - 22, 11), { size: 11, weight: 600 }));
     roles.forEach((_, index) => {
       parts.push(raciChip(x + first + index * cell + cell / 2, middle, (task.assign || [])[index]));
     });
@@ -169,22 +176,24 @@ export function keyValueTable(x, y, rows = [], {
   rowHeight = 28,
   headerHeight = 34,
   accent = false,
+  textScale = 1,
 } = {}) {
   if (!Array.isArray(rows)) return "";
+  const fitText = fitter(textScale);
   const header = title ? headerHeight : 0;
   const first = labelWidth ?? Math.round(width * 0.4);
   const height = header + rows.length * rowHeight;
   const parts = [frame(x, y, width, height, header, { accent })];
   if (title) {
     parts.push(`<circle cx="${x + 14}" cy="${y + header / 2}" r="3" fill="${accent ? theme.accent : theme.lineStrong}"/>`);
-    parts.push(text(x + 24, round(y + header / 2 + 4), fit(String(title).toUpperCase(), width - 40, 11), { size: 11, weight: 600, family: mono, "letter-spacing": "0.08em" }));
+    parts.push(text(x + 24, round(y + header / 2 + 4), fitText(String(title).toUpperCase(), width - 40, 11), { size: 11, weight: 600, family: mono, "letter-spacing": "0.08em" }));
   }
   rows.forEach((row, index) => {
     const item = Array.isArray(row) ? { key: row[0], value: row[1] } : row || {};
     const top = y + header + index * rowHeight;
     if (index > 0) parts.push(divider(x, top, width));
-    parts.push(text(x + 14, round(top + rowHeight / 2 + 3.5), fit(String(item.key ?? "").toUpperCase(), first - 20, 9), { size: 9, fill: theme.lineStrong, family: mono, "letter-spacing": "0.08em" }));
-    parts.push(text(x + first, round(top + rowHeight / 2 + 4), fit(item.value, width - first - 14, 11), { size: 11, weight: 600, fill: item.accent ? theme.accent : theme.text }));
+    parts.push(text(x + 14, round(top + rowHeight / 2 + 3.5), fitText(String(item.key ?? "").toUpperCase(), first - 20, 9), { size: 9, fill: theme.lineStrong, family: mono, "letter-spacing": "0.08em" }));
+    parts.push(text(x + first, round(top + rowHeight / 2 + 4), fitText(item.value, width - first - 14, 11), { size: 11, weight: 600, fill: item.accent ? theme.accent : theme.text }));
   });
   return `<g>${parts.join("")}</g>`;
 }
@@ -207,8 +216,10 @@ export function rosterTable(x, y, people = [], {
   rowHeight = 36,
   headerHeight = 34,
   accent = false,
+  textScale = 1,
 } = {}) {
   if (!Array.isArray(people)) return "";
+  const fitText = fitter(textScale);
   const labels = { role: "Role", team: "Team", location: "Location" };
   const shown = columns.filter((column) => labels[column]);
   const statusWidth = 44;
@@ -226,9 +237,9 @@ export function rosterTable(x, y, people = [], {
     if (index > 0) parts.push(divider(x, top, width));
     parts.push(`<circle cx="${x + 24}" cy="${round(middle)}" r="10" fill="${theme.surfaceRaised}" stroke="${person.lead ? theme.accent : theme.line}" stroke-width="1.2"/>`);
     parts.push(text(x + 24, round(middle + 3), initials(person.name), { size: 8, fill: theme.text, family: mono, anchor: "middle", weight: 600 }));
-    parts.push(text(x + 42, round(middle + 4), fit(person.name, nameWidth - 50, 11), { size: 11, weight: 600 }));
+    parts.push(text(x + 42, round(middle + 4), fitText(person.name, nameWidth - 50, 11), { size: 11, weight: 600 }));
     shown.forEach((column, columnIndex) => {
-      parts.push(text(round(x + nameWidth + columnIndex * cell), round(middle + 3.5), fit(person[column], cell - 10, 10), { size: 10, fill: theme.lineStrong, family: columnIndex === 0 ? "var(--dt-font-body)" : mono }));
+      parts.push(text(round(x + nameWidth + columnIndex * cell), round(middle + 3.5), fitText(person[column], cell - 10, 10), { size: 10, fill: theme.lineStrong, family: columnIndex === 0 ? "var(--dt-font-body)" : mono }));
     });
     const dotX = x + width - statusWidth / 2;
     parts.push(person.status === "active"

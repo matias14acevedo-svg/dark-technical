@@ -22,6 +22,28 @@ export function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
 
+/**
+ * Draws every text in `markup` `scale` times its size, keeping its anchor and
+ * the middle of its line where they were: tables, charts and windows lay out
+ * their text for one size, and this lets a node ask for larger or smaller
+ * letters without changing its layout. Line steps (tspan dy) follow the scale.
+ */
+export function scaleText(markup, scale) {
+  const k = Number(scale);
+  if (!Number.isFinite(k) || k <= 0 || Math.abs(k - 1) < 0.001) return markup;
+  const fixed = (value) => Number(value.toFixed(2));
+  return String(markup).replace(/<(text|tspan)\b([^>]*)>/g, (tag, name, attrs) => {
+    const size = Number((attrs.match(/\sfont-size="(-?[\d.]+)"/) || [])[1]);
+    let next = attrs;
+    if (size > 0) {
+      next = next.replace(/\sfont-size="(-?[\d.]+)"/, ` font-size="${fixed(size * k)}"`);
+      if (name === "text") next = next.replace(/\sy="(-?[\d.]+)"/, (_, y) => ` y="${fixed(Number(y) + size * 0.35 * (k - 1))}"`);
+    }
+    next = next.replace(/\sdy="(-?[\d.]+)"/, (_, dy) => ` dy="${fixed(Number(dy) * k)}"`);
+    return `<${name}${next}>`;
+  });
+}
+
 export function toNumber(value, fallback = 0) {
   const number = Number(value);
   return Number.isFinite(number) ? number : fallback;

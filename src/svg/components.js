@@ -212,13 +212,53 @@ function resolveArrowheads(arrow) {
   return { start: null, end: "triangle" };
 }
 
-function markerFor(color, shape = "triangle", tone = null) {
-  if (shape === false || shape === null) return null;
-  const normalized = arrowheadShapes.includes(shape) ? shape : "triangle";
-  return markerId(normalized, tone || markerTone(color));
+/**
+ * How much an arrowhead grows for a line of this width: 1 up to the usual
+ * 2 px, then in proportion (6 px: 3 times), in quarter steps so similar lines share a marker.
+ */
+/**
+ * Head units a thick line stops short of its endpoint, so its round end stays
+ * inside the head instead of showing past the tip.
+ */
+const HEAD_INSET = 2.5;
+
+/** Pulls the first and last points of a line back along their segments. */
+function trimEnds(points, start, end) {
+  const out = points.map((point) => [toNumber(point[0]), toNumber(point[1])]);
+  const pull = (from, toward, by) => {
+    const dx = toward[0] - from[0];
+    const dy = toward[1] - from[1];
+    const length = Math.hypot(dx, dy);
+    if (!by || length <= by * 1.5) return from;
+    return [Number((from[0] + (dx / length) * by).toFixed(2)), Number((from[1] + (dy / length) * by).toFixed(2))];
+  };
+  const last = out.length - 1;
+  out[0] = pull(out[0], out[1], start);
+  out[last] = pull(out[last], out[last - 1], end);
+  return out;
 }
 
-function parseMarkerId(id) {
+export function headScale(width) {
+  const value = toNumber(width, 1.6);
+  return value > 2 ? Math.min(6, Math.round((value / 2) * 4) / 4) : 1;
+}
+
+function markerFor(color, shape = "triangle", tone = null, scale = 1) {
+  if (shape === false || shape === null) return null;
+  const normalized = arrowheadShapes.includes(shape) ? shape : "triangle";
+  const id = markerId(normalized, tone || markerTone(color));
+  // A larger head for a thicker line: "-x250" is 2.5 times the usual size.
+  return scale > 1 ? `${id}-x${Math.round(scale * 100)}` : id;
+}
+
+function parseMarkerId(full) {
+  const sized = /-x(\d+)$/.exec(full);
+  const scale = sized ? Math.min(6, Math.max(1, Number(sized[1]) / 100)) : 1;
+  const parsed = parseMarkerName(sized ? full.slice(0, sized.index) : full);
+  return parsed ? { ...parsed, scale } : null;
+}
+
+function parseMarkerName(id) {
   if (id === "dt-arrow") return { shape: "triangle", tone: "base" };
   if (id.startsWith("dt-arrow-")) {
     const tone = id.slice("dt-arrow-".length);
@@ -241,12 +281,18 @@ function markerDef(id, prefix, colors = markerColors) {
   const geometry = arrowheadGeometry[parsed.shape];
   const color = colors[parsed.tone] || markerColors[parsed.tone];
   const paths = headParts(geometry).map((part) => `<path d="${part.d}" ${headPaint(part, color, colors.hollow || hollowFill)}/>`).join("");
-  return `<marker id="${prefix}-${id.replace(/^dt-/, "")}" markerWidth="${geometry.width || 10}" markerHeight="10" refX="${geometry.refX}" refY="${geometry.refY}" orient="auto-start-reverse" markerUnits="userSpaceOnUse">${paths}</marker>`;
+  const width = geometry.width || 10;
+  // A sized head keeps its drawing and scales through the viewBox.
+  const box = parsed.scale > 1
+    ? ` viewBox="0 0 ${width} 10" markerWidth="${Number((width * parsed.scale).toFixed(2))}" markerHeight="${Number((10 * parsed.scale).toFixed(2))}"`
+    : ` markerWidth="${width}" markerHeight="10"`;
+  return `<marker id="${prefix}-${id.replace(/^dt-/, "")}"${box} refX="${parsed.scale > 1 ? geometry.refX - HEAD_INSET : geometry.refX}" refY="${geometry.refY}" orient="auto-start-reverse" markerUnits="userSpaceOnUse">${paths}</marker>`;
 }
 
-function headMarkup(shape, point, angle, color, timing = null) {
+function headMarkup(shape, point, angle, color, timing = null, scale = 1) {
   const geometry = arrowheadGeometry[shape] || arrowheadGeometry.triangle;
-  const transform = `translate(${toNumber(point[0])} ${toNumber(point[1])}) rotate(${angle.toFixed(2)}) translate(${-geometry.refX} ${-geometry.refY})`;
+  const sized = scale > 1 ? ` scale(${scale})` : "";
+  const transform = `translate(${toNumber(point[0])} ${toNumber(point[1])}) rotate(${angle.toFixed(2)})${sized} translate(${-geometry.refX} ${-geometry.refY})`;
   const style = timing ? ` style="${timing}"` : "";
   const parts = headParts(geometry);
   if (parts.length === 1) {
@@ -516,17 +562,23 @@ export function connector(points, {
   nodeRadius = 5,
   duration = null,
   delay = null,
+  labelScale = 1,
 } = {}) {
   if (!Array.isArray(points) || points.length < 2) return "";
-  const polyline = points.map((point) => `${toNumber(point[0])},${toNumber(point[1])}`).join(" ");
-  const motion = animate === true ? "flow" : connectorMotions.some((item) => item.id === animate) ? animate : null;
+  const labelSize = Number((10 * (Number(labelScale) > 0 ? Number(labelScale) : 1)).toFixed(2));
   const heads = resolveArrowheads(arrow);
+  const headSize = headScale(width);
+  // A thick line ends inside its larger head; the head keeps the endpoint.
+  const inset = headSize > 1 ? HEAD_INSET * headSize : 0;
+  const drawn = inset ? trimEnds(points, heads.start ? inset : 0, heads.end ? inset : 0) : points;
+  const polyline = drawn.map((point) => `${toNumber(point[0])},${toNumber(point[1])}`).join(" ");
+  const motion = animate === true ? "flow" : connectorMotions.some((item) => item.id === animate) ? animate : null;
   const timing = motion ? motionTiming({ duration, delay }) : null;
   const timingAttr = timing ? ` style="${timing}"` : "";
   const markerAttrs = {};
   if (motion !== "draw") {
-    if (heads.start) markerAttrs["marker-start"] = `url(#${markerFor(color, heads.start, heads.tone)})`;
-    if (heads.end) markerAttrs["marker-end"] = `url(#${markerFor(color, heads.end, heads.tone)})`;
+    if (heads.start) markerAttrs["marker-start"] = `url(#${markerFor(color, heads.start, heads.tone, headSize)})`;
+    if (heads.end) markerAttrs["marker-end"] = `url(#${markerFor(color, heads.end, heads.tone, headSize)})`;
   }
   const motionDash = motion === "dash" && !dash ? "9 9" : dash;
   const dashAttrs = motionDash ? { "stroke-dasharray": motionDash } : {};
@@ -557,8 +609,8 @@ export function connector(points, {
     const startAngle = (Math.atan2(first[1] - second[1], first[0] - second[0]) * 180) / Math.PI;
     const endAngle = (Math.atan2(last[1] - previous[1], last[0] - previous[0]) * 180) / Math.PI;
     motionMarkup = [
-      heads.start ? headMarkup(heads.start, first, startAngle, color, timing) : "",
-      heads.end ? headMarkup(heads.end, last, endAngle, color, timing) : "",
+      heads.start ? headMarkup(heads.start, first, startAngle, color, timing, headSize) : "",
+      heads.end ? headMarkup(heads.end, last, endAngle, color, timing, headSize) : "",
     ].join("");
   }
   const nodeMarkup = (nodes || motion === "node")
@@ -582,8 +634,8 @@ export function connector(points, {
       }
       position = [(best[0][0] + best[1][0]) / 2, (best[0][1] + best[1][1]) / 2];
     }
-    labelMarkup = text(position[0] + (offset.dx ?? 0), position[1] + (offset.dy ?? -8), label, {
-      size: 10,
+    labelMarkup = text(position[0] + (offset.dx ?? 0), position[1] + (offset.dy ?? -(Math.max(8, labelSize * 0.8) + Math.max(0, toNumber(width) - 2) / 2)), label, {
+      size: labelSize,
       fill: theme.textMuted,
       family: "var(--dt-font-mono)",
       anchor: offset.anchor || "middle",
@@ -694,7 +746,8 @@ export const motionStyles = `
   @keyframes dt-draw {
     0% { stroke-dashoffset: 100; opacity: 0; }
     7% { opacity: 1; }
-    100% { stroke-dashoffset: 0; opacity: 1; }
+    99.9% { stroke-dasharray: 100; stroke-dashoffset: 0; }
+    100% { stroke-dasharray: none; stroke-dashoffset: 0; opacity: 1; }
   }
   @keyframes dt-dash { to { stroke-dashoffset: -18; } }
   @keyframes dt-draw-head {
@@ -830,7 +883,7 @@ export function svg(content, {
   const own = cleanTheme(custom);
   const markerPaint = own ? { ...markerColors, base: own.lineStrong || markerColors.base, accent: own.accent || markerColors.accent, muted: own.line || markerColors.muted, hollow: own.canvas || hollowFill } : markerColors;
   const source = String(content);
-  const markerPattern = /url\(#(dt-(?:arrow|head)[a-z-]*)\)/g;
+  const markerPattern = /url\(#(dt-(?:arrow|head)[a-z0-9-]*)\)/g;
   const markerIds = [...new Set([...source.matchAll(markerPattern)].map((match) => match[1]))];
   const scoped = source.replace(markerPattern, (_, id) => `url(#${prefix}-${id.replace(/^dt-/, "")})`);
   const markerDefs = markerIds.map((id) => markerDef(id, prefix, markerPaint)).join("");

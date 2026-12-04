@@ -83,7 +83,8 @@ npm run generate -- examples/content-kit.json --svg --format all
 - `os` (window and terminal nodes): `macos` or `windows`.
 - `lines`, `typing`, `speed`, `prompt` (terminal nodes): see `references/windows.md`.
 - `direction` (block-arrow nodes): `right`, `left`, `up`, `down`, `both`. `side` (bracket nodes): `left`, `right`.
-- `animate`: `"reveal"` for a one-shot entrance; `delay` in seconds.
+- `animate`: `"reveal"` for a one-shot entrance; `delay` in seconds; `duration` (0.1 to 30 s) sets how long the entrance, or an illustration's tracing (`draw`), lasts.
+- `textScale` (chart, data-table, matrix, raci, roster, table, window and terminal nodes): the size of their text as a factor of the designed sizes, 0.5 to 4 (1.5 = half again larger). Lines, rows and cells keep their place; a terminal lays its lines out again for the new size. Widen the node when larger text gets cut with an ellipsis.
 - `status`: `active`, `warning`, `error` (service nodes).
 - `kind`: `api`, `worker`, `gateway`, `queue`, `auth`, `cache`, `database`, `monitoring`, `service` (service icon defaults).
 
@@ -160,6 +161,8 @@ Connectors end on the outline of slanted and curved shapes (`parallelogram`, `tr
 - `arrow`: `true` (default triangle), `false` for undirected links, a shape string, `{ shape, at }`, or `{ start, end }` for different heads at each end.
 - `animate`: `flow`, `draw`, `dash`, `node`, `pulse` or `travel`. Optional; see `connectors.md` for when motion is justified.
 - `delay` / `duration`: seconds, for an animated edge.
+- `textScale`: the label's size as a factor of 10 px, 0.5 to 4.
+- `thickness`: line width in px, 0.5 to 12 (default 1.6, or 2 with `accent`). Arrowheads grow with lines thicker than 2 px (6 px: three times the usual size), and the label moves up to clear the line.
 - `points`: explicit orthogonal polyline; bypasses routing.
 - `color`: explicit CSS colour or token.
 
@@ -325,8 +328,9 @@ A document can hold several independent sheets, each with its own canvas, size, 
 | Level | Fields |
 |---|---|
 | Document | `title`, `description`, `lang`, `fonts`, `presentation`, `pages` |
-| Sheet | `name`, `width`, `height`, `motion`, `nodes`, `edges`, `groups`, `annotations`, `legend`, `slides` |
+| Sheet | `name`, `width`, `height`, `motion`, `videoDuration`, `nodes`, `edges`, `groups`, `annotations`, `legend`, `slides` |
 
+- `videoDuration` (1 to 120 s) fixes how long the editor's video and GIF export of that sheet last; without it the length follows the animations (3 to 60 s).
 - Use `pages` or top-level `nodes`, never both. A shared field on a sheet, or a sheet field on the document, is a validation error. Errors carry the sheet: `pages[1].nodes[0].label: is required`.
 - Node ids only need to be unique within their sheet; edges and slide focus refer to the same sheet.
 - `pageSpec(doc, index)` from `src/generator/pages.js` gives one sheet as an ordinary specification: render, validate or export it like any spec.

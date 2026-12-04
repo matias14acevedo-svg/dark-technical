@@ -37,6 +37,12 @@
     "motion": {
       "$ref": "#/$defs/motion"
     },
+    "videoDuration": {
+      "description": "Seconds of video and GIF for this sheet. Without it the length follows the animations (3 to 60 s).",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 120
+    },
     "nodes": {
       "type": "array",
       "minItems": 1,
@@ -308,6 +314,18 @@
         "delay": {
           "type": "number",
           "minimum": 0
+        },
+        "duration": {
+          "description": "Seconds the node's animation lasts: the reveal, an illustration's tracing. Defaults to the animation's own length.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 30
+        },
+        "textScale": {
+          "description": "Size of the text inside a chart, table, roster, key-value table, window or terminal, as a factor of its own sizes (1 = as designed, 1.5 = half again larger).",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 4
         },
         "info": {
           "description": "Plain text shown when the reader hovers or selects this node in the interactive HTML export.",
@@ -878,6 +896,12 @@
         "accent": {
           "type": "boolean"
         },
+        "thickness": {
+          "description": "Line width in pixels, 0.5 to 12. Arrowheads grow with lines thicker than 2 px. Defaults to 1.6, or 2 for an accent.",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 12
+        },
         "dashed": {
           "type": "boolean"
         },
@@ -903,6 +927,12 @@
         "duration": {
           "type": "number",
           "minimum": 0.1
+        },
+        "textScale": {
+          "description": "Size of the connector's label as a factor of its own size (1 = 10 px).",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 4
         },
         "color": {
           "type": "string"
@@ -1474,6 +1504,12 @@
         },
         "motion": {
           "$ref": "#/$defs/motion"
+        },
+        "videoDuration": {
+          "description": "Seconds of video and GIF for this sheet. Without it the length follows the animations (3 to 60 s).",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 120
         },
         "nodes": {
           "type": "array",

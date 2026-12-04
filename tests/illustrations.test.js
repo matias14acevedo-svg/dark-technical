@@ -12,7 +12,7 @@ import * as M from "../src/editor/model.js";
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
 
 test("illustration catalogue covers computers, components, network and energy", () => {
-  assert.deepEqual(illustrationCategories.map((category) => category.id), ["computers", "components", "network", "energy", "security", "people", "apps"]);
+  assert.deepEqual(illustrationCategories.map((category) => category.id), ["computers", "components", "network", "energy", "security", "people", "apps", "tiles"]);
   for (const name of [
     "monitor", "pc-tower", "laptop", "laptop-slim", "cpu", "cpu-square", "gpu", "gpu-dual", "ram", "motherboard",
     "hdd", "ssd", "nvme", "psu", "router", "server-rack", "satellite-dish", "satellite", "building", "datacenter",
@@ -195,7 +195,7 @@ test("security, people, office apps and network gear join the catalogue", async 
   for (const kind of ["turn", "wink", "wiggle", "scan"]) assert.match(artMotionStyles, new RegExp(`\.dt-anim-art-${kind} \{ animation:`), kind);
   assert.match(artMotionStyles, /\.dt-anim-art-wink, \.dt-anim-art-wiggle \{ transform-box: fill-box/);
 
-  for (const category of ["security", "people", "apps"]) {
+  for (const category of ["security", "people", "apps", "tiles"]) {
     assert.ok(dictionaryKeys.en.includes(`group.art-${category}`) && dictionaryKeys.es.includes(`group.art-${category}`), category);
   }
   const spanish = read("editor/i18n.js");
@@ -234,4 +234,19 @@ test("chosen switch ports light up and blink to show where to connect", async ()
   const editor = read("editor/editor.js");
   assert.match(editor, /function portsBlock\(node\)/);
   assert.match(editor, /if \(illustrationPorts\(node\.art\)\) fields\.push\(\["custom", "ports"\]\)/);
+});
+
+test("app icons: one original tile per kind of app, found by the app's name, each with a moving part", () => {
+  const tiles = illustrationsIn("tiles");
+  assert.equal(tiles.length, 20);
+  for (const name of tiles) {
+    const entry = illustrationRegistry[name];
+    assert.equal(entry.w, 120, name);
+    assert.equal(entry.slot, null, `${name} takes its name as the label, not on the drawing`);
+    assert.doesNotMatch(entry.body, /<text/, `${name} draws no letters`);
+    assert.match(illustration(name, 0, 0, 120, 120, { live: true }), /class="dt-anim-art-/, `${name} moves`);
+  }
+  for (const [query, name] of [["word", "tile-docs"], ["excel", "tile-sheets"], ["powerpoint", "tile-slides"], ["outlook", "tile-mail"], ["teams", "tile-chat"], ["onedrive", "tile-cloud"], ["sharepoint", "tile-sites"], ["onenote", "tile-notes"], ["planner", "tile-planner"], ["forms", "tile-forms"], ["power bi", "tile-reports"], ["power automate", "tile-flows"], ["defender", "tile-security"], ["copilot", "tile-assistant"], ["bookings", "tile-calendar"], ["to do", "tile-tasks"], ["whiteboard", "tile-whiteboard"], ["stream", "tile-video"], ["intune", "tile-devices"], ["edge", "tile-browser"]]) {
+    assert.ok(findIllustrations(query).includes(name), `${query} finds ${name}`);
+  }
 });

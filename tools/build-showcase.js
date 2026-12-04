@@ -142,7 +142,7 @@ const page = (content, { width, height, title, description, background = theme.c
   }
   const height = y + 70;
   const content = `
-    ${posterHeader(`${C.illustrationNames.length} line illustrations`, "Hardware, networks, energy, security, people and office apps. White outline, silver detail and one lime accent; the make, model or app name goes in the text.", { eyebrow: "DARK TECHNICAL / ILLUSTRATIONS" })}
+    ${posterHeader(`${C.illustrationNames.length} line illustrations`, "Hardware, networks, energy, security, people, office apps and app icons. White outline, silver detail and one lime accent; the make, model or app name goes in the text.", { eyebrow: "DARK TECHNICAL / ILLUSTRATIONS" })}
     ${parts.join("")}
     ${posterFooter(width, height, "ILLUSTRATIONS")}
   `;
@@ -150,7 +150,7 @@ const page = (content, { width, height, title, description, background = theme.c
     width,
     height,
     title: "Dark Technical illustrations",
-    description: `${C.illustrationNames.length} line illustrations of hardware, networks, buildings, energy, security, people and office apps`,
+    description: `${C.illustrationNames.length} line illustrations of hardware, networks, buildings, energy, security, people, office apps and app icons`,
   }));
 }
 

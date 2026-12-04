@@ -14,7 +14,7 @@ Dark Technical is a reusable visual system for software architecture, workflows,
 ## What's included
 
 - **163 outline icons** on a 24 × 24 grid, each with one restrained lime detail. Accent and mono tones, inline fragments, tiles, badges, standalone SVGs, a sprite, and a JSON manifest.
-- **79 line illustrations**: computers and components; routers, switches from 5 to 24 ports, access points, PoE, RJ45 connectors, patch cables and wall jacks; buildings and energy; viruses, antivirus, bugs, errors and lost connections; people and teams that blink; office app windows (documents, spreadsheets, slides, mail, meetings, cloud files and more) and an office suite with its apps floating around a hub. They scale to any size, carry a model or app name as text, move, and can trace their lines when they appear.
+- **99 line illustrations**: computers and components; routers, switches from 5 to 24 ports, access points, PoE, RJ45 connectors, patch cables and wall jacks; buildings and energy; viruses, antivirus, bugs, errors and lost connections; people and teams that blink; office app windows (documents, spreadsheets, slides, mail, meetings, cloud files and more) an office suite with its apps floating around a hub, and 20 animated app icons (documents, spreadsheet, slides, mail, chat, cloud files, sites, notes, tasks, forms, reports, automation, security, AI assistant, bookings, to-do, whiteboard, video, devices, browser) with original drawings, no product logos. They scale to any size, carry a model or app name as text, move, and can trace their lines when they appear.
 - **SVG component library** for nodes, connectors, groups, org charts, flowcharts, architecture maps, entity relationship diagrams, and dashboards.
 - **Shape catalogue**: twenty shapes with fixed meanings — documents, manual steps, subprocesses, delays, queues, clouds, notes, callouts, block arrows, chevron steps and actors.
 - **Tables**: comparison matrix, RACI matrix, key-value sheet and people roster.
@@ -59,7 +59,7 @@ npm run gallery
 
 - `http://localhost:4173/gallery/` — overview, animated connectors, arrowhead catalog, showcases, type specimen, quick start.
 - `http://localhost:4173/gallery/icons.html` — search, filter, inspect, copy and download icons.
-- `http://localhost:4173/gallery/illustrations.html` — the 79 illustrations moving: search, filter by group, write text on them, trace their lines, copy the SVG or the diagram node, download.
+- `http://localhost:4173/gallery/illustrations.html` — the 99 illustrations moving: search, filter by group, write text on them, trace their lines, copy the SVG or the diagram node, download.
 
 ## Interactive diagrams
 

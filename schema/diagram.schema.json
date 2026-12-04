@@ -494,7 +494,27 @@
             "assistant-app",
             "device-app",
             "identity-app",
-            "app-builder"
+            "app-builder",
+            "tile-docs",
+            "tile-sheets",
+            "tile-slides",
+            "tile-mail",
+            "tile-chat",
+            "tile-cloud",
+            "tile-sites",
+            "tile-notes",
+            "tile-planner",
+            "tile-forms",
+            "tile-reports",
+            "tile-flows",
+            "tile-security",
+            "tile-assistant",
+            "tile-calendar",
+            "tile-tasks",
+            "tile-whiteboard",
+            "tile-video",
+            "tile-devices",
+            "tile-browser"
           ]
         },
         "draw": {

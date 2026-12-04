@@ -1,5 +1,5 @@
 // Line illustrations of hardware, networks, buildings and energy, security and
-// errors, people and office apps.
+// errors, people, office apps and app icons.
 // Larger and more detailed than the 24 px icons: white outline, grey detail,
 // and one or two lime accents (a lit pixel, a contact, a signal). Each art is
 // drawn on its own grid and scaled into the node box with its proportions kept;
@@ -25,6 +25,7 @@ export const illustrationCategories = [
   { id: "security", label: "Security and errors", description: "Viruses, antivirus, bugs, errors, warnings, firewalls, phishing and lost connections." },
   { id: "people", label: "People", description: "A person, a team, a support agent and someone at a laptop; their eyes blink." },
   { id: "apps", label: "Office apps", description: "Application windows for documents, spreadsheets, slides, mail, meetings, cloud files and more. No product logos: write the app's name in the title bar." },
+  { id: "tiles", label: "App icons", description: "Square app icons, each with an original drawing of what that kind of app does, and a moving part. No product logos: search by the app's name (Word, Excel, Teams…) and write it as the label." },
 ];
 
 /** Moving parts of `live` illustrations. They loop, and stop under reduced motion or a still presentation. */
@@ -175,6 +176,15 @@ const app = (label, keywords, content) => art("apps", label, [...keywords, "app"
     <circle class="g" cx="22" cy="25" r="3.5"/><circle class="g" cx="34" cy="25" r="3.5"/><circle class="g" cx="46" cy="25" r="3.5"/>
     ${decor(`<path class="g" d="M80 25h60"/>`)}
     ${content}`, { x: 56, y: 8, w: 108, h: 34 });
+
+/**
+ * A square app icon: a rounded tile with an original drawing of what the app
+ * does, and a moving part. No product logos, letters or brand colours; the
+ * app's name is a search keyword and goes in the label under the icon.
+ */
+const tile = (label, keywords, glyph) => art("tiles", label, [...keywords, "icono", "icon", "app", "microsoft 365", "office", "aplicacion"], 120, 120, `
+    <rect x="6" y="6" width="108" height="108" rx="26"/>
+    ${glyph}`);
 
 /**
  * An office suite: a hub in the middle with app tiles floating around it,
@@ -760,6 +770,108 @@ export const illustrationRegistry = {
     <rect class="g" x="128" y="114" width="36" height="16" rx="2"/>
     <path class="g" d="M84 107h28M106 102 112 107 106 112"/>
     ${move("float", `<rect class="a" x="36" y="96" width="44" height="22" rx="3"/>`)}`),
+
+  // ---------------------------------------------------------------- app icons
+  "tile-docs": tile("Documents icon", ["word", "documento", "texto", "procesador de texto", "docs"], `
+    <path d="M38 28h32l14 14v50H38Z"/><path class="s" d="M70 28v14h14"/>
+    <path class="s" d="M46 52h30M46 60h30M46 68h30M46 76h18"/>
+    ${move("blink", `<path class="a" d="M68 71v10"/>`)}`),
+  "tile-sheets": tile("Spreadsheet icon", ["excel", "hoja de calculo", "planilla", "tabla", "sheets"], `
+    <rect x="32" y="32" width="56" height="56" rx="4"/>
+    <path class="g" d="${gridLines(32, 32, 56, 56, 4, 4)}"/><path class="s" d="M32 46H88"/>
+    ${move("pulse", `<rect class="f" x="47" y="49" width="10" height="10" rx="1"/>`)}
+    ${move("pulse", `<rect class="f" x="61" y="63" width="10" height="10" rx="1"/>`, 1.2)}`),
+  "tile-slides": tile("Presentation icon", ["powerpoint", "presentacion", "diapositivas", "slides", "exposicion"], `
+    <rect x="28" y="32" width="64" height="42" rx="3"/>
+    <path class="s" d="M60 74v10M48 90l12-6 12 6"/>
+    <path class="s" d="M40 66v-8M50 66v-14M60 66v-10"/>
+    ${move("charge", `<path class="a" d="M70 66v-22"/>`)}
+    ${move("pulse", `<circle class="f" cx="82" cy="44" r="2.5"/>`, 0.8)}`),
+  "tile-mail": tile("Mail icon", ["outlook", "correo", "email", "mail", "bandeja de entrada"], `
+    ${move("float", `<rect x="30" y="42" width="60" height="40" rx="4"/><path class="s" d="M30 46 60 66 90 46"/>`)}
+    ${move("blink", `<circle class="f" cx="88" cy="38" r="6"/>`)}`),
+  "tile-chat": tile("Chat and meetings icon", ["teams", "chat", "reuniones", "videollamada", "mensajes", "llamada"], `
+    <path d="M36 32h36a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H50l-10 9v-9h-4a6 6 0 0 1-6-6V38a6 6 0 0 1 6-6Z"/>
+    <path class="s" d="M84 50a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6h-2v8l-9-8H64a6 6 0 0 1-6-6v-2"/>
+    ${move("blink", `<circle class="f" cx="44" cy="48" r="2.5"/>`)}
+    ${move("blink", `<circle class="f" cx="54" cy="48" r="2.5"/>`, 0.3)}
+    ${move("blink", `<circle class="f" cx="64" cy="48" r="2.5"/>`, 0.6)}`),
+  "tile-cloud": tile("Cloud files icon", ["onedrive", "nube", "archivos", "sincronizar", "almacenamiento", "drive"], `
+    <path d="M42 80H80C92 80 94 62 82 60C80 46 63 42 57 54C46 51 34 62 38 74C39 78 40 80 42 80Z"/>
+    ${move("float", `<path class="a" d="M62 74V60M55 66l7-7 7 7"/>`)}`),
+  "tile-sites": tile("Team sites icon", ["sharepoint", "intranet", "sitio", "portal", "sitios de equipo"], `
+    <circle cx="60" cy="40" r="9"/><circle cx="40" cy="76" r="9"/><circle cx="80" cy="76" r="9"/>
+    <path class="s" d="M55 48 45 68M65 48 75 68M49 76h22"/>
+    ${move("pulse", `<circle class="f" cx="60" cy="40" r="3"/>`)}
+    ${move("pulse", `<circle class="f" cx="40" cy="76" r="3"/>`, 0.8)}
+    ${move("pulse", `<circle class="f" cx="80" cy="76" r="3"/>`, 1.6)}`),
+  "tile-notes": tile("Notebook icon", ["onenote", "notas", "cuaderno", "apuntes", "notebook"], `
+    <rect x="34" y="28" width="44" height="64" rx="4"/>
+    <path class="s" d="M34 40h-5M34 52h-5M34 64h-5M34 76h-5"/>
+    <path class="g" d="M44 44h24M44 54h24M44 64h16"/>
+    ${move("wiggle", `<path class="a" d="M90 46l6 6-24 24-9 3 3-9Z"/>`)}`),
+  "tile-planner": tile("Task board icon", ["planner", "tareas", "kanban", "plan", "tablero"], `
+    <rect class="g" x="28" y="32" width="18" height="56" rx="3"/><rect class="g" x="51" y="32" width="18" height="56" rx="3"/><rect class="g" x="74" y="32" width="18" height="56" rx="3"/>
+    <rect x="31" y="36" width="12" height="10" rx="2"/><rect x="31" y="50" width="12" height="10" rx="2"/><rect x="31" y="64" width="12" height="10" rx="2"/>
+    <rect x="54" y="36" width="12" height="10" rx="2"/>
+    <rect x="77" y="36" width="12" height="10" rx="2"/><rect x="77" y="50" width="12" height="10" rx="2"/>
+    ${move("float", `<rect class="a" x="54" y="52" width="12" height="10" rx="2"/>`)}`),
+  "tile-forms": tile("Forms icon", ["forms", "formulario", "encuesta", "votacion", "quiz"], `
+    <rect x="30" y="28" width="60" height="64" rx="4"/>
+    <circle class="s" cx="42" cy="46" r="5"/><circle cx="42" cy="62" r="5"/><circle class="s" cx="42" cy="78" r="5"/>
+    <path class="g" d="M52 46h28M52 62h28M52 78h20"/>
+    ${move("blink", `<circle class="f" cx="42" cy="62" r="2.2"/>`)}`),
+  "tile-reports": tile("Reports icon", ["power bi", "informes", "reportes", "dashboard", "kpi", "graficos"], `
+    <path class="s" d="M32 30v56h58"/>
+    <path d="M44 84v-18M56 84v-30M68 84v-22"/>
+    ${move("charge", `<path class="a" d="M80 84v-42"/>`)}
+    <path class="g" d="M44 58 56 46 68 52 80 36"/>`),
+  "tile-flows": tile("Automation icon", ["power automate", "flujo", "automatizacion", "workflow", "proceso"], `
+    <rect x="26" y="52" width="18" height="18" rx="4"/><circle cx="60" cy="61" r="9"/><rect x="76" y="52" width="18" height="18" rx="4"/>
+    <path class="s" d="M44 61h7M69 61h7"/>
+    <path class="a" d="M62 30 55 42h9l-7 11"/>
+    ${move("pulse", `<circle class="f" cx="35" cy="61" r="3"/>`)}
+    ${move("pulse", `<circle class="f" cx="60" cy="61" r="3"/>`, 0.6)}
+    ${move("pulse", `<circle class="f" cx="85" cy="61" r="3"/>`, 1.2)}
+    <path class="s" d="M35 70v12h50V70"/>`),
+  "tile-security": tile("Security icon", ["defender", "seguridad", "proteccion", "antivirus", "amenazas"], `
+    <path d="M60 28 84 37V56C84 72 73 84 60 90 47 84 36 72 36 56V37Z"/>
+    <path class="a" d="M49 58l7 7 14-15"/>
+    ${move("scan", `<path class="g" d="M46 60h28"/>`)}`),
+  "tile-assistant": tile("AI assistant icon", ["copilot", "asistente", "ia", "inteligencia artificial", "ai", "chat ia"], `
+    <path d="M58 30C60 48 64 54 82 58 64 62 60 68 58 86 56 68 52 62 34 58 52 54 56 48 58 30Z"/>
+    ${move("blink", `<path class="a" d="M84 30C85 36 86 37 92 38 86 39 85 40 84 46 83 40 82 39 76 38 82 37 83 36 84 30Z"/>`)}
+    ${move("blink", `<path class="a" d="M84 74C85 78 86 79 90 80 86 81 85 82 84 86 83 82 82 81 78 80 82 79 83 78 84 74Z"/>`, 0.9)}`),
+  "tile-calendar": tile("Bookings icon", ["bookings", "calendario", "agenda", "reservas", "citas", "turnos"], `
+    <rect x="30" y="36" width="60" height="52" rx="4"/><path d="M30 50H90"/>
+    <path class="s" d="M44 30v12M76 30v12"/>
+    <path class="g" d="${gridLines(30, 50, 60, 38, 4, 3)}"/>
+    ${move("pulse", `<rect class="f" x="62" y="64" width="11" height="8" rx="1.5"/>`)}`),
+  "tile-tasks": tile("To-do icon", ["to do", "pendientes", "checklist", "lista de tareas", "recordatorios"], `
+    <rect x="32" y="34" width="12" height="12" rx="3"/><rect x="32" y="54" width="12" height="12" rx="3"/><rect x="32" y="74" width="12" height="12" rx="3"/>
+    <path d="M35 40l3 3 5-6M35 60l3 3 5-6"/>
+    <path class="g" d="M52 40h34M52 60h28M52 80h32"/>
+    ${move("charge", `<path class="a" d="M35 80l3 3 5-6"/>`)}`),
+  "tile-whiteboard": tile("Whiteboard icon", ["whiteboard", "pizarra", "lluvia de ideas", "brainstorming", "dibujo"], `
+    <rect x="24" y="32" width="72" height="48" rx="3"/>
+    <path class="s" d="M40 80l-6 12M80 80l6 12"/>
+    <path class="s" d="M32 66c6-12 12 6 18-6s10 4 14-2"/>
+    ${move("float", `<rect class="a" x="72" y="40" width="16" height="16" rx="2"/><path class="a" d="M76 47h8M76 51h5"/>`)}`),
+  "tile-video": tile("Video icon", ["stream", "clipchamp", "video", "grabacion", "editor de video"], `
+    <rect x="26" y="32" width="68" height="50" rx="6"/>
+    ${move("pulse", `<path class="a" d="M54 44v20l16-10Z"/>`)}
+    <path class="g" d="M34 74h52"/>
+    ${move("charge", `<path class="a" d="M34 74h22"/>`, 0.4)}`),
+  "tile-devices": tile("Device management icon", ["intune", "dispositivos", "mdm", "endpoint", "gestion de equipos"], `
+    <rect x="26" y="38" width="46" height="30" rx="2"/><path d="M20 72h58"/>
+    <rect x="78" y="46" width="18" height="32" rx="3"/>
+    ${move("turn", `${pivot(49, 53, 11)}<path class="s" d="${rays(49, 53, 6, 10, 8)}"/><circle class="s" cx="49" cy="53" r="6"/>`)}
+    ${move("blink", `<circle class="f" cx="87" cy="72" r="2"/>`)}`),
+  "tile-browser": tile("Browser icon", ["edge", "navegador", "internet", "web", "chrome"], `
+    <circle cx="58" cy="58" r="26"/>
+    <ellipse class="s" cx="58" cy="58" rx="11" ry="26"/>
+    <path class="s" d="M32 58h52M36 45h44M36 71h44"/>
+    ${move("float", `<path class="a" d="M76 70v18l5-5 4 8 3-1.5-4-8h7Z"/>`)}`),
 };
 
 export const illustrationNames = Object.keys(illustrationRegistry);

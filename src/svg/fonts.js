@@ -9,7 +9,30 @@ export const fontRoles = {
   sans: { variable: "--dt-font-sans", fallback: '"Space Grotesk",Inter,Arial,sans-serif' },
   body: { variable: "--dt-font-body", fallback: "Inter,Arial,sans-serif" },
   mono: { variable: "--dt-font-mono", fallback: '"IBM Plex Mono",Consolas,monospace' },
+  brand: { variable: "--dt-font-brand", fallback: '"GreenSystems","Chakra Petch","Space Grotesk",Arial,sans-serif' },
+  brandOutline: { variable: "--dt-font-brand-outline", fallback: '"GreenSystems Outline","GreenSystems","Chakra Petch",Arial,sans-serif' },
 };
+
+/**
+ * Faces a role brings into a standalone file when the drawing uses that role's
+ * variable and the document does not choose another face for it.
+ */
+export const roleFaces = {
+  tech: "lazenby-computer-smooth",
+  brand: "greensystems",
+  brandOutline: "greensystems-outline",
+};
+
+/** Catalogue ids an exported drawing needs: the display face, the faces the
+ * document picks, and the default face of every role its markup uses. */
+export function fontsFor(markup = "", fonts = null) {
+  const chosen = fonts && typeof fonts === "object" ? fonts : {};
+  const ids = ["chakra-petch", ...Object.values(chosen)];
+  for (const [role, id] of Object.entries(roleFaces)) {
+    if (!chosen[role] && String(markup).includes(`var(${fontRoles[role].variable})`)) ids.push(id);
+  }
+  return [...new Set(ids)];
+}
 
 /**
  * Every typeface the system knows about.
@@ -23,6 +46,34 @@ export const fontRoles = {
  *                    fall back to the next family in the stack.
  */
 export const fontCatalog = [
+  {
+    id: "greensystems",
+    family: "GreenSystems",
+    label: "GreenSystems",
+    role: "brand",
+    weight: 400,
+    author: "GreenSystems contributors",
+    license: "MIT",
+    bundled: true,
+    accents: true,
+    file: "assets/fonts/greensystems/greensystems-solid.woff2",
+    format: "woff2",
+    usage: "The logo's letters: wide capitals, small capitals for lowercase.",
+  },
+  {
+    id: "greensystems-outline",
+    family: "GreenSystems Outline",
+    label: "GreenSystems Outline",
+    role: "brandOutline",
+    weight: 400,
+    author: "GreenSystems contributors",
+    license: "MIT",
+    bundled: true,
+    accents: true,
+    file: "assets/fonts/greensystems/greensystems-outline.woff2",
+    format: "woff2",
+    usage: "Outlined cut, like GREEN in the logo. Large titles only.",
+  },
   {
     id: "chakra-petch",
     family: "Chakra Petch",

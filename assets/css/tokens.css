@@ -19,6 +19,8 @@
   --dt-font-sans: "Space Grotesk", Inter, Arial, sans-serif;
   --dt-font-body: Inter, Arial, sans-serif;
   --dt-font-mono: "IBM Plex Mono", Consolas, monospace;
+  --dt-font-brand: "GreenSystems", "Chakra Petch", "Space Grotesk", Arial, sans-serif;
+  --dt-font-brand-outline: "GreenSystems Outline", "GreenSystems", "Chakra Petch", Arial, sans-serif;
 
   --dt-font-size-eyebrow: 10px;
   --dt-font-size-caption: 11px;
@@ -45,6 +47,29 @@
   --dt-stroke-thin: 1px;
   --dt-stroke: 1.5px;
   --dt-stroke-strong: 2px;
+}
+
+/*
+ * GreenSystems is the brand face: the letters of the logo, redrawn as a full
+ * typeface (A-Z, small capitals for a-z, 0-9, Spanish accents and signs).
+ * Solid is SYSTEMS; Outline is GREEN. MIT, like the repository; built by
+ * tools/build-font.js. See assets/fonts/greensystems/README.md.
+ */
+@font-face {
+  font-family: "GreenSystems";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/greensystems/greensystems-solid.woff2") format("woff2"),
+    url("../fonts/greensystems/greensystems-solid.otf") format("opentype");
+}
+@font-face {
+  font-family: "GreenSystems Outline";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/greensystems/greensystems-outline.woff2") format("woff2"),
+    url("../fonts/greensystems/greensystems-outline.otf") format("opentype");
 }
 
 /*

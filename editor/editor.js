@@ -21,7 +21,7 @@ import { shapeCatalog, shapeDirections } from "../src/svg/shapes.js";
 import { geometryIds } from "../src/svg/geometry.js";
 import { illustrationCategories, illustrationNames, illustrationPorts, illustrationRegistry, illustrationsIn, illustrationsWithMotion } from "../src/svg/illustrations.js";
 import { resolveMarks, textColors, textMotionDuration, textSentences, textWords } from "../src/svg/text.js";
-import { fontFaceRule, getFont } from "../src/svg/fonts.js";
+import { fontFaceRule, fontsFor, getFont } from "../src/svg/fonts.js";
 import { fileFontFamily } from "../src/svg/text.js";
 import { cleanTheme, extractPalette, harmonize, pageColors, presetOf, themePresets } from "../src/svg/theme.js";
 import * as M from "../src/editor/model.js";
@@ -1646,10 +1646,8 @@ function renderAll() {
 // ── Export ────────────────────────────────────────────────────────────────
 const fontCache = new Map();
 async function fontCss(markup) {
-  const ids = ["chakra-petch", ...Object.values(current().fonts || {})];
-  if (markup.includes("var(--dt-font-tech)")) ids.push("lazenby-computer-smooth");
   let css = "";
-  for (const id of new Set(ids)) {
+  for (const id of fontsFor(markup, current().fonts)) {
     const font = getFont(id);
     if (!font || !font.bundled) continue;
     if (!fontCache.has(id)) {

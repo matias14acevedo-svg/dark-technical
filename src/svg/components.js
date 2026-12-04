@@ -926,6 +926,8 @@ export function svg(content, {
       --dt-font-tech:"Lazenby Computer Smooth","Chakra Petch","Space Grotesk",Arial,sans-serif;
       --dt-font-sans:"Space Grotesk",Inter,Arial,sans-serif;
       --dt-font-body:Inter,Arial,sans-serif;--dt-font-mono:"IBM Plex Mono",Consolas,monospace;
+      --dt-font-brand:"GreenSystems","Chakra Petch","Space Grotesk",Arial,sans-serif;
+      --dt-font-brand-outline:"GreenSystems Outline","GreenSystems","Chakra Petch",Arial,sans-serif;
       ${fontVariables(fonts)}
     }
     @font-face{font-family:"Chakra Petch";src:local("Chakra Petch"),local("Chakra Petch SemiBold");font-display:swap}

@@ -77,6 +77,7 @@ Target roughly 65% dark background, 20% white and silver, 8% dark grey, 7% lime.
 
 ### Typography
 
+- Brand: **GreenSystems** (the logo's letters as a typeface, self-hosted, MIT), solid like SYSTEMS (`font: "brand"`) and outlined like GREEN (`font: "brandOutline"`). Lowercase are small capitals. For the product name, covers and short titles; the outline cut for one large word. See `references/typography.md`.
 - Display: **Chakra Petch** (self-hosted, OFL 1.1), fallback **Space Grotesk**. Use for large titles, section numbers and KPI values, never body copy.
 - Tech: **Lazenby Computer** Smooth and Liquid (self-hosted, CC BY-SA 4.0). A caps-only computer face for window titles, terminal banners, HUD labels and numerals. Use it at 13 px or larger, for a few words, never for sentences. `heading(x, y, label, { face: "tech" })`.
 - Interface: **Space Grotesk** for section headings, card titles and controls.
@@ -193,7 +194,7 @@ Specs can carry content blocks as nodes, so a slide, a social post or a poster i
 
 | Node type | Use | Key fields |
 |---|---|---|
-| `text` | headlines, paragraphs, eyebrows, quotes | `size`, `weight`, `font` (display, sans, body, mono, tech), `color` (palette id), `align`, `valign`, `lineHeight`, `tracking`, `uppercase`, `marks`, `textMotion` |
+| `text` | headlines, paragraphs, eyebrows, quotes | `size`, `weight`, `font` (display, sans, body, mono, tech, brand, brandOutline), `color` (palette id), `align`, `valign`, `lineHeight`, `tracking`, `uppercase`, `marks`, `textMotion` |
 | `ellipse`, `circle`, `square`, `triangle`, `right-triangle`, `diamond`, `pentagon`, `star`, `cross`, `ring`, `semicircle`, `line-arrow` | plain geometry | `accent`, `direction` for `line-arrow` |
 | `icon` | one registry icon as a tile, badge or plain glyph | `icon`, `variant`, `caption` (show the label) |
 | `illustration` | line art of hardware, networks, servers, data and code, energy, security, people, media, tools and vehicles and office apps (monitor, graphics card, switch, RJ45, database, code file, camera, headphones, safety helmet, electric car, virus, team, spreadsheet window…) | `art` (see `src/svg/illustrations.js`), `subtitle` (text on the drawing, e.g. a model name), `caption`, `accent`, `draw` (trace the lines once), `live` (moving parts loop: fans, lights, signals) |

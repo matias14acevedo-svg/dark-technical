@@ -6,7 +6,7 @@ import { renderDiagram, renderHtml } from "../src/generator/render.js";
 import { renderInteractive } from "../src/generator/interactive.js";
 import { validateSpec } from "../src/generator/validate.js";
 import { embedFonts } from "../src/generator/fonts.js";
-import { fontCovers, getFont } from "../src/svg/fonts.js";
+import { fontCovers, fontsFor, getFont } from "../src/svg/fonts.js";
 import { formatIds, formatSlug } from "../src/generator/formats.js";
 import { isPaged, pageCount, pageSpec } from "../src/generator/pages.js";
 
@@ -44,13 +44,9 @@ try {
     process.exit(1);
   }
 
-  // Embed the display face, any face the spec asks for, and the tech face
-  // when the diagram actually uses it (window titles, terminal banners).
-  const requested = Object.values(spec.fonts || {});
-  const wanted = new Set(["chakra-petch", ...requested]);
-  const usesTech = renderDiagram(spec).includes("var(--dt-font-tech)");
-  if (usesTech && !(spec.fonts && spec.fonts.tech)) wanted.add("lazenby-computer-smooth");
-  const fonts = embedFonts([...wanted]);
+  // Embed the display face, any face the spec asks for, and the face of every
+  // role the diagram actually uses (tech window titles, brand text).
+  const fonts = embedFonts(fontsFor(renderDiagram(spec), spec.fonts));
 
   for (const id of fonts.missing) {
     const font = getFont(id);

@@ -13,14 +13,15 @@ When generating or editing diagrams with this repository:
 9. Do not add npm dependencies.
 10. Chakra Petch is the display face and is bundled under the SIL Open Font License 1.1. Keep `assets/fonts/chakra-petch/OFL.txt` with the font files; do not add commercial fonts such as Neurona.
 11. Lazenby Computer is the tech face and is bundled under CC BY-SA 4.0. Keep `assets/fonts/lazenby-computer/LICENSE.txt` with the font files and credit the author where the font is embedded.
-12. A font without a clear redistribution licence is local-only: it lives in `assets/fonts/local/` (ignored by git), is registered in `src/svg/fonts.js` with `bundled: false`, and is never committed or embedded in a file under `examples/`, `assets/` or `gallery/`.
-13. Use only the eight colours of the main palette in new components: `canvas`, `surface`, `surfaceRaised`, `line`, `lineStrong`, `text`, `accent`, `accentSecondary`. Status colours are for real states only.
-14. Terminal text is evidence. Show only commands and output that are real, or mark the diagram as illustrative.
-15. Hover text, facts, links and slide notes are content: write only what the user or the sources provide. Never hand-edit a generated interactive page; change the specification and run `npm run generate -- <spec>.json --interactive`.
-16. The interactive runtime in `src/interactive/runtime.js` is one self-contained function that is inlined into the page: no imports, no network calls, no markup built from data.
-17. In the editor, every change to a document is a pure function in `src/editor/model.js` with a test. The interface never draws nodes itself and never stores view state in the specification.
-18. Do not restyle or restructure the existing gallery pages when adding a tool. A new tool is a new folder that reuses the tokens and the registry icons.
-19. Every editor interface string lives in `editor/i18n.js`, in English and Spanish under the same key.
-20. Text colours and marks use palette ids only; text motion ends on the complete text and stops under `prefers-reduced-motion`.
-21. A document with several sheets keeps shared fields (`title`, `description`, `lang`, `fonts`, `theme`, `presentation`) at the top level and the rest in `pages`; work on one sheet with `pageSpec` from `src/generator/pages.js`.
-22. Other colours for one diagram go in `theme` (`src/svg/theme.js`); components keep painting with palette tokens, never with a theme hex value, so a theme recolours everything. Take brand colours from the user or their image, never invent them, and leave examples and the gallery on the main palette.
+12. GreenSystems is the brand face, drawn in this repository (MIT). Change its letters in `tools/font/glyphs.js` and run `npm run build:font`; never edit the files in `assets/fonts/greensystems/` by hand.
+13. A font without a clear redistribution licence is local-only: it lives in `assets/fonts/local/` (ignored by git), is registered in `src/svg/fonts.js` with `bundled: false`, and is never committed or embedded in a file under `examples/`, `assets/` or `gallery/`.
+14. Use only the eight colours of the main palette in new components: `canvas`, `surface`, `surfaceRaised`, `line`, `lineStrong`, `text`, `accent`, `accentSecondary`. Status colours are for real states only.
+15. Terminal text is evidence. Show only commands and output that are real, or mark the diagram as illustrative.
+16. Hover text, facts, links and slide notes are content: write only what the user or the sources provide. Never hand-edit a generated interactive page; change the specification and run `npm run generate -- <spec>.json --interactive`.
+17. The interactive runtime in `src/interactive/runtime.js` is one self-contained function that is inlined into the page: no imports, no network calls, no markup built from data.
+18. In the editor, every change to a document is a pure function in `src/editor/model.js` with a test. The interface never draws nodes itself and never stores view state in the specification.
+19. Do not restyle or restructure the existing gallery pages when adding a tool. A new tool is a new folder that reuses the tokens and the registry icons.
+20. Every editor interface string lives in `editor/i18n.js`, in English and Spanish under the same key.
+21. Text colours and marks use palette ids only; text motion ends on the complete text and stops under `prefers-reduced-motion`.
+22. A document with several sheets keeps shared fields (`title`, `description`, `lang`, `fonts`, `theme`, `presentation`) at the top level and the rest in `pages`; work on one sheet with `pageSpec` from `src/generator/pages.js`.
+23. Other colours for one diagram go in `theme` (`src/svg/theme.js`); components keep painting with palette tokens, never with a theme hex value, so a theme recolours everything. Take brand colours from the user or their image, never invent them, and leave examples and the gallery on the main palette.

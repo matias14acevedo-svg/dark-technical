@@ -10,6 +10,7 @@ This document prepares the repository for a public GitHub release. The repositor
 - [ ] `LICENSE` is present and correct.
 - [ ] `CHANGELOG.md` describes the release.
 - [ ] No secrets, local paths, or private data are committed.
+- [ ] GreenSystems font files are present with `assets/fonts/greensystems/README.md`, and `node tools/build-font.js --check` passes.
 - [ ] Chakra Petch font files are present with `assets/fonts/chakra-petch/OFL.txt`.
 - [ ] Lazenby Computer font files are present with `assets/fonts/lazenby-computer/LICENSE.txt`.
 - [ ] No font file from `assets/fonts/local/` is staged; only its `README.md` is tracked.
@@ -124,4 +125,4 @@ The project follows semantic versioning:
 
 ## License notes
 
-The code and original icon geometry are MIT licensed. Chakra Petch is distributed under the SIL Open Font License 1.1; keep `assets/fonts/chakra-petch/OFL.txt` with the font files. Lazenby Computer by Andrew Young is distributed under Creative Commons Attribution-ShareAlike 4.0; keep `assets/fonts/lazenby-computer/LICENSE.txt` with the font files and credit the author wherever the font is embedded. Terminator Real NFI, Tourner and Futuristic Armour are registered in the font catalogue as local-only and must not be committed. Neurona is a separate commercial typeface and is not distributed. Space Grotesk, Inter, and IBM Plex Mono are loaded from Google Fonts by the gallery; if you self-host them, include their respective license files.
+The code, the original icon geometry and the GreenSystems typeface are MIT licensed. Chakra Petch is distributed under the SIL Open Font License 1.1; keep `assets/fonts/chakra-petch/OFL.txt` with the font files. Lazenby Computer by Andrew Young is distributed under Creative Commons Attribution-ShareAlike 4.0; keep `assets/fonts/lazenby-computer/LICENSE.txt` with the font files and credit the author wherever the font is embedded. Terminator Real NFI, Tourner and Futuristic Armour are registered in the font catalogue as local-only and must not be committed. Neurona is a separate commercial typeface and is not distributed. Space Grotesk, Inter, and IBM Plex Mono are loaded from Google Fonts by the gallery; if you self-host them, include their respective license files.

@@ -37,5 +37,8 @@ jobs:
       - name: Verify generated showcases and brand assets
         run: node tools/build-showcase.js --check
 
+      - name: Verify the GreenSystems typeface
+        run: node tools/build-font.js --check
+
       - name: Verify skill mirrors
         run: node tools/sync-skills.js --check

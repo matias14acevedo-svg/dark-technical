@@ -12,6 +12,8 @@ export const textFonts = {
   body: "var(--dt-font-body)",
   mono: "var(--dt-font-mono)",
   tech: "var(--dt-font-tech)",
+  brand: "var(--dt-font-brand)",
+  brandOutline: "var(--dt-font-brand-outline)",
 };
 
 /**
@@ -163,7 +165,12 @@ export function textMotionOptions(motion) {
   };
 }
 
-const glyphFactor = (font, uppercase) => (font === "mono" ? 0.61 : uppercase ? 0.66 : font === "display" || font === "tech" ? 0.55 : 0.53);
+// Average advance per character, in em. GreenSystems is wide: about 0.93 em
+// for capitals and 0.8 em for mixed text set in its small capitals.
+const glyphFactor = (font, uppercase) => {
+  if (font === "brand" || font === "brandOutline") return uppercase ? 0.94 : 0.8;
+  return font === "mono" ? 0.61 : uppercase ? 0.66 : font === "display" || font === "tech" ? 0.55 : 0.53;
+};
 
 /** Greedy word wrap with the same width estimate the rest of the library uses. */
 function wrapWords(words, maxWidth, size, { font = "body", uppercase = false, tracking = 0 } = {}) {

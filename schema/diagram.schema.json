@@ -366,7 +366,9 @@
                 "sans",
                 "body",
                 "mono",
-                "tech"
+                "tech",
+                "brand",
+                "brandOutline"
               ]
             },
             {
@@ -1208,6 +1210,8 @@
       "properties": {
         "display": {
           "enum": [
+            "greensystems",
+            "greensystems-outline",
             "chakra-petch",
             "lazenby-computer-smooth",
             "lazenby-computer-liquid",
@@ -1218,6 +1222,8 @@
         },
         "tech": {
           "enum": [
+            "greensystems",
+            "greensystems-outline",
             "chakra-petch",
             "lazenby-computer-smooth",
             "lazenby-computer-liquid",
@@ -1228,6 +1234,8 @@
         },
         "sans": {
           "enum": [
+            "greensystems",
+            "greensystems-outline",
             "chakra-petch",
             "lazenby-computer-smooth",
             "lazenby-computer-liquid",
@@ -1238,6 +1246,8 @@
         },
         "body": {
           "enum": [
+            "greensystems",
+            "greensystems-outline",
             "chakra-petch",
             "lazenby-computer-smooth",
             "lazenby-computer-liquid",
@@ -1248,6 +1258,32 @@
         },
         "mono": {
           "enum": [
+            "greensystems",
+            "greensystems-outline",
+            "chakra-petch",
+            "lazenby-computer-smooth",
+            "lazenby-computer-liquid",
+            "terminator-real-nfi",
+            "tourner",
+            "futuristic-armour"
+          ]
+        },
+        "brand": {
+          "enum": [
+            "greensystems",
+            "greensystems-outline",
+            "chakra-petch",
+            "lazenby-computer-smooth",
+            "lazenby-computer-liquid",
+            "terminator-real-nfi",
+            "tourner",
+            "futuristic-armour"
+          ]
+        },
+        "brandOutline": {
+          "enum": [
+            "greensystems",
+            "greensystems-outline",
             "chakra-petch",
             "lazenby-computer-smooth",
             "lazenby-computer-liquid",

@@ -41,7 +41,7 @@ The editor at `http://localhost:4173/editor/` opens any of these from its Open m
 - `library-shapes.svg` — the twenty catalogue shapes by family, block arrows and a chevron step chain.
 - `library-tables.svg` — comparison matrix, RACI matrix, key-value sheet and roster.
 - `library-windows.svg` — macOS and Windows frames, two terminals that type in turn, and windows with application content.
-- `library-typography.svg` — Chakra Petch and Lazenby Computer specimens with Spanish characters, and the font catalogue with licences.
+- `library-typography.svg` — GreenSystems (solid and outline), Chakra Petch and Lazenby Computer specimens with Spanish characters, and the font catalogue with licences.
 - `library-palette.svg` — the eight named colours, the 65/20/8/7 distribution and the palette rules.
 - `library-organigram.svg` — person cards, team cards, hierarchy connectors.
 - `library-organigram-motion.svg` — an animated three-level organization: `reveal()` on cards and `"draw"` on hierarchy connectors.

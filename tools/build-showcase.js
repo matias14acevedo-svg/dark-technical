@@ -798,9 +798,11 @@ const page = (content, { width, height, title, description, background = theme.c
 // --------------------------------------------------------- library/typography
 {
   const width = 1600;
-  const height = 1010;
+  const height = 1266;
   const sample = "DIRECCIÓN TÉCNICA · SEÑAL 0123456789";
   const faces = [
+    { role: "BRAND", font: C.getFont("greensystems"), family: "var(--dt-font-brand)", token: "--dt-font-brand", weight: 400, size: 40, sample: "GreenSystems · Señal 2026" },
+    { role: "BRAND / OUTLINE", font: C.getFont("greensystems-outline"), family: "var(--dt-font-brand-outline)", token: "--dt-font-brand-outline", weight: 400, size: 40, sample: "GreenSystems · Señal 2026", fill: theme.accent },
     { role: "DISPLAY", font: C.getFont("chakra-petch"), family: "var(--dt-font-display)", token: "--dt-font-display", weight: 600, size: 44 },
     { role: "TECH", font: C.getFont("lazenby-computer-smooth"), family: "var(--dt-font-tech)", token: "--dt-font-tech", weight: 400, size: 46 },
     { role: "TECH / ALTERNATE", font: C.getFont("lazenby-computer-liquid"), family: C.fontStack("lazenby-computer-liquid"), token: 'fontStack("lazenby-computer-liquid")', weight: 400, size: 46 },
@@ -810,14 +812,14 @@ const page = (content, { width, height, title, description, background = theme.c
     return `<g>
       <line x1="88" y1="${y}" x2="1512" y2="${y}" stroke="${theme.surfaceRaised}" stroke-width="1"/>
       ${C.eyebrow(88, y + 26, `0${index + 1} / ${face.role}`)}
-      ${C.text(88, y + 86, sample, { size: face.size, weight: face.weight, family: face.family, "letter-spacing": "0.04em" })}
+      ${C.text(88, y + 86, face.sample || sample, { size: face.size, weight: face.weight, family: face.family, "letter-spacing": face.sample ? "0" : "0.04em", ...(face.fill ? { fill: face.fill } : {}) })}
       ${C.text(1512, y + 26, face.font.label.toUpperCase(), { size: 11, weight: 600, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.08em" })}
       ${C.text(1512, y + 44, `${face.font.license} · BUNDLED · Ñ Á É ✓`, { size: 9, fill: theme.accent, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.08em" })}
       ${C.text(1512, y + 60, face.token, { size: 9, fill: theme.lineStrong, family: "var(--dt-font-mono)", anchor: "end" })}
       ${C.text(1512, y + 104, face.font.usage, { size: 10, fill: theme.lineStrong, anchor: "end" })}
     </g>`;
   }).join("");
-  const systemY = 598;
+  const systemY = 214 + faces.length * 128;
   const system = [
     ["SANS", "var(--dt-font-sans)", "Space Grotesk, Inter, Arial", "Section headings, cards and controls", 600],
     ["BODY", "var(--dt-font-body)", "Inter, Arial", "Labels, descriptions and reading text", 500],
@@ -825,14 +827,14 @@ const page = (content, { width, height, title, description, background = theme.c
   ].map(([role, family, stack, usage, weight], index) => {
     const x = 88 + index * 480;
     return `<g>
-      ${C.eyebrow(x, systemY + 26, `0${index + 4} / ${role}`)}
+      ${C.eyebrow(x, systemY + 26, `0${index + faces.length + 1} / ${role}`)}
       ${C.text(x, systemY + 62, "Dirección técnica 0123", { size: 24, weight, family })}
       ${C.text(x, systemY + 84, stack, { size: 9, fill: theme.lineStrong, family: "var(--dt-font-mono)" })}
       ${C.text(x, systemY + 100, usage, { size: 10, fill: theme.lineStrong })}
     </g>`;
   }).join("");
   const local = C.fontCatalog.filter((font) => !font.bundled);
-  const localY = 744;
+  const localY = systemY + 146;
   const localRows = local.map((font, index) => {
     const y = localY + 58 + index * 30;
     return `<g>
@@ -844,14 +846,14 @@ const page = (content, { width, height, title, description, background = theme.c
     </g>`;
   }).join("");
   const content = `
-    ${posterHeader("Typography", "Three bundled faces with full Spanish coverage, three system stacks, and a local slot for fonts that cannot be redistributed.", { eyebrow: "GREENSYSTEMS / TYPE" })}
-    ${C.text(1528, 116, "DISPLAY / TECH / SANS / BODY / MONO", { size: 10, fill: theme.lineStrong, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.1em" })}
-    ${C.text(1528, 134, "OFL 1.1 + CC BY-SA 4.0", { size: 10, fill: theme.accent, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.1em" })}
+    ${posterHeader("Typography", "Five bundled faces with full Spanish coverage (the logo's own letters first), three system stacks, and a local slot for fonts that cannot be redistributed.", { eyebrow: "GREENSYSTEMS / TYPE" })}
+    ${C.text(1528, 116, "BRAND / DISPLAY / TECH / SANS / BODY / MONO", { size: 10, fill: theme.lineStrong, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.1em" })}
+    ${C.text(1528, 134, "MIT + OFL 1.1 + CC BY-SA 4.0", { size: 10, fill: theme.accent, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.1em" })}
     ${rows}
     <line x1="88" y1="${systemY}" x2="1512" y2="${systemY}" stroke="${theme.surfaceRaised}" stroke-width="1"/>
     ${system}
     <line x1="88" y1="${localY}" x2="1512" y2="${localY}" stroke="${theme.surfaceRaised}" stroke-width="1"/>
-    ${C.eyebrow(88, localY + 26, "07 / LOCAL FACES")}
+    ${C.eyebrow(88, localY + 26, `${String(faces.length + 4).padStart(2, "0")} / LOCAL FACES`)}
     ${C.text(1512, localY + 26, "assets/fonts/local/ — ignored by git, never embedded in committed files", { size: 9, fill: theme.lineStrong, family: "var(--dt-font-mono)", anchor: "end" })}
     ${localRows}
     ${posterFooter(width, height, "TYPE SYSTEM")}
@@ -860,8 +862,8 @@ const page = (content, { width, height, title, description, background = theme.c
     width,
     height,
     title: "GreenSystems typography",
-    description: "Bundled display and tech faces, system stacks and local-only faces",
-    fonts: ["lazenby-computer-smooth", "lazenby-computer-liquid"],
+    description: "Bundled brand, display and tech faces, system stacks and local-only faces",
+    fonts: ["greensystems", "greensystems-outline", "lazenby-computer-smooth", "lazenby-computer-liquid"],
   }));
 }
 

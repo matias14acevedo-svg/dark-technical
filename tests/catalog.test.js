@@ -222,7 +222,7 @@ test("a terminal keeps its latest lines and truncates long ones", () => {
 test("the font catalogue separates bundled faces from local-only faces", () => {
   const bundled = C.fontCatalog.filter((font) => font.bundled);
   const local = C.fontCatalog.filter((font) => !font.bundled);
-  assert.deepEqual(bundled.map((font) => font.id), ["chakra-petch", "lazenby-computer-smooth", "lazenby-computer-liquid"]);
+  assert.deepEqual(bundled.map((font) => font.id), ["greensystems", "greensystems-outline", "chakra-petch", "lazenby-computer-smooth", "lazenby-computer-liquid"]);
   assert.deepEqual(local.map((font) => font.id), ["terminator-real-nfi", "tourner", "futuristic-armour"]);
 
   for (const font of bundled) {

@@ -6,10 +6,30 @@ Type carries the technical tone. Use a geometric display face for scale, a neutr
 
 | Role | First choice | Fallback | Use |
 |---|---|---|---|
+| Brand | GreenSystems | Chakra Petch, Space Grotesk | the product name, covers, short titles in the logo's own letters |
+| Brand outline | GreenSystems Outline | GreenSystems, Chakra Petch | one large word or title, like GREEN in the logo |
 | Display | Chakra Petch | Space Grotesk, Arial | poster titles, section numbers, large statements |
 | Tech | Lazenby Computer Smooth | Chakra Petch, Space Grotesk | window titles, terminal banners, HUD labels, numerals |
 | Body | Inter | Space Grotesk, Arial | labels, descriptions, table cells |
 | Mono | IBM Plex Mono | Consolas | eyebrows, units, legends, IDs, chart ticks |
+
+### GreenSystems
+
+GreenSystems is the system's own face: the letters of the logo, redrawn as a complete typeface. The logo holds eight letters (G R E N outlined, S Y T M solid); their measured geometry — capitals 89 high, bars 20–21, stems 22, corner chamfers 16–18, free bar ends cut on a `/` slant — draws the rest. Two cuts are self-hosted in `assets/fonts/greensystems/` as `.otf` (to install) and `.woff2` (for pages), **MIT** like the repository:
+
+- **GreenSystems** (`--dt-font-brand`, text `font: "brand"`): solid, like SYSTEMS.
+- **GreenSystems Outline** (`--dt-font-brand-outline`, text `font: "brandOutline"`): hollow, like GREEN.
+
+```json
+{ "type": "text", "label": "GreenSystems", "font": "brand", "size": 48 }
+{ "type": "text", "label": "GREEN", "font": "brandOutline", "size": 72, "color": "accent" }
+```
+
+- Capitals A–Z; lowercase a–z are **small capitals** (the same letters, 80 % high), so write names in normal case: "GreenSystems" reads as the logo.
+- Digits, Spanish (Á É Í Ó Ú Ü Ñ, ¿ ¡, « ») and the ASCII signs are covered. There is no kerning.
+- The letters are wide: give a title about 1 em per letter. Use the solid cut from 16 px up; the outline cut from 40 px up, for one word or a short title, never for sentences.
+- Pick it for a whole role with `"fonts": { "display": "greensystems" }`.
+- The design is `tools/font/glyphs.js`; `npm run build:font` rebuilds the files and `npm run check` fails when they no longer match it.
 
 ### Chakra Petch
 
@@ -50,6 +70,8 @@ windowFrame(60, 80, 520, 240, { title: "SERVICE SHEET", titleFace: "tech" });
 
 | Id | Role | Licence | Bundled | ñ á é |
 |---|---|---|---|---|
+| `greensystems` | brand | MIT | yes | yes |
+| `greensystems-outline` | brandOutline | MIT | yes | yes |
 | `chakra-petch` | display | OFL 1.1 | yes | yes |
 | `lazenby-computer-smooth` | tech | CC BY-SA 4.0 | yes | yes |
 | `lazenby-computer-liquid` | tech | CC BY-SA 4.0 | yes | yes |

@@ -204,7 +204,7 @@ Text, geometry, icons, charts and tables are nodes like any other: they take `x`
 | `label` | the text; a line break starts a paragraph | — |
 | `size` | font size in px | 18 |
 | `weight` | 400, 500, 600, 700 | 500 |
-| `font` | `display`, `sans`, `body`, `mono`, `tech`, or `file:Family name` for a typeface added from a file in the editor (letters, digits, spaces, `.`, `-`, `_`; it falls back to the body face where that file is not loaded) | `body` |
+| `font` | `display`, `sans`, `body`, `mono`, `tech`, `brand` (GreenSystems, the logo's letters), `brandOutline` (its outlined cut), or `file:Family name` for a typeface added from a file in the editor (letters, digits, spaces, `.`, `-`, `_`; it falls back to the body face where that file is not loaded) | `body` |
 | `color` | palette id: `text`, `accent`, `accentSecondary`, `lineStrong`, `line`, `surfaceRaised`, `surface`, `canvas` | `text` |
 | `align` / `valign` | `start`, `middle`, `end` / `top`, `middle`, `bottom` | `start` / `top` |
 | `lineHeight` | multiple of the size | 1.3 |
@@ -414,9 +414,9 @@ const points = routeEdge(fromNode, toNode, { fromPort: "right", toPort: "left" }
 
 ## Fonts
 
-`fonts` chooses a catalogue face per role: `display`, `tech`, `sans`, `body`, `mono`. Ids come from `src/svg/fonts.js`: `chakra-petch`, `lazenby-computer-smooth`, `lazenby-computer-liquid`, and the local-only `terminator-real-nfi`, `tourner`, `futuristic-armour`.
+`fonts` chooses a catalogue face per role: `display`, `tech`, `sans`, `body`, `mono`, `brand`, `brandOutline`. Ids come from `src/svg/fonts.js`: `greensystems`, `greensystems-outline`, `chakra-petch`, `lazenby-computer-smooth`, `lazenby-computer-liquid`, and the local-only `terminator-real-nfi`, `tourner`, `futuristic-armour`.
 
-- The CLI embeds Chakra Petch, every face the spec asks for, and the tech face when the diagram uses it.
+- The CLI embeds Chakra Petch, every face the spec asks for, and the face of each role the diagram uses: the tech face, GreenSystems for `brand` text, GreenSystems Outline for `brandOutline` text.
 - A local-only face is embedded only if its file is in `assets/fonts/local/`. The CLI then warns that the output contains a font that must not be redistributed. If the file is missing it warns and falls back.
 - The three local faces have no ñ or accented vowels. The CLI warns when the title needs them.
 - `renderDiagram(spec)` alone embeds nothing; pass `{ fontFace: embedFonts(ids).css }` from `src/generator/fonts.js`.

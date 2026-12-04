@@ -48,7 +48,7 @@ The CLI validates the specification before rendering. An invalid spec prints one
 | `lang` | no | HTML language, default `en` |
 | `width` / `height` | no | default 1100 × 680 |
 | `motion` | no | `"build"` or `{ preset, step, start }`; animates the whole diagram |
-| `fonts` | no | `{ display, tech, sans, body, mono }` with font ids; see [Typography](#typography) |
+| `fonts` | no | `{ display, tech, sans, body, mono, brand, brandOutline }` with font ids; see [Typography](#typography) |
 | `nodes` | yes | array of node objects |
 | `edges` | no | array of edge objects |
 | `groups` | no | dashed boundaries |
@@ -389,7 +389,7 @@ The CLI embeds the Chakra Petch 600 Latin cut as a data URI, so standalone SVG a
 | `tourner` | all rights reserved | no | no |
 | `futuristic-armour` | all rights reserved | no | no |
 
-The CLI embeds every face the spec asks for, and Lazenby Computer when the diagram contains a terminal banner or a tech heading. The last three are local-only: the CLI looks for their files in `assets/fonts/local/`, which git ignores. When one is embedded, the CLI warns that the output contains a font you may not be allowed to redistribute; when the file is missing, it warns and the heading falls back to Chakra Petch. It also warns when the title has accented characters the chosen face lacks. An output that embeds Lazenby Computer must credit its author; see `assets/fonts/lazenby-computer/LICENSE.txt`.
+The CLI embeds every face the spec asks for, Lazenby Computer when the diagram contains a terminal banner or a tech heading, and GreenSystems (solid or outline) when a text node uses `font: "brand"` or `font: "brandOutline"`. The last three are local-only: the CLI looks for their files in `assets/fonts/local/`, which git ignores. When one is embedded, the CLI warns that the output contains a font you may not be allowed to redistribute; when the file is missing, it warns and the heading falls back to Chakra Petch. It also warns when the title has accented characters the chosen face lacks. An output that embeds Lazenby Computer must credit its author; see `assets/fonts/lazenby-computer/LICENSE.txt`.
 
 ## Accessibility
 

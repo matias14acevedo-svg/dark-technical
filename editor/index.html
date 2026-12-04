@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
   <title>Dark Technical — Diagram editor</title>
   <meta name="description" content="Reference editor for Dark Technical diagrams, org charts and visual content: shapes, text with per-word colour and appear animations, icons, charts, tables and connectors. Exports JSON, SVG, PNG, interactive HTML and 1:1, 16:9, 9:16, 3:4 and 4:5 formats. English and Spanish.">
@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="../assets/css/tokens.css">
   <link rel="stylesheet" href="editor.css">
 </head>
-<body>
+<body data-panel="canvas">
   <header class="ed-bar">
     <a class="ed-brand" href="../gallery/index.html" aria-label="Dark Technical gallery" data-i18n-aria="bar.gallery">
       <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
@@ -69,6 +69,12 @@
       <div class="ed-inspector"></div>
     </aside>
   </div>
+
+  <nav class="ed-dock" aria-label="Panels" data-i18n-aria="dock.label">
+    <button class="ed-dock__btn" type="button" data-act="panel" data-panel="library" aria-pressed="false"><span data-icon="grid"></span><span data-i18n="dock.library">Library</span></button>
+    <button class="ed-dock__btn" type="button" data-act="panel" data-panel="canvas" aria-pressed="true"><span data-icon="monitor"></span><span data-i18n="dock.canvas">Canvas</span></button>
+    <button class="ed-dock__btn" type="button" data-act="panel" data-panel="properties" aria-pressed="false"><span data-icon="sliders"></span><span data-i18n="dock.properties">Properties</span><i class="ed-dock__dot" aria-hidden="true" hidden></i></button>
+  </nav>
 
   <footer class="ed-status">
     <button class="ed-status__state" type="button" data-act="problems" aria-expanded="false"><i aria-hidden="true"></i><span data-status></span></button>

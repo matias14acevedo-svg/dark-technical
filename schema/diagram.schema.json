@@ -340,13 +340,21 @@
           ]
         },
         "font": {
-          "description": "Typeface role of a text node.",
-          "enum": [
-            "display",
-            "sans",
-            "body",
-            "mono",
-            "tech"
+          "description": "Typeface role of a text node, or a typeface added from a file as \"file:Family name\" (it falls back to the body face where that file is not loaded).",
+          "anyOf": [
+            {
+              "enum": [
+                "display",
+                "sans",
+                "body",
+                "mono",
+                "tech"
+              ]
+            },
+            {
+              "type": "string",
+              "pattern": "^file:[A-Za-z0-9 ._-]{1,64}$"
+            }
           ]
         },
         "color": {
@@ -421,6 +429,8 @@
             "laptop",
             "laptop-slim",
             "smartphone",
+            "phone-island",
+            "phone-punch",
             "keyboard",
             "mouse",
             "cpu",
@@ -475,10 +485,42 @@
             "cable-unplugged",
             "firewall",
             "phishing",
+            "server-tower",
+            "server-blade",
+            "server-cloud",
+            "database",
+            "database-cluster",
+            "database-backup",
+            "data-table",
+            "code-file",
+            "code-editor",
+            "terminal",
+            "code-branch",
+            "api",
+            "picture",
+            "photo-stack",
+            "video-player",
+            "film-strip",
+            "camera",
+            "video-camera",
+            "music",
+            "mp3-file",
+            "mp4-file",
+            "headphones",
+            "cd-disc",
+            "usb-drive",
+            "screwdriver",
+            "electric-screwdriver",
+            "toolbox",
+            "tools",
+            "safety-helmet",
+            "electric-car",
+            "electric-pickup",
             "person",
             "team",
             "support-agent",
             "person-laptop",
+            "photographer",
             "office-suite",
             "doc-app",
             "sheet-app",

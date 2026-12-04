@@ -8,7 +8,7 @@ import { fontIds, fontRoles } from "../svg/fonts.js";
 import { shapeIds, shapeDirections } from "../svg/shapes.js";
 import { terminalTones, windowSystems } from "../svg/windows.js";
 import { geometryIds } from "../svg/geometry.js";
-import { textAligns, textColorIds, textEffectIds, textFonts, textMarkUnits, textMotionUnits, textValigns, textWeights } from "../svg/text.js";
+import { fileFontFamily, textAligns, textColorIds, textEffectIds, textFonts, textMarkUnits, textMotionUnits, textValigns, textWeights } from "../svg/text.js";
 import { formatIds } from "./formats.js";
 import { hexPattern, themeKeys, themeModes } from "../svg/theme.js";
 import { imageSourcePattern } from "../svg/utils.js";
@@ -191,7 +191,7 @@ function checkContent(node, at, errors) {
   if (type === "text") {
     checkOptionalNumber(node.size, `${at}.size`, errors, { min: 6 });
     checkEnum(node.weight, `${at}.weight`, errors, textWeights);
-    checkEnum(node.font, `${at}.font`, errors, textFontNames);
+    if (!fileFontFamily(node.font)) checkEnum(node.font, `${at}.font`, errors, textFontNames);
     checkEnum(node.color, `${at}.color`, errors, textColorIds);
     checkEnum(node.align, `${at}.align`, errors, textAligns);
     checkEnum(node.valign, `${at}.valign`, errors, textValigns);

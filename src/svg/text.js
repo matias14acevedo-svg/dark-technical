@@ -14,6 +14,18 @@ export const textFonts = {
   tech: "var(--dt-font-tech)",
 };
 
+/**
+ * A typeface the user added from a file, written as `file:Family name`. Only
+ * letters, digits, spaces, dots, dashes and underscores, so the name is always
+ * safe inside a font-family attribute. The text falls back to the body face
+ * wherever that file is not loaded.
+ */
+export const fileFontPattern = /^file:([A-Za-z0-9 ._-]{1,64})$/;
+export function fileFontFamily(font) {
+  const match = fileFontPattern.exec(String(font ?? ""));
+  return match && match[1].trim() ? match[1].trim() : null;
+}
+
 /** Palette ids usable as text colours: the eight main colours, by id. */
 export const textColors = Object.fromEntries(palette.map((item) => [item.id, `var(${item.token})`]));
 export const textColorIds = Object.keys(textColors);
@@ -182,7 +194,8 @@ export function richText(x, y, width, height, label, {
   baseDelay = 0,
 } = {}) {
   const fontSize = Math.max(6, toNumber(size, 18));
-  const family = textFonts[font] || textFonts.body;
+  const fileFamily = fileFontFamily(font);
+  const family = fileFamily ? `'${fileFamily}',${textFonts.body}` : textFonts[font] || textFonts.body;
   const words = textWords(uppercase ? String(label ?? "").toLocaleUpperCase() : label);
   if (!words.length) return "";
   const styles = resolveMarks(words, marks);

@@ -155,6 +155,72 @@ test("the validator explains broken content nodes", () => {
   assert.match(errors({ type: "text", label: "x", textMotion: { by: "word", effect: "spin" } }), /effect/);
 });
 
+test("a sheet can take a format to work in, with its content brought inside", () => {
+  const sheet = { width: 1100, height: 680, nodes: [
+    { id: "a", type: "rect", x: 0, y: 0, width: 1100, height: 100 },
+    { id: "b", type: "text", label: "x", x: 100, y: 500, width: 200, height: 60, size: 40 },
+  ], edges: [{ from: "a", to: "b", points: [[550, 100], [200, 500]] }], groups: [{ x: 0, y: 0, width: 400, height: 300 }] };
+  const tall = M.resizePage(sheet, 1080, 1920);
+  assert.equal(tall.width, 1080);
+  assert.equal(tall.height, 1920);
+  for (const node of tall.nodes) {
+    assert.ok(node.x >= 0 && node.y >= 0 && node.x + node.width <= 1080 && node.y + node.height <= 1920, `${node.id} inside`);
+  }
+  assert.ok(tall.nodes[0].width < 1100, "wide content shrinks to fit");
+  assert.ok(tall.nodes[1].size < 40, "text shrinks with it");
+  assert.ok(tall.edges[0].points.every(([x, y]) => x >= 0 && x <= 1080 && y >= 0 && y <= 1920), "routes follow");
+  assert.equal(sheet.width, 1100, "the original is untouched");
+  const square = M.resizePage({ width: 400, height: 300, nodes: [{ id: "c", x: 0, y: 0, width: 100, height: 50 }] }, 1080, 1080);
+  assert.deepEqual([square.nodes[0].x, square.nodes[0].y, square.nodes[0].width], [490, 515, 100], "content that fits is centred at its size");
+  const kept = M.resizePage(sheet, 1080, 1080, { fit: false });
+  assert.deepEqual(kept.nodes, sheet.nodes, "fit: false only changes the size");
+  const editor = read("editor/editor.js");
+  for (const piece of ['"sheet-format": (button) =>', "function applySheetFormat", "ed-sheet--format", "async video()", "function videoBlob", "MediaRecorder.isTypeSupported", "captureStream(VIDEO_FPS)", '"(max-width: 0px)"']) assert.ok(editor.includes(piece), piece);
+  for (const lang of languages) {
+    setLang(lang);
+    for (const key of ["sheets.format", "sheets.fit", "sheets.formatHint", "menu.video", "toast.sheetFormat", "toast.videoRecord", "toast.videoDone", "toast.videoBad"]) assert.notEqual(t(key, { w: 1, h: 1, s: 1, n: 1, total: 1, id: "1:1", name: "x" }), key, `${lang} ${key}`);
+  }
+  setLang("en");
+});
+
+test("the editor has a phone layout: a dock for panels, pinch zoom and touch-sized handles", () => {
+  const html = read("editor/index.html");
+  assert.match(html, /viewport-fit=cover/);
+  for (const panel of ["library", "canvas", "properties"]) assert.match(html, new RegExp(`data-act="panel" data-panel="${panel}"`), panel);
+  const css = read("editor/editor.css");
+  assert.match(css, /@media \(max-width: 820px\), \(pointer: coarse\) and \(max-height: 520px\)/);
+  assert.match(css, /body\[data-panel="library"\] \.ed-side--left, body\[data-panel="properties"\] \.ed-side--right \{ display: flex; \}/);
+  assert.match(css, /\.ed-input, select\.ed-input, textarea\.ed-input, \.ed-title__input \{ font-size: 16px; \}/);
+  const editor = read("editor/editor.js");
+  for (const piece of ["function setPanel", "function startPinch", "function movePinch", "function revealSelection", "TOUCH.matches ? 1.9 : 1", "new ResizeObserver(keepZoom)"]) assert.ok(editor.includes(piece), piece);
+  for (const lang of languages) {
+    setLang(lang);
+    for (const key of ["dock.label", "dock.library", "dock.canvas", "dock.properties"]) assert.notEqual(t(key), key, `${lang} ${key}`);
+  }
+  setLang("en");
+});
+
+test("text can use a typeface added from a file, with a body fallback", () => {
+  const markup = richText(0, 0, 400, 80, "Hello", { font: "file:My Brand Sans" });
+  assert.match(markup, /font-family="'My Brand Sans',var\(--dt-font-body\)"/);
+  assert.match(richText(0, 0, 400, 80, "Hello", { font: "file:bad'name" }), /font-family="var\(--dt-font-body\)"/);
+  const errors = (font) => validateSpec(spec([{ id: "x", type: "text", x: 0, y: 0, width: 100, height: 60, label: "x", font }])).errors.join("\n");
+  assert.equal(errors("file:My Brand Sans"), "");
+  assert.match(errors("file:bad'name"), /font/);
+  assert.match(errors("file:"), /font/);
+  const schema = JSON.parse(read("schema/diagram.schema.json"));
+  const holder = Object.values(schema.$defs).find((def) => def.properties && def.properties.font && def.properties.font.anyOf);
+  assert.ok(holder, "a text font accepts a role or file:Family name");
+  assert.ok(holder.properties.font.anyOf.some((option) => option.pattern === "^file:[A-Za-z0-9 ._-]{1,64}$"));
+  const editor = read("editor/editor.js");
+  for (const piece of ["ADD_FONT", "REMOVE_FONT", "function fontOptions", "indexedDB", "document.fonts.add"]) assert.ok(editor.includes(piece), piece);
+  for (const lang of languages) {
+    setLang(lang);
+    for (const key of ["font.add", "font.file", "font.missing", "font.remove", "toast.fontAdded", "toast.fontBad", "toast.fontRemoved"]) assert.notEqual(t(key, { name: "N" }), key, `${lang} ${key}`);
+  }
+  setLang("en");
+});
+
 test("the JSON schema lists the content node types and fields", () => {
   const schema = JSON.parse(read("schema/diagram.schema.json"));
   const node = schema.$defs.node;

@@ -639,3 +639,58 @@ export function textStyleOf(node) {
     return textStyleFields.every((field) => (field === "textMotion" ? motion(node[field]) === motion(patch[field]) : node[field] === patch[field]));
   }) || null;
 }
+
+/**
+ * Give a sheet a new size (a format such as 9:16 or 1:1) and, with `fit`,
+ * bring its content inside: everything is centred on the new sheet and, when
+ * it does not fit, shrunk as one block (boxes, text sizes, routes and groups)
+ * so nothing falls off the page. Content that already fits keeps its size.
+ */
+export function resizePage(spec, width, height, { fit = true, margin = 0.06 } = {}) {
+  const next = clone(spec);
+  next.width = Math.max(200, Math.round(Number(width) || 0));
+  next.height = Math.max(200, Math.round(Number(height) || 0));
+  const nodes = list(next.nodes);
+  const groups = list(next.groups);
+  if (!fit || !nodes.length) return next;
+  const boxes = [
+    ...nodes.map((node) => [Number(node.x) || 0, Number(node.y) || 0, Math.max(24, Number(node.width) || 180), Math.max(24, Number(node.height) || 64)]),
+    ...groups.map((group) => [Number(group.x) || 0, Number(group.y) || 0, Number(group.width) || 0, Number(group.height) || 0]),
+  ];
+  const left = Math.min(...boxes.map((box) => box[0]));
+  const top = Math.min(...boxes.map((box) => box[1]));
+  const right = Math.max(...boxes.map((box) => box[0] + box[2]));
+  const bottom = Math.max(...boxes.map((box) => box[1] + box[3]));
+  const pad = Math.round(Math.min(next.width, next.height) * margin);
+  const scale = Math.min(1, (next.width - pad * 2) / Math.max(1, right - left), (next.height - pad * 2) / Math.max(1, bottom - top));
+  const ox = (next.width - (right - left) * scale) / 2;
+  const oy = (next.height - (bottom - top) * scale) / 2;
+  const px = (x) => Math.round(ox + (x - left) * scale);
+  const py = (y) => Math.round(oy + (y - top) * scale);
+  const size = (value) => Math.max(1, Math.round(value * scale));
+  for (const node of nodes) {
+    node.x = px(Number(node.x) || 0);
+    node.y = py(Number(node.y) || 0);
+    if (scale < 1) {
+      node.width = Math.max(24, size(Math.max(24, Number(node.width) || 180)));
+      node.height = Math.max(24, size(Math.max(24, Number(node.height) || 64)));
+      if (Number(node.size) > 0) node.size = Math.max(8, size(Number(node.size)));
+    }
+  }
+  for (const group of groups) {
+    const gx = Number(group.x) || 0;
+    const gy = Number(group.y) || 0;
+    group.x = px(gx);
+    group.y = py(gy);
+    if (scale < 1 && Number(group.width) > 0) group.width = size(Number(group.width));
+    if (scale < 1 && Number(group.height) > 0) group.height = size(Number(group.height));
+  }
+  for (const edge of list(next.edges)) {
+    if (Array.isArray(edge.points)) edge.points = edge.points.map((point) => (Array.isArray(point) ? [px(Number(point[0]) || 0), py(Number(point[1]) || 0)] : point));
+    if (edge.labelPosition && typeof edge.labelPosition === "object") {
+      if (edge.labelPosition.x !== undefined) edge.labelPosition.x = px(Number(edge.labelPosition.x) || 0);
+      if (edge.labelPosition.y !== undefined) edge.labelPosition.y = py(Number(edge.labelPosition.y) || 0);
+    }
+  }
+  return next;
+}

@@ -135,14 +135,14 @@ const page = (content, { width, height, title, description, background = theme.c
     names.forEach((name, index) => {
       const x = startX + (index % columns) * (tileWidth + gap);
       const top = y + Math.floor(index / columns) * (tileHeight + gap);
-      const sample = { gpu: "RTX 4090", "gpu-dual": "RX 7900", cpu: "CORE i9", "cpu-square": "RYZEN 9", ssd: "1 TB", "wall-jack": "A-12", rj45: "CAT6", "office-suite": "365", "router-wedge": "GEN 3", "dish-cable": "15 m", "phone-wifi": "OFICINA" }[name] || null;
+      const sample = { gpu: "RTX 4090", "gpu-dual": "RX 7900", cpu: "CORE i9", "cpu-square": "RYZEN 9", ssd: "1 TB", "wall-jack": "A-12", rj45: "CAT6", "office-suite": "365", "router-wedge": "GEN 3", "dish-cable": "15 m", "phone-wifi": "OFICINA", database: "SQL", "code-file": "PY", "mp3-file": "MP3", "mp4-file": "MP4" }[name] || null;
       parts.push(`<g><rect x="${x}" y="${top}" width="${tileWidth}" height="${tileHeight}" rx="8" fill="${theme.surface}" stroke="${theme.line}" stroke-width="1"/>${C.illustration(name, x + 18, top + 16, tileWidth - 36, tileHeight - 52, { text: sample })}${C.text(x + 14, top + tileHeight - 14, name, { size: 9, fill: theme.textMuted, family: "var(--dt-font-mono)" })}</g>`);
     });
     y += Math.ceil(names.length / columns) * (tileHeight + gap) + 18;
   }
   const height = y + 70;
   const content = `
-    ${posterHeader(`${C.illustrationNames.length} line illustrations`, "Hardware, networks, energy, security, people, office apps and app icons. White outline, silver detail and one lime accent; the make, model or app name goes in the text.", { eyebrow: "DARK TECHNICAL / ILLUSTRATIONS" })}
+    ${posterHeader(`${C.illustrationNames.length} line illustrations`, "Hardware, networks, servers and code, energy, security, people, media, tools and vehicles, office apps and app icons. White outline, silver detail and one lime accent; the make, model or app name goes in the text.", { eyebrow: "DARK TECHNICAL / ILLUSTRATIONS" })}
     ${parts.join("")}
     ${posterFooter(width, height, "ILLUSTRATIONS")}
   `;
@@ -150,7 +150,7 @@ const page = (content, { width, height, title, description, background = theme.c
     width,
     height,
     title: "Dark Technical illustrations",
-    description: `${C.illustrationNames.length} line illustrations of hardware, networks, buildings, energy, security, people, office apps and app icons`,
+    description: `${C.illustrationNames.length} line illustrations of hardware, networks, servers, data and code, buildings, energy, security, people, photos, video and music, tools and vehicles, office apps and app icons`,
   }));
 }
 

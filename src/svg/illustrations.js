@@ -1,5 +1,6 @@
-// Line illustrations of hardware, networks, buildings and energy, security and
-// errors, people, office apps and app icons.
+// Line illustrations of hardware, networks, servers, data and code, buildings
+// and energy, security and errors, people, photos, video and music, tools and
+// vehicles, office apps and app icons.
 // Larger and more detailed than the 24 px icons: white outline, grey detail,
 // and one or two lime accents (a lit pixel, a contact, a signal). Each art is
 // drawn on its own grid and scaled into the node box with its proportions kept;
@@ -21,9 +22,12 @@ export const illustrationCategories = [
   { id: "computers", label: "Computers", description: "Monitors, desktop towers, laptops, phones and peripherals." },
   { id: "components", label: "Components", description: "Processors, graphics cards, memory, boards, drives and power." },
   { id: "network", label: "Network and space", description: "Routers, switches, access points, PoE, network cables and jacks, server racks, satellite dishes and satellites." },
+  { id: "data", label: "Servers, data and code", description: "Tower, blade and cloud servers, databases, replicas and backups, tables, code files, editors, terminals, branches and APIs. No language logos: write the language (PY, JS, SQL…) on the code file." },
   { id: "energy", label: "Buildings and energy", description: "Buildings, sun, solar panels, plugs, batteries and power lines." },
   { id: "security", label: "Security and errors", description: "Viruses, antivirus, bugs, errors, warnings, firewalls, phishing and lost connections." },
-  { id: "people", label: "People", description: "A person, a team, a support agent and someone at a laptop; their eyes blink." },
+  { id: "people", label: "People", description: "A person, a team, a support agent, someone at a laptop and someone taking a photo; their eyes blink." },
+  { id: "media", label: "Photos, video and music", description: "Pictures, photos, video, film, cameras, music, audio and video files, headphones, CDs and USB drives." },
+  { id: "tools", label: "Tools and vehicles", description: "Screwdrivers, a cordless drill, a toolbox, a wrench and hammer, a safety helmet, an electric car and an electric pickup. No brand marks: search by the make or model." },
   { id: "apps", label: "Office apps", description: "Application windows for documents, spreadsheets, slides, mail, meetings, cloud files and more. No product logos: write the app's name in the title bar." },
   { id: "tiles", label: "App icons", description: "Square app icons, each with an original drawing of what that kind of app does, and a moving part. No product logos: search by the app's name (Word, Excel, Teams…) and write it as the label." },
 ];
@@ -167,6 +171,40 @@ function switchArt(ports, label, keywords, { poe = false } = {}) {
 const art = (category, label, keywords, w, h, body, slot = null) => ({ category, label, keywords, w, h, body, slot });
 
 /**
+ * A database cylinder: top ellipse, sides, bottom and `bands` front arcs
+ * between them. Returns the path markup; `kind` is the class of the outline.
+ */
+function cylinder(cx, top, rx, ry, height, bands = 2, kind = "") {
+  const cls = kind ? ` class="${kind}"` : "";
+  const left = r1(cx - rx);
+  const right = r1(cx + rx);
+  const arcs = Array.from({ length: bands }, (_, index) => {
+    const y = r1(top + (height * (index + 1)) / (bands + 1));
+    return `M${left} ${y}A${rx} ${ry} 0 0 0 ${right} ${y}`;
+  }).join("");
+  return `<ellipse${cls} cx="${cx}" cy="${top}" rx="${rx}" ry="${ry}"/>
+    <path${cls} d="M${left} ${top}V${r1(top + height)}A${rx} ${ry} 0 0 0 ${right} ${r1(top + height)}V${top}"/>
+    ${arcs ? `<path class="s" d="${arcs}"/>` : ""}`;
+}
+
+/**
+ * A file with a folded corner, a drawing of what it holds and a tag at the
+ * bottom where its type is written (PY, SQL, MP3, MP4…). No logos: the
+ * language or format is the text on the drawing.
+ */
+const fileArt = (category, label, keywords, glyph) => art(category, label, [...keywords, "archivo", "file", "extension"], 140, 180, `
+    <path d="M18 6H94L122 34V174H18Z"/>
+    <path class="s" d="M94 6V34H122"/>
+    ${glyph}
+    <rect class="s" x="32" y="130" width="76" height="32" rx="6"/>
+    ${decor(`<path class="g" d="M46 146h48"/>`)}`, { x: 34, y: 132, w: 72, h: 28 });
+
+/** A wheel seen from the side: tyre, rim and spokes that turn with `live`. */
+const wheel = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}"/>
+    ${move("spin", `${pivot(cx, cy, r)}<circle class="s" cx="${cx}" cy="${cy}" r="${r1(r * 0.62)}"/><path class="g" d="${rays(cx, cy, r * 0.2, r * 0.6, 5)}"/>`)}
+    <circle class="a" cx="${cx}" cy="${cy}" r="${r1(r * 0.18)}"/>`;
+
+/**
  * An office app: a window with three dots in its title bar and what the app
  * does inside. No product logos; the app's name is written in the title bar.
  */
@@ -279,6 +317,22 @@ export const illustrationRegistry = {
       ? move("pulse", `<rect class="f" x="52" y="72" width="16" height="16" rx="4"/>`)
       : `<rect class="g" x="${28 + column * 24}" y="${48 + row * 24}" width="16" height="16" rx="4"/>`)).join(""))}
     <path class="g" d="M44 198h32"/>`, { x: 18, y: 40, w: 84, h: 148 }),
+  "phone-island": art("computers", "Phone with a camera island", ["phone", "celular", "smartphone", "iphone", "apple", "ios", "mobile", "movil"], 130, 240, `
+    <rect x="10" y="6" width="110" height="228" rx="26"/>
+    <rect class="s" x="17" y="13" width="96" height="214" rx="20"/>
+    <path d="M7 58v14M7 82v24M7 112v24M123 76v36"/>
+    ${move("pulse", `<rect class="a" x="46" y="22" width="38" height="12" rx="6"/>`)}
+    ${decor(`<path class="s" d="M42 66h46"/><path class="g" d="M54 80h22"/>
+    ${[0, 1].flatMap((row) => [0, 1, 2, 3].map((column) => `<rect class="g" x="${27 + column * 20}" y="${148 + row * 22}" width="14" height="14" rx="4"/>`)).join("")}`)}
+    <path class="g" d="M48 216h34"/>`, { x: 22, y: 92, w: 86, h: 40 }),
+  "phone-punch": art("computers", "Phone with a punch-hole camera", ["phone", "celular", "smartphone", "android", "samsung", "galaxy", "pixel", "motorola", "xiaomi", "mobile", "movil"], 130, 240, `
+    <rect x="10" y="6" width="110" height="228" rx="14"/>
+    <rect class="s" x="16" y="12" width="98" height="216" rx="9"/>
+    <path d="M123 60v28M123 98v18"/>
+    ${move("blink", `<circle class="f" cx="65" cy="24" r="4.5"/>`)}
+    ${decor(`${[0, 1, 2].flatMap((row) => [0, 1, 2, 3].map((column) => `<circle class="g" cx="${32 + column * 22}" cy="${52 + row * 26}" r="7"/>`)).join("")}`)}
+    <rect class="g" x="26" y="168" width="78" height="20" rx="10"/>
+    <path class="g" d="M38 212l7-5v10ZM87 207h8v8h-8Z"/><circle class="g" cx="65" cy="212" r="4.5"/>`, { x: 22, y: 36, w: 86, h: 116 }),
   "keyboard": art("computers", "Keyboard", ["keys", "typing", "teclado", "input"], 320, 120, `
     <rect x="6" y="6" width="308" height="108" rx="8"/>
     ${[18, 40, 62].flatMap((y, row) => Array.from({ length: row === 1 ? 11 : 13 }, (_, index) => {
@@ -686,6 +740,248 @@ export const illustrationRegistry = {
     <path d="M20 102 100 148 180 102"/>
     ${move("blink", `<circle class="f" cx="170" cy="96" r="7"/>`, 0.6)}`),
 
+  // ---------------------------------------------------------------------- data
+  "server-tower": art("data", "Tower server", ["server", "servidor", "tower", "torre", "on premise", "file server", "servidor de archivos"], 130, 210, `
+    <rect x="10" y="6" width="110" height="196" rx="5"/>
+    <path class="g" d="M10 26H120"/>
+    ${move("pulse", `<circle class="a" cx="102" cy="16" r="4"/>`)}
+    ${[0, 1, 2, 3].map((index) => {
+      const y = 38 + index * 28;
+      const led = `<circle class="f" cx="100" cy="${y + 11}" r="3"/>`;
+      return `<rect class="s" x="22" y="${y}" width="86" height="22" rx="2"/><path class="g" d="M32 ${y + 11}h40"/>${index === 2 ? `<circle class="g" cx="100" cy="${y + 11}" r="3"/>` : move("blink", led, r1(index * 0.5))}`;
+    }).join("")}
+    <path class="g" d="${ticks(30, 100, 10, 160, 26)}"/>
+    <path d="M24 202v4M106 202v4"/>`, { x: 22, y: 152, w: 86, h: 40 }),
+  "server-blade": art("data", "Blade server", ["server", "servidor", "blade", "chassis", "rack", "datacenter", "hiperconvergente"], 260, 140, `
+    <rect x="14" y="14" width="232" height="112" rx="4"/>
+    <path d="M14 26H6V114H14M246 26H254V114H246"/>
+    <circle class="g" cx="10" cy="40" r="2"/><circle class="g" cx="10" cy="100" r="2"/><circle class="g" cx="250" cy="40" r="2"/><circle class="g" cx="250" cy="100" r="2"/>
+    ${Array.from({ length: 8 }, (_, index) => {
+      const x = 26 + index * 27.5;
+      const led = `<circle class="f" cx="${r1(x + 10.5)}" cy="104" r="3"/>`;
+      return `<rect class="s" x="${r1(x)}" y="26" width="21" height="88" rx="2"/><path class="g" d="M${r1(x + 6)} 38v40M${r1(x + 15)} 38v40"/>${index === 5 ? `<circle class="g" cx="${r1(x + 10.5)}" cy="104" r="3"/>` : move("blink", led, r1((index % 4) * 0.4))}`;
+    }).join("")}`),
+  "server-cloud": art("data", "Cloud server", ["cloud", "nube", "server", "servidor", "azure", "aws", "hosting", "iaas", "vps"], 240, 170, `
+    <path d="M58 132H184C216 132 230 102 212 82C210 52 180 40 160 52C148 22 100 20 88 54C58 48 36 72 44 96C24 102 28 132 58 132Z"/>
+    ${[0, 1].map((index) => {
+      const y = 70 + index * 26;
+      return `<rect class="s" x="78" y="${y}" width="84" height="18" rx="2"/><path class="g" d="M88 ${y + 9}h34"/>${move("blink", `<circle class="f" cx="150" cy="${y + 9}" r="3"/>`, r1(index * 0.6))}`;
+    }).join("")}
+    <path class="g" d="M120 132V150M84 158H156"/>
+    ${move("pulse", `<circle class="a" cx="120" cy="158" r="5"/>`)}`),
+  "database": art("data", "Database", ["database", "base de datos", "sql", "db", "storage", "datos", "sql server", "mysql", "postgresql", "oracle"], 160, 200, `
+    ${cylinder(80, 32, 60, 18, 136, 2)}
+    ${move("pulse", `<ellipse class="a" cx="80" cy="32" rx="30" ry="8"/>`)}
+    ${move("blink", `<circle class="f" cx="122" cy="106" r="3.5"/>`)}
+    ${move("blink", `<circle class="f" cx="122" cy="150" r="3.5"/>`, 0.7)}
+    ${decor(`<path class="g" d="M38 106h44M38 150h56"/>`)}`, { x: 30, y: 96, w: 82, h: 22 }),
+  "database-cluster": art("data", "Replicated databases", ["database", "base de datos", "replica", "replication", "cluster", "alta disponibilidad", "high availability", "sync", "sincronizacion"], 300, 180, `
+    ${cylinder(150, 36, 46, 13, 110, 2)}
+    ${cylinder(46, 70, 32, 9, 76, 1)}
+    ${cylinder(254, 70, 32, 9, 76, 1)}
+    ${move("pulse", `<ellipse class="a" cx="150" cy="36" rx="22" ry="5"/>`)}
+    <path class="g" d="M104 100H78M196 100H222"/>
+    ${move("pulse", `<circle class="f" cx="91" cy="100" r="3"/>`, 0.3)}
+    ${move("pulse", `<circle class="f" cx="209" cy="100" r="3"/>`, 0.9)}`),
+  "database-backup": art("data", "Database backup", ["backup", "respaldo", "copia de seguridad", "restore", "restaurar", "database", "base de datos", "veeam"], 220, 200, `
+    ${cylinder(76, 36, 50, 15, 128, 2)}
+    <circle cx="170" cy="144" r="36"/>
+    ${move("spin", `${pivot(170, 144, 24)}<path class="a" d="M150 138A21 21 0 0 1 189 136M190 150A21 21 0 0 1 151 152M182 128 189 136 194 127M158 160 151 152 146 161"/>`)}
+    ${move("blink", `<circle class="f" cx="112" cy="100" r="3.5"/>`)}`),
+  "data-table": art("data", "Data table", ["table", "tabla", "sql", "rows", "filas", "columns", "columnas", "records", "registros", "primary key", "llave primaria"], 240, 160, `
+    <rect x="10" y="10" width="220" height="140" rx="6"/>
+    <path d="M10 40H230"/>
+    <path class="g" d="M70 10V150M150 10V150M10 68H230M10 124H230"/>
+    <circle class="a" cx="30" cy="25" r="5"/><path class="a" d="M35 25h20M49 25v5M44 25v4"/>
+    <path class="s" d="M84 25h40M164 25h44"/>
+    <path class="g" d="M22 54h30M84 54h50M164 54h40M22 138h26M84 138h44M164 138h50"/>
+    ${move("pulse", `<rect class="a" x="14" y="72" width="212" height="48" rx="2"/>`)}
+    <path class="s" d="M22 96h34M84 96h54M164 96h36"/>`),
+  "code-file": fileArt("data", "Code file", ["code", "codigo", "programming", "programacion", "source", "script", "lenguaje", "python", "javascript", "typescript", "java", "c#", "csharp", "go", "rust", "php", "ruby", "kotlin", "swift", "c++", "sql", "html", "css", "powershell", "bash"], `
+    ${move("pulse", `<path class="a" d="M52 64 34 84 52 104M88 64 106 84 88 104"/>`)}
+    <path class="s" d="M78 58 62 110"/>`),
+  "code-editor": art("data", "Code editor", ["code", "codigo", "editor", "ide", "vs code", "visual studio", "programming", "programacion", "developer", "desarrollador"], 260, 180, `
+    <rect x="6" y="6" width="248" height="168" rx="8"/>
+    <path d="M6 32H254"/>
+    <circle class="g" cx="22" cy="19" r="3.5"/><circle class="g" cx="34" cy="19" r="3.5"/><circle class="g" cx="46" cy="19" r="3.5"/>
+    <path class="g" d="M40 32V174"/>
+    ${[0, 1, 2, 3, 4, 5, 6].map((row) => `<path class="g" d="M18 ${50 + row * 17}h12"/>`).join("")}
+    <path class="a" d="M52 50h34"/><path class="s" d="M92 50h50"/>
+    <path class="s" d="M66 67h40M112 67h66"/>
+    <path class="s" d="M80 84h56"/><path class="a" d="M142 84h28"/>
+    <path class="s" d="M80 101h82"/>
+    <path class="s" d="M66 118h30"/>
+    <path class="a" d="M52 135h24"/><path class="s" d="M82 135h46"/>
+    <path class="s" d="M66 152h20"/>
+    ${move("blink", `<rect class="f" x="90" y="145" width="3" height="14"/>`)}`),
+  "terminal": art("data", "Terminal", ["terminal", "consola", "console", "shell", "command line", "linea de comandos", "cmd", "powershell", "bash", "ssh", "cli"], 240, 160, `
+    <rect x="6" y="6" width="228" height="148" rx="8"/>
+    <path d="M6 30H234"/>
+    <circle class="g" cx="22" cy="18" r="3.5"/><circle class="g" cx="34" cy="18" r="3.5"/><circle class="g" cx="46" cy="18" r="3.5"/>
+    <path class="a" d="M22 50 32 58 22 66"/>
+    <path class="s" d="M42 58h90"/>
+    <path class="g" d="M22 80h120M22 96h150M22 112h96"/>
+    <path class="a" d="M22 128 32 136 22 144"/>
+    ${move("blink", `<rect class="f" x="42" y="130" width="12" height="12"/>`)}`, { x: 64, y: 124, w: 160, h: 24 }),
+  "code-branch": art("data", "Code branches", ["git", "github", "gitlab", "branch", "rama", "merge", "commit", "version control", "control de versiones", "repositorio", "repository", "devops"], 200, 200, `
+    <circle cx="60" cy="36" r="10"/>
+    <circle cx="60" cy="100" r="10"/>
+    <circle cx="60" cy="164" r="10"/>
+    <path d="M60 46V90M60 110V154M60 174V194"/>
+    <path class="s" d="M66 44C110 50 140 64 140 94M140 114C140 140 110 152 68 158"/>
+    ${move("pulse", `<circle class="f" cx="140" cy="104" r="10"/>`)}
+    <path class="g" d="M60 6V26"/>`),
+  "api": art("data", "API", ["api", "rest", "json", "endpoint", "webhook", "integracion", "integration", "microservice", "microservicio", "graphql"], 240, 140, `
+    <path d="M70 16C46 16 54 50 46 62C42 68 30 70 30 70C30 70 42 72 46 78C54 90 46 124 70 124"/>
+    <path d="M170 16C194 16 186 50 194 62C198 68 210 70 210 70C210 70 198 72 194 78C186 90 194 124 170 124"/>
+    ${[96, 120, 144].map((x, index) => move("pulse", `<circle class="f" cx="${x}" cy="70" r="7"/>`, r1(index * 0.35))).join("")}`),
+
+  // --------------------------------------------------------------------- media
+  "picture": art("media", "Picture", ["image", "imagen", "picture", "photo", "foto", "jpg", "png", "galeria", "gallery", "wallpaper", "fondo"], 220, 170, `
+    <rect x="10" y="10" width="200" height="150" rx="6"/>
+    <rect class="s" x="22" y="22" width="176" height="126" rx="2"/>
+    <path d="M22 140 78 80 118 120 144 96 198 144"/>
+    ${move("pulse", `<circle class="a" cx="160" cy="54" r="13"/>`)}
+    ${move("float", `<path class="g" d="M48 50h24M56 60h28"/>`)}`),
+  "photo-stack": art("media", "Photos", ["photos", "fotos", "picture", "imagen", "polaroid", "album", "galeria", "recuerdos", "camera roll"], 220, 210, `
+    <rect class="g" x="46" y="26" width="128" height="156" rx="3" transform="rotate(-10 110 104)"/>
+    <rect class="s" x="46" y="26" width="128" height="156" rx="3" transform="rotate(6 110 104)"/>
+    ${move("float", `<rect x="46" y="28" width="128" height="156" rx="3"/>
+    <rect class="s" x="56" y="38" width="108" height="104" rx="1"/>
+    <path d="M56 134 92 98 116 120 132 106 164 136"/>
+    <circle class="f" cx="140" cy="62" r="9"/>`)}`, { x: 56, y: 146, w: 108, h: 34 }),
+  "video-player": art("media", "Video", ["video", "player", "reproductor", "youtube", "pelicula", "movie", "stream", "play", "clip"], 240, 170, `
+    <rect x="8" y="8" width="224" height="154" rx="8"/>
+    <rect class="s" x="18" y="18" width="204" height="110" rx="3"/>
+    <circle cx="120" cy="73" r="28"/>
+    ${move("pulse", `<path class="a" d="M112 60v26l22-13Z"/>`)}
+    <path class="g" d="M20 146H220"/>
+    ${move("charge", `<path class="a" d="M20 146H112"/>`)}
+    <circle cx="112" cy="146" r="5"/>`),
+  "film-strip": art("media", "Film strip", ["film", "pelicula", "cine", "movie", "video", "frames", "cuadros", "rollo", "editing", "edicion"], 280, 120, `
+    <rect x="6" y="14" width="268" height="92" rx="4"/>
+    <path class="g" d="${Array.from({ length: 12 }, (_, index) => `M${18 + index * 22} 21h10v8h-10ZM${18 + index * 22} 91h10v8h-10Z`).join("")}"/>
+    ${[0, 1, 2].map((index) => {
+      const frame = `<rect class="${index === 1 ? "a" : "s"}" x="${18 + index * 86}" y="36" width="72" height="48" rx="2"/>`;
+      return move("blink", frame, r1(index * 0.6));
+    }).join("")}
+    <path class="g" d="M30 76 46 58 58 70 66 62 82 76M116 76 132 58 144 70 152 62 168 76M202 76 218 58 230 70 238 62 254 76"/>`),
+  "camera": art("media", "Camera", ["camera", "camara", "camara de fotos", "photo", "foto", "dslr", "reflex", "mirrorless", "lens", "lente", "canon", "nikon", "sony"], 240, 180, `
+    <path d="M20 52H74L86 32H154L166 52H220Q230 52 230 62V158Q230 168 220 168H20Q10 168 10 158V62Q10 52 20 52Z"/>
+    <rect x="28" y="40" width="26" height="8" rx="2"/>
+    <circle cx="120" cy="108" r="46"/>
+    <circle class="s" cx="120" cy="108" r="34"/>
+    ${move("turn", `${pivot(120, 108, 20)}<circle class="s" cx="120" cy="108" r="20"/><path class="g" d="${rays(120, 108, 8, 20, 6)}"/>`)}
+    <circle class="a" cx="120" cy="108" r="6"/>
+    ${move("blink", `<rect class="f" x="186" y="64" width="24" height="12" rx="2"/>`)}
+    <path class="g" d="M18 76h26M18 84h26"/>`),
+  "video-camera": art("media", "Video camera", ["video camera", "camara de video", "filmadora", "camcorder", "grabar", "record", "grabacion", "rec", "film"], 260, 150, `
+    <rect x="18" y="34" width="150" height="96" rx="10"/>
+    <rect x="34" y="16" width="56" height="18" rx="3"/>
+    <path d="M168 56 236 30V134L168 108"/>
+    <ellipse class="s" cx="236" cy="82" rx="10" ry="52"/>
+    ${move("blink", `<circle class="f" cx="42" cy="56" r="6"/>`)}
+    <path class="g" d="M58 56h40M36 112h110"/>
+    <rect class="s" x="104" y="68" width="48" height="32" rx="3"/>
+    ${move("charge", `<path class="a" d="M112 92h16"/>`)}`),
+  "music": art("media", "Music", ["music", "musica", "song", "cancion", "notes", "notas", "audio", "spotify", "playlist", "sound", "sonido"], 200, 190, `
+    ${move("float", `<path d="M66 142V44L146 28V126"/>
+    <path class="a" d="M66 60 146 44"/>
+    <ellipse cx="50" cy="144" rx="18" ry="13" transform="rotate(-18 50 144)"/>
+    <ellipse cx="130" cy="128" rx="18" ry="13" transform="rotate(-18 130 128)"/>`)}
+    ${move("pulse", `<path class="a" d="M168 70Q178 84 168 98"/>`)}
+    ${move("pulse", `<path class="a" d="M180 60Q196 84 180 108"/>`, 0.4)}`),
+  "mp3-file": fileArt("media", "Audio file", ["mp3", "audio", "wav", "flac", "m4a", "sound", "sonido", "music", "musica", "podcast", "grabacion"], `
+    <path d="M58 106V60L94 52V98"/>
+    <circle cx="51" cy="106" r="8"/>
+    <circle cx="87" cy="98" r="8"/>
+    ${move("pulse", `<path class="a" d="M58 70 94 62"/>`)}`),
+  "mp4-file": fileArt("media", "Video file", ["mp4", "video", "mov", "avi", "mkv", "clip", "pelicula", "movie", "grabacion"], `
+    <rect x="36" y="56" width="68" height="54" rx="4"/>
+    <path class="g" d="M36 66h68M36 100h68"/>
+    ${move("pulse", `<path class="a" d="M62 74v18l16-9Z"/>`)}`),
+  "headphones": art("media", "Headphones", ["headphones", "audifonos", "headset", "auriculares", "music", "musica", "audio", "airpods", "audifono"], 220, 200, `
+    <path d="M42 120V104A68 68 0 0 1 178 104V120"/>
+    <path class="s" d="M52 104A58 58 0 0 1 168 104"/>
+    <rect x="28" y="112" width="36" height="70" rx="14"/>
+    <rect x="156" y="112" width="36" height="70" rx="14"/>
+    <rect class="s" x="36" y="124" width="20" height="46" rx="8"/>
+    <rect class="s" x="164" y="124" width="20" height="46" rx="8"/>
+    ${move("pulse", `<path class="a" d="M16 132Q8 147 16 162M204 132Q212 147 204 162"/>`)}
+    ${move("blink", `<circle class="f" cx="174" cy="176" r="2.5"/>`, 0.5)}`),
+  "cd-disc": art("media", "CD", ["cd", "dvd", "disc", "disco", "blu-ray", "compact disc", "musica", "music", "backup"], 200, 200, `
+    <circle cx="100" cy="100" r="88"/>
+    ${move("spin", `${pivot(100, 100, 88)}<path class="a" d="M100 30A70 70 0 0 1 160 64"/><path class="s" d="M100 46A54 54 0 0 1 146 72M100 170A70 70 0 0 1 40 136M100 154A54 54 0 0 1 54 128"/>`)}
+    <circle class="s" cx="100" cy="100" r="26"/>
+    <circle cx="100" cy="100" r="9"/>`),
+  "usb-drive": art("media", "USB drive", ["usb", "pendrive", "flash drive", "memoria usb", "memory stick", "pen drive", "almacenamiento", "storage"], 240, 110, `
+    <rect x="70" y="20" width="156" height="70" rx="14"/>
+    <rect x="14" y="30" width="56" height="50" rx="2"/>
+    <rect class="g" x="26" y="44" width="12" height="9" rx="1"/>
+    <rect class="g" x="46" y="44" width="12" height="9" rx="1"/>
+    <path class="s" d="M70 32V78"/>
+    ${move("blink", `<circle class="f" cx="204" cy="55" r="5"/>`)}
+    ${decor(`<path class="g" d="M96 46h70M96 64h48"/>`)}`, { x: 84, y: 32, w: 104, h: 46 }),
+
+  // --------------------------------------------------------------------- tools
+  "screwdriver": art("tools", "Screwdriver", ["screwdriver", "atornillador", "destornillador", "desatornillador", "phillips", "paleta", "tool", "herramienta"], 260, 80, `
+    <path d="M152 22H232Q248 22 248 40Q248 58 232 58H152Q144 58 144 50V30Q144 22 152 22Z"/>
+    <path class="g" d="M172 30v20M188 30v20M204 30v20M220 30v20"/>
+    <rect class="a" x="152" y="22" width="12" height="36" rx="2"/>
+    <rect x="132" y="32" width="12" height="16" rx="2"/>
+    <rect x="40" y="36" width="92" height="8" rx="2"/>
+    <path d="M40 36 22 40 40 44"/>
+    ${move("pulse", `<path class="a" d="M10 30 16 34M10 50 16 46M6 40h8"/>`)}`),
+  "electric-screwdriver": art("tools", "Cordless drill", ["drill", "taladro", "atornillador electrico", "atornillador inalambrico", "cordless", "power tool", "herramienta electrica", "makita", "dewalt", "bosch"], 240, 210, `
+    <path d="M70 26H196Q210 26 210 40V74Q210 88 196 88H70Z"/>
+    <rect x="44" y="38" width="26" height="38" rx="4"/>
+    <path class="g" d="M50 38v38M58 38v38"/>
+    <path d="M10 57H44"/>
+    ${move("pulse", `<path class="a" d="M22 40Q14 57 22 74M30 44Q24 57 30 70"/>`)}
+    <path d="M120 88 108 172H162L172 88"/>
+    <path class="a" d="M112 96Q100 104 106 120"/>
+    <rect x="94" y="172" width="90" height="28" rx="5"/>
+    ${[0, 1, 2].map((index) => move("charge", `<rect class="f" x="${150 + index * 9}" y="182" width="6" height="8" rx="1"/>`, r1(index * 0.3))).join("")}
+    <path class="g" d="M150 40h44M150 48h44"/>`),
+  "toolbox": art("tools", "Toolbox", ["toolbox", "caja de herramientas", "tools", "herramientas", "kit", "mantenimiento", "maintenance", "reparacion", "repair", "soporte en terreno"], 240, 190, `
+    <rect x="50" y="34" width="12" height="28" rx="3"/>
+    <path d="M56 62V84"/>
+    <path d="M178 84V52M172 52A12 12 0 1 1 186 52"/>
+    <path d="M84 84V64Q84 54 94 54H146Q156 54 156 64V84"/>
+    <rect x="14" y="84" width="212" height="96" rx="6"/>
+    <path d="M14 110H226"/>
+    ${move("pulse", `<rect class="a" x="108" y="102" width="24" height="16" rx="3"/>`)}
+    <path class="g" d="M30 180v4M210 180v4"/>`),
+  "tools": art("tools", "Wrench and hammer", ["tools", "herramientas", "wrench", "llave", "hammer", "martillo", "mantenimiento", "maintenance", "reparacion", "repair", "settings"], 200, 200, `
+    <g transform="rotate(45 100 100)"><rect x="34" y="94" width="104" height="12" rx="6"/><path d="M138 88H156L166 78H182V92H172V108H182V122H166L156 112H138Z"/><rect class="a" x="40" y="94" width="34" height="12" rx="6"/></g>
+    ${move("sweep", `<g transform="rotate(-45 100 100)"><rect x="34" y="95" width="112" height="10" rx="5"/><path d="M146 76H170V124H146Z"/><path class="s" d="M146 84H134V96"/><rect class="a" x="40" y="95" width="34" height="10" rx="5"/></g>`)}`),
+  "safety-helmet": art("tools", "Safety helmet", ["helmet", "casco", "casco de seguridad", "hard hat", "epp", "ppe", "seguridad", "safety", "obra", "construccion", "construction", "prevencion"], 240, 170, `
+    <path d="M42 126C42 66 78 36 120 36C162 36 198 66 198 126"/>
+    <path d="M104 37V126M136 37V126"/>
+    <path class="s" d="M104 52C80 58 62 80 58 110M136 52C160 58 178 80 182 110"/>
+    <path d="M16 126H224Q232 126 230 134L226 146H14L10 134Q8 126 16 126Z"/>
+    ${move("pulse", `<path class="a" d="M48 112H192"/>`)}
+    ${move("blink", `<rect class="f" x="112" y="70" width="16" height="12" rx="3"/>`, 0.4)}`),
+  "electric-car": art("tools", "Electric car", ["car", "auto", "auto electrico", "electric car", "ev", "vehiculo", "vehicle", "sedan", "tesla", "model 3", "model s", "flota"], 340, 150, `
+    <path d="M58 112H22Q16 112 16 104V96Q16 86 28 84L82 76Q112 46 150 42H208Q250 44 282 76L318 84Q328 86 328 98V104Q328 112 320 112H290M234 112H114"/>
+    <path d="M58 112A28 28 0 0 1 114 112M234 112A28 28 0 0 1 290 112"/>
+    <path class="s" d="M98 76Q124 54 150 52H176V76ZM186 52H208Q238 54 262 76H186Z"/>
+    <path class="g" d="M182 80V108M130 92h12M228 92h12"/>
+    ${wheel(86, 114, 23)}
+    ${wheel(262, 114, 23)}
+    ${move("pulse", `<path class="a" d="M304 88h18"/>`)}
+    ${move("charge", `<path class="a" d="M42 88 36 96H44L38 104"/>`)}
+    <path class="g" d="M6 140H334"/>`),
+  "electric-pickup": art("tools", "Electric pickup truck", ["pickup", "camioneta", "camioneta electrica", "truck", "electric truck", "ev", "vehiculo", "vehicle", "cybertruck", "tesla", "flota"], 360, 150, `
+    <path d="M16 108V88L28 80 168 34 344 74V108H316L306 88H254L244 108H120L110 88H62L52 108Z"/>
+    <path class="s" d="M84 72 166 46 222 60V72Z"/>
+    <path class="g" d="M222 60V104M232 74H340"/>
+    ${wheel(86, 114, 22)}
+    ${wheel(280, 114, 22)}
+    ${move("pulse", `<path class="a" d="M22 84 80 66"/>`)}
+    <path class="a" d="M336 80v16"/>
+    <path class="g" d="M6 140H354"/>`),
+
   // --------------------------------------------------------------------- people
   "person": art("people", "Person", ["person", "user", "persona", "usuario", "employee", "colaborador", "people", "avatar"], 160, 190, `
     ${bust(80, 64, 40, { collar: "a" })}
@@ -709,6 +1005,19 @@ export const illustrationRegistry = {
     ${move("pulse", `<circle class="a" cx="120" cy="146" r="8"/>`)}
     <path d="M44 176H196"/>
     <path class="g" d="M20 184H220"/>`),
+  "photographer": art("people", "Person taking a photo", ["photographer", "fotografo", "sacando foto", "taking a photo", "camera", "camara", "foto", "photo", "evento", "event"], 220, 210, `
+    <path d="M78.2 52A32 32 0 1 1 141.8 52"/>
+    <path class="s" d="M86 34Q98 22 112 22Q128 22 136 32"/>
+    <rect x="58" y="52" width="104" height="54" rx="7"/>
+    <rect x="68" y="44" width="20" height="8" rx="2"/>
+    <circle cx="110" cy="80" r="21"/>
+    ${move("turn", `${pivot(110, 80, 12)}<circle class="s" cx="110" cy="80" r="12"/><path class="g" d="${rays(110, 80, 5, 12, 6)}"/>`)}
+    ${move("blink", `<rect class="f" x="138" y="60" width="16" height="9" rx="2"/>`)}
+    <path d="M100 106V132M120 106V132"/>
+    <path d="M26 204V170C26 146 64 132 110 132C156 132 194 146 194 170V204"/>
+    <path class="s" d="M52 162C44 136 48 112 62 106M168 162C176 136 172 112 158 106"/>
+    <rect class="s" x="50" y="84" width="12" height="24" rx="5"/><rect class="s" x="158" y="84" width="12" height="24" rx="5"/>
+    <path class="a" d="M96 132 110 146 124 132"/>`),
 
   // ----------------------------------------------------------------------- apps
   "office-suite": officeSuite(),

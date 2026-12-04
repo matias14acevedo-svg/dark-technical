@@ -20,6 +20,7 @@ import { geometryIds } from "../src/svg/geometry.js";
 import { illustrationCategories, illustrationNames, illustrationPorts, illustrationRegistry, illustrationsIn, illustrationsWithMotion } from "../src/svg/illustrations.js";
 import { resolveMarks, textColors, textMotionDuration, textSentences, textWords } from "../src/svg/text.js";
 import { fontFaceRule, getFont } from "../src/svg/fonts.js";
+import { fileFontFamily } from "../src/svg/text.js";
 import { cleanTheme, extractPalette, harmonize, presetOf, themePresets } from "../src/svg/theme.js";
 import * as M from "../src/editor/model.js";
 import { getLang, labelOf, languages, nameOf, setLang, t, translatePage } from "./i18n.js";
@@ -128,6 +129,7 @@ const ui = {
   playing: false,
   format: loadFormat(),
   connector: CONNECTORS[0],
+  fitContent: true,
   words: { node: null, unit: "word", picked: new Set() },
 };
 // The history keeps whole documents; the canvas edits one sheet of it.
@@ -198,6 +200,22 @@ function stageSize() {
   return { left: box.left, top: box.top, w: Math.max(1, box.width), h: Math.max(1, box.height) };
 }
 const scale = () => stageSize().w / ui.view.w;
+/** Phones and narrow tablets: one panel at a time under the canvas, chosen in the dock. */
+const PHONE = window.matchMedia("(max-width: 820px), (pointer: coarse) and (max-height: 520px)");
+const TOUCH = window.matchMedia("(pointer: coarse)");
+/** Centres the canvas on the selected node, at the same zoom (a small canvas on a phone). */
+function revealSelection() {
+  const node = nodeById([...ui.selection][0]);
+  if (!node || !ui.view) return;
+  const box = boxOf(node);
+  const size = stageSize();
+  const k = scale();
+  applyView({ x: box.x + box.w / 2 - size.w / k / 2, y: box.y + box.h / 2 - size.h / k / 2, w: size.w / k, h: size.h / k });
+}
+function setPanel(name) {
+  document.body.dataset.panel = name;
+  for (const button of $$(".ed-dock [data-panel]")) button.setAttribute("aria-pressed", String(button.dataset.panel === name));
+}
 function frame(box, pad) {
   const size = stageSize();
   const k = Math.min(size.w / (box.w + pad * 2), size.h / (box.h + pad * 2));
@@ -286,10 +304,12 @@ function drawOverlay() {
   }
   if (ui.selection.size === 1 && !ui.wire) {
     const box = boxOf(nodeById([...ui.selection][0]) || {});
-    const size = 9 * unit;
+    // Fingers need bigger handles than a mouse.
+    const big = TOUCH.matches ? 1.9 : 1;
+    const size = 9 * big * unit;
     overlay.append(
       svgEl("rect", { class: "ed-handle ed-handle--resize", "data-handle": "resize", x: box.x + box.w + 4 - size / 2, y: box.y + box.h + 4 - size / 2, width: size, height: size, rx: 2 * unit }),
-      svgEl("circle", { class: "ed-handle ed-handle--connect", "data-handle": "connect", cx: box.x + box.w + 18 * unit, cy: box.y + box.h / 2, r: 6 * unit }),
+      svgEl("circle", { class: "ed-handle ed-handle--connect", "data-handle": "connect", cx: box.x + box.w + (18 + 10 * (big - 1)) * unit, cy: box.y + box.h / 2, r: 6 * big * unit }),
     );
   }
   if (ui.wire) overlay.append(svgEl("path", { class: "ed-wire", d: `M${ui.wire.from.x} ${ui.wire.from.y} L${ui.wire.to.x} ${ui.wire.to.y}` }));
@@ -481,7 +501,7 @@ function nodeFields(node) {
       ["custom", "textStyle"],
       [t("f.size"), "size", number(node.size, 18), { type: "number", half: true, min: 6 }],
       [t("f.weight"), "weight", String(node.weight || 500), { type: "select", half: true, options: options(textWeights, (value) => t(weightName[value])) }],
-      [t("f.font"), "font", node.font || "body", { type: "select", options: options(textFontNames, (value) => t(`font.${value}`)) }],
+      [t("f.font"), "font", node.font || "body", { type: "select", options: fontOptions(node) }],
       [t("f.color"), "color", node.color || "text", { type: "select", half: true, options: options(textColorIds, paletteName) }],
       [t("f.align"), "align", node.align || "start", { type: "select", half: true, options: options(textAligns, (value) => t(alignName[value])) }],
       [t("f.valign"), "valign", node.valign || "top", { type: "select", half: true, options: options(textValigns, (value) => t(`opt.${value}`)) }],
@@ -855,6 +875,130 @@ function applyExtracted(colours) {
   toast(t("toast.paletteApplied"));
 }
 
+// ── Typefaces added from a file ───────────────────────────────────────────
+// A .ttf, .otf, .woff or .woff2 the user adds. It is kept in this browser
+// (IndexedDB), never uploaded; text nodes refer to it as "file:Family name" and
+// exports embed it. Where the file is not loaded, the text uses the body face.
+const ADD_FONT = "__add-font__";
+const REMOVE_FONT = "__remove-font__";
+const fileFonts = new Map(); // family → { bytes, format, face }
+const fontDb = () => new Promise((resolve, reject) => {
+  const request = window.indexedDB.open("dark-technical-editor", 1);
+  request.onupgradeneeded = () => request.result.createObjectStore("fonts", { keyPath: "family" });
+  request.onsuccess = () => resolve(request.result);
+  request.onerror = () => reject(request.error);
+});
+async function fontStore(mode, run) {
+  const db = await fontDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("fonts", mode);
+    const request = run(tx.objectStore("fonts"));
+    tx.oncomplete = () => resolve(request && request.result);
+    tx.onerror = () => reject(tx.error);
+  });
+}
+/** Family name from the name table of a TrueType or OpenType file; null for other formats. */
+function fontFileFamily(buffer) {
+  const view = new DataView(buffer);
+  const tag = (at) => String.fromCharCode(view.getUint8(at), view.getUint8(at + 1), view.getUint8(at + 2), view.getUint8(at + 3));
+  const sfnt = view.getUint32(0);
+  if (!(sfnt === 0x00010000 || tag(0) === "OTTO" || tag(0) === "true")) return null;
+  for (let index = 0; index < view.getUint16(4); index += 1) {
+    const at = 12 + index * 16;
+    if (tag(at) !== "name") continue;
+    const base = view.getUint32(at + 8);
+    const strings = base + view.getUint16(base + 4);
+    const names = {};
+    for (let record = 0; record < view.getUint16(base + 2); record += 1) {
+      const r = base + 6 + record * 12;
+      const platform = view.getUint16(r);
+      const id = view.getUint16(r + 6);
+      const length = view.getUint16(r + 8);
+      const offset = strings + view.getUint16(r + 10);
+      if ((id !== 1 && id !== 16) || names[id] || offset + length > buffer.byteLength) continue;
+      let text = "";
+      if (platform === 1) for (let k = 0; k < length; k += 1) text += String.fromCharCode(view.getUint8(offset + k));
+      else for (let k = 0; k + 1 < length; k += 2) text += String.fromCharCode(view.getUint16(offset + k));
+      if (text.trim()) names[id] = text.trim();
+    }
+    return names[16] || names[1] || null;
+  }
+  return null;
+}
+/** A family name that fits "file:…": letters, digits, spaces, dots, dashes and underscores. */
+const safeFamily = (name) => String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9 ._-]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 64);
+const fontFormat = (name) => (/\.woff2$/i.test(name) ? "woff2" : /\.woff$/i.test(name) ? "woff" : /\.otf$/i.test(name) ? "opentype" : "truetype");
+async function registerFileFont(record) {
+  const face = new FontFace(record.family, record.bytes);
+  await face.load();
+  const old = fileFonts.get(record.family);
+  if (old && old.face) document.fonts.delete(old.face);
+  document.fonts.add(face);
+  fileFonts.set(record.family, { bytes: record.bytes, format: record.format, face });
+}
+async function loadFileFonts() {
+  try {
+    const records = (await fontStore("readonly", (store) => store.getAll())) || [];
+    for (const record of records) {
+      try { await registerFileFont(record); } catch (error) { /* a damaged file is skipped */ }
+    }
+    if (records.length) renderAll();
+  } catch (error) { /* no IndexedDB (private mode): added typefaces last until the page closes */ }
+}
+const fontInput = el("input");
+fontInput.type = "file";
+fontInput.accept = ".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2";
+fontInput.hidden = true;
+document.body.append(fontInput);
+let fontTarget = null;
+function pickFont(id) {
+  fontTarget = id;
+  fontInput.value = "";
+  fontInput.click();
+}
+fontInput.addEventListener("change", async () => {
+  const file = fontInput.files && fontInput.files[0];
+  if (!file) return;
+  try {
+    if (!/\.(ttf|otf|woff2?)$/i.test(file.name) || file.size > 20 * 1024 * 1024) throw new Error("type");
+    const bytes = await file.arrayBuffer();
+    const family = safeFamily(fontFileFamily(bytes) || file.name.replace(/\.[^.]+$/, "")) || "Typeface";
+    const record = { family, name: file.name, format: fontFormat(file.name), bytes };
+    await registerFileFont(record);
+    try { await fontStore("readwrite", (store) => store.put(record)); } catch (error) { /* kept for this visit only */ }
+    const node = fontTarget && nodeById(fontTarget);
+    if (node && node.type === "text") commit(M.updateNode(pageNow(), node.id, { font: `file:${family}` }));
+    else renderAll();
+    toast(t("toast.fontAdded", { name: family }));
+  } catch (error) {
+    toast(t("toast.fontBad"));
+  }
+});
+async function removeFileFont(family) {
+  if (!family) return;
+  const entry = fileFonts.get(family);
+  if (entry && entry.face) document.fonts.delete(entry.face);
+  fileFonts.delete(family);
+  try { await fontStore("readwrite", (store) => store.delete(family)); } catch (error) { /* nothing stored */ }
+  renderAll();
+  toast(t("toast.fontRemoved", { name: family }));
+}
+/** The typeface menu: the five roles, the typefaces added in this browser, and add or remove. */
+function fontOptions(node) {
+  const list = options(textFontNames, (value) => t(`font.${value}`));
+  for (const family of [...fileFonts.keys()].sort((a, b) => a.localeCompare(b))) list.push([`file:${family}`, t("font.file", { name: family })]);
+  const current = fileFontFamily(node.font);
+  if (current && !fileFonts.has(current)) list.push([node.font, t("font.missing", { name: current })]);
+  list.push([ADD_FONT, t("font.add")]);
+  if (current && fileFonts.has(current)) list.push([REMOVE_FONT, t("font.remove", { name: current })]);
+  return list;
+}
+const base64Of = (bytes) => {
+  let binary = "";
+  for (let index = 0; index < bytes.length; index += 0x8000) binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
+  return window.btoa(binary);
+};
+
 // ── Images: upload, drop, paste ───────────────────────────────────────────
 const IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp", "image/svg+xml"];
 const imageInput = el("input");
@@ -938,7 +1082,8 @@ imageInput.addEventListener("change", () => {
 
 function renderInspector() {
   const model = inspectorModel();
-  const signature = `${getLang()}:${model.scope}:${model.id}:${model.fields.map((field) => field[1] || "-").join(",")}`;
+  // A select whose options change (the typeface menu after adding a file) rebuilds the panel.
+  const signature = `${getLang()}:${model.scope}:${model.id}:${model.fields.map((field) => `${field[1] || "-"}${field[3] && field[3].options && field[1] === "font" ? `#${field[3].options.map((option) => option[0]).join("|")}` : ""}`).join(",")}`;
   if (inspector.dataset.signature === signature) {
     // Same subject: refresh the values without rebuilding, so focus survives.
     for (const [, key, value, opts = {}] of model.fields) {
@@ -1057,6 +1202,11 @@ inspector.addEventListener("change", (event) => {
       if (!value || (spec.nodes || []).some((item) => item.id === value && item.id !== id)) return toast(t("toast.id"));
       ui.selection = new Set([value]);
     }
+    if (key === "font" && value === ADD_FONT) {
+      input.value = node.font || "body";
+      return pickFont(id);
+    }
+    if (key === "font" && value === REMOVE_FONT) return removeFileFont(fileFontFamily(node.font));
     if (key === "type") return commit(M.retype(spec, id, value));
     if (key.startsWith("motion-")) return commit(M.updateNode(spec, id, { textMotion: changeTextMotion(node, key, value) }));
     if (input.dataset.kind === "grid") {
@@ -1105,10 +1255,7 @@ inspector.addEventListener("change", (event) => {
       if (Object.keys(presentation).length) next.presentation = presentation;
       else delete next.presentation;
     } else if (key === "page") {
-      const format = getFormat(value);
-      if (!format) return;
-      next.width = format.width;
-      next.height = format.height;
+      return applySheetFormat(value);
     } else if (key === "motion") {
       if (value) next.motion = "build";
       else delete next.motion;
@@ -1438,6 +1585,9 @@ function renderAll() {
   renderSlides();
   renderSheets();
   renderStatus();
+  // The dock marks Properties while something is selected.
+  const dot = $(".ed-dock__dot");
+  if (dot) dot.hidden = !(ui.selection.size || ui.edge !== null);
 }
 
 // ── Export ────────────────────────────────────────────────────────────────
@@ -1454,15 +1604,19 @@ async function fontCss(markup) {
         const response = await fetch(`../${font.file}`);
         if (!response.ok) throw new Error(String(response.status));
         const bytes = new Uint8Array(await response.arrayBuffer());
-        let binary = "";
-        for (let index = 0; index < bytes.length; index += 0x8000) binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
         const mime = font.format === "woff2" ? "font/woff2" : "font/ttf";
-        fontCache.set(id, fontFaceRule(id, `data:${mime};base64,${window.btoa(binary)}`));
+        fontCache.set(id, fontFaceRule(id, `data:${mime};base64,${base64Of(bytes)}`));
       } catch (error) {
         fontCache.set(id, "");
       }
     }
     css += fontCache.get(id);
+  }
+  // Typefaces added from a file travel inside the export when the drawing uses them.
+  for (const [family, entry] of fileFonts) {
+    if (!markup.includes(`'${family}'`)) continue;
+    const mime = { woff2: "font/woff2", woff: "font/woff", opentype: "font/otf" }[entry.format] || "font/ttf";
+    css += `@font-face{font-family:'${family}';font-style:normal;font-display:swap;src:url(data:${mime};base64,${base64Of(new Uint8Array(entry.bytes))}) format("${entry.format}")}`;
   }
   return css;
 }
@@ -1515,6 +1669,114 @@ async function pngBlob(spec, format) {
     URL.revokeObjectURL(url);
   }
 }
+// ── Video: the animations recorded frame by frame ─────────────────────────
+// Each frame is the exported SVG with every animation paused at one moment
+// (a negative delay), drawn to a canvas that the browser's own recorder films
+// in real time, up to 30 frames per second: MP4 where the browser can, WebM
+// otherwise. The tab must stay open while it records.
+const VIDEO_FPS = 30;
+const VIDEO_LEAD = 0.8;
+const VIDEO_TYPES = [["video/mp4;codecs=avc1.640028", "mp4"], ["video/mp4;codecs=avc1", "mp4"], ["video/mp4", "mp4"], ["video/webm;codecs=vp9", "webm"], ["video/webm;codecs=vp8", "webm"], ["video/webm", "webm"]];
+function videoType() {
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return null;
+  return VIDEO_TYPES.find(([type]) => MediaRecorder.isTypeSupported(type)) || null;
+}
+const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, Math.max(0, ms)));
+function svgImage(markup) {
+  const url = URL.createObjectURL(new Blob([markup], { type: "image/svg+xml" }));
+  const image = new Image();
+  return new Promise((resolve, reject) => {
+    image.onload = () => resolve(image);
+    image.onerror = reject;
+    image.src = url;
+  }).finally(() => window.setTimeout(() => URL.revokeObjectURL(url), 0));
+}
+/** Seconds of video for a sheet: its animations, a short hold at the end, 3 to 60 s. */
+const videoSeconds = (spec) => Math.min(60, Math.max(3, motionLength(spec) + 1.2));
+async function videoBlob(spec, format, progress = () => {}) {
+  const type = videoType();
+  if (!type) throw new Error("video");
+  const width = number(spec.width, 1100);
+  const height = number(spec.height, 680);
+  const box = format ? fitToFormat(width, height, format) : { width, height };
+  // The long side at 1920 px (Full HD), never more than twice the sheet; even sizes for the encoder.
+  const factor = Math.min(2, 1920 / Math.max(box.width, box.height));
+  const even = (value) => Math.max(2, Math.round((value * factor) / 2) * 2);
+  const w = even(box.width);
+  const h = even(box.height);
+  const seconds = videoSeconds(spec);
+  // Reduced motion is a reading preference; a video file always moves.
+  const markup = renderDiagram(spec, { fontFace: await fontCss(renderDiagram(spec)), format })
+    .replace(/\(prefers-reduced-motion: reduce\)/g, "(max-width: 0px)")
+    .replace(/(<svg[^>]*?) width="[^"]*" height="[^"]*"/, `$1 width="${w}" height="${h}"`);
+  const holder = el("div");
+  holder.setAttribute("aria-hidden", "true");
+  holder.style.cssText = `position:fixed;left:${-w - 200}px;top:0;width:${w}px;height:${h}px;visibility:hidden;pointer-events:none;overflow:hidden`;
+  holder.innerHTML = markup;
+  document.body.append(holder);
+  const root = holder.firstElementChild;
+  const moving = [];
+  for (const node of [root, ...root.querySelectorAll("*")]) {
+    const style = window.getComputedStyle(node);
+    if (!style.animationName || style.animationName === "none") continue;
+    moving.push([node, style.animationDelay.split(",").map((part) => parseFloat(part) * (/ms\s*$/.test(part) ? 0.001 : 1) || 0)]);
+  }
+  const canvas = el("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const context = canvas.getContext("2d");
+  /** Draws the sheet as it looks `time` seconds into its animations. */
+  async function drawAt(time) {
+    for (const [node, delays] of moving) {
+      node.style.animationDelay = delays.map((delay) => `${(delay - time).toFixed(3)}s`).join(",");
+      node.style.animationPlayState = "paused";
+    }
+    const image = await svgImage(new XMLSerializer().serializeToString(root));
+    context.clearRect(0, 0, w, h);
+    context.drawImage(image, 0, 0, w, h);
+  }
+  const stream = canvas.captureStream(VIDEO_FPS);
+  const recorder = new MediaRecorder(stream, { mimeType: type[0], videoBitsPerSecond: 12e6 });
+  const chunks = [];
+  recorder.ondataavailable = (event) => { if (event.data && event.data.size) chunks.push(event.data); };
+  const stopped = new Promise((resolve) => { recorder.onstop = resolve; });
+  try {
+    await drawAt(0);
+    const started = new Promise((resolve) => { recorder.onstart = resolve; });
+    recorder.start();
+    await started;
+    // The recorder needs a moment before its first frames stick: hold the
+    // opening frame briefly so the animation never starts cut.
+    const lead = performance.now();
+    while (performance.now() - lead < VIDEO_LEAD * 1000) {
+      await drawAt(0);
+      await wait(1000 / VIDEO_FPS);
+    }
+    const start = performance.now();
+    let second = -1;
+    // Each frame shows the moment the recording has reached, so the video
+    // keeps its real timing even when a slow machine draws fewer frames.
+    for (;;) {
+      const elapsed = (performance.now() - start) / 1000;
+      if (elapsed >= seconds) break;
+      await drawAt(elapsed);
+      if (Math.floor(elapsed) !== second) {
+        second = Math.floor(elapsed);
+        progress(second + 1, Math.ceil(seconds));
+      }
+      await wait(start + (Math.floor(elapsed * VIDEO_FPS) + 1) * (1000 / VIDEO_FPS) - performance.now());
+    }
+    await drawAt(seconds);
+    await wait(150);
+  } finally {
+    holder.remove();
+    if (recorder.state !== "inactive") recorder.stop();
+  }
+  await stopped;
+  for (const track of stream.getTracks()) track.stop();
+  return { blob: new Blob(chunks, { type: type[0].split(";")[0] }), extension: type[1] };
+}
+
 const exporters = {
   json() {
     download(`${slugify(docNow().title)}.json`, `${JSON.stringify(docNow(), null, 2)}\n`, "application/json");
@@ -1556,6 +1818,22 @@ const exporters = {
       return toast(t("toast.image"));
     }
     download(`${slugify(doc.title)}${count > 1 ? "-sheets" : "-formats"}.zip`, new Blob([createZip(files)], { type: "application/zip" }));
+  },
+  async video() {
+    if (!guard() || exporters.video.busy) return;
+    if (!videoType()) return toast(t("toast.videoBad"));
+    const spec = pageNow();
+    exporters.video.busy = true;
+    try {
+      const { blob, extension } = await videoBlob(spec, ui.format, (n, total) => toast(t("toast.videoRecord", { n, total })));
+      const name = fileName(spec, ui.format, extension);
+      download(name, blob);
+      toast(t("toast.videoDone", { name }));
+    } catch (error) {
+      toast(t("toast.videoBad"));
+    } finally {
+      exporters.video.busy = false;
+    }
   },
   async html() {
     if (!guard()) return;
@@ -1695,6 +1973,9 @@ function addIcon(name) {
   addAtCentre("icon", { patch: { icon: name }, label: name.replace(/-/g, " ") });
 }
 const actions = {
+  panel(button) {
+    setPanel(button.dataset.panel);
+  },
   image: () => pickImage("add"),
   "image-replace": () => pickImage("replace"),
   async "image-palette"() {
@@ -1740,10 +2021,34 @@ const actions = {
       item("HTML", t("menu.html"), { export: "html" }),
       item("SVG", t("menu.svg"), { export: "svg" }),
       item("PNG", t("menu.png"), { export: "png" }),
+      item("VIDEO", t("menu.video", { s: Math.round(videoSeconds(pageNow())) }), { export: "video" }),
       item("ZIP", t("menu.zip"), { export: "zip" }),
       item("JSON", t("menu.jsonSpec"), { export: "json" }),
     );
   }),
+  "sheet-format": (button) => openMenu(button, (target) => {
+    const spec = pageNow();
+    const width = number(spec.width, 1100);
+    const height = number(spec.height, 680);
+    const row = el("div", "ed-ratios");
+    for (const format of exportFormats) {
+      const chip = el("button", "ed-ratio");
+      chip.type = "button";
+      chip.dataset.sheetFormat = format.id;
+      chip.title = `${nameOf(`format-${format.id}`, format.label)} · ${format.width}×${format.height}`;
+      chip.setAttribute("aria-label", chip.title);
+      chip.setAttribute("aria-pressed", String(format.width === width && format.height === height));
+      chip.append(ratioShape(format.width, format.height, 30), el("span", "ed-ratio__id", format.id));
+      row.append(chip);
+    }
+    const check = el("label", "ed-check");
+    const box = el("input");
+    box.type = "checkbox";
+    box.checked = ui.fitContent !== false;
+    box.dataset.fitContent = "";
+    check.append(box, el("span", "", t("sheets.fit")));
+    target.append(el("p", "ed-menu__label", t("sheets.format", { w: width, h: height })), row, check, el("p", "ed-hint ed-hint--small ed-menu__note", t("sheets.formatHint")));
+  }, "status"),
   problems: (button) => openMenu(button, (target) => {
     const errors = JSON.parse(button.dataset.errors || "[]");
     if (!errors.length) return target.append(el("p", "ed-problem", t("status.none")));
@@ -1852,6 +2157,35 @@ function renderSheets() {
   add.title = t("sheets.add");
   add.innerHTML = icon("plus", 14);
   bar.append(add);
+  // The sheet's format, always in sight: 16:9, 9:16, 1:1… or its size.
+  const spec = pageNow();
+  const width = number(spec.width, 1100);
+  const height = number(spec.height, 680);
+  const format = exportFormats.find((entry) => entry.width === width && entry.height === height);
+  const pill = el("button", "ed-sheet ed-sheet--format");
+  pill.type = "button";
+  pill.dataset.act = "sheet-format";
+  pill.setAttribute("aria-expanded", String(!menu.hidden && menu.dataset.owner === "sheet-format"));
+  pill.setAttribute("aria-label", t("sheets.format", { w: width, h: height }));
+  pill.title = t("sheets.format", { w: width, h: height });
+  pill.append(ratioShape(width, height, 14), el("span", "", format ? format.id : `${width}×${height}`));
+  bar.append(pill);
+}
+/** A small outline with a sheet's proportions, `size` px on its long side. */
+function ratioShape(width, height, size) {
+  const shape = el("span", "ed-ratio__shape");
+  const k = size / Math.max(width, height);
+  shape.style.width = `${Math.max(4, Math.round(width * k))}px`;
+  shape.style.height = `${Math.max(4, Math.round(height * k))}px`;
+  return shape;
+}
+/** Give the sheet a format and, unless turned off, bring its content inside it. */
+function applySheetFormat(id) {
+  const format = getFormat(id);
+  if (!format) return;
+  commit(M.resizePage(pageNow(), format.width, format.height, { fit: ui.fitContent !== false }));
+  fit();
+  toast(t("toast.sheetFormat", { id: format.id, w: format.width, h: format.height }));
 }
 
 function setTab(name) {
@@ -1890,7 +2224,7 @@ async function openExample(file) {
 }
 
 document.addEventListener("click", (event) => {
-  const target = event.target.closest("[data-act],[data-add],[data-add-icon],[data-connector],[data-tab],[data-slide],[data-open],[data-export],[data-format],[data-lang]");
+  const target = event.target.closest("[data-act],[data-add],[data-add-icon],[data-connector],[data-tab],[data-slide],[data-open],[data-export],[data-format],[data-lang],[data-sheet-format]");
   if (!target) {
     if (!event.target.closest(".ed-menu")) closeMenu();
     return;
@@ -1910,6 +2244,7 @@ document.addEventListener("click", (event) => {
   if (target.dataset.lang) return setLanguage(target.dataset.lang);
   closeMenu();
   if (target.dataset.tab) return setTab(target.dataset.tab);
+  if (target.dataset.sheetFormat) return applySheetFormat(target.dataset.sheetFormat);
   if (target.dataset.export) return exporters[target.dataset.export]();
   if (target.dataset.open) {
     if (target.dataset.open === "file") return $("[data-file]").click();
@@ -1924,8 +2259,18 @@ document.addEventListener("click", (event) => {
     return drawOverlay();
   }
   if (target.dataset.connector) return useConnector(target.dataset.connector);
-  if (target.dataset.addIcon) return addIcon(target.dataset.addIcon);
-  if (target.dataset.add) return target.dataset.add === "image" ? pickImage("add") : addItem(target.dataset.add);
+  // On a phone, what you add shows up with its properties open under the canvas.
+  const added = () => {
+    if (!PHONE.matches) return;
+    setPanel("properties");
+    window.requestAnimationFrame(revealSelection);
+  };
+  if (target.dataset.addIcon) return (addIcon(target.dataset.addIcon), added());
+  if (target.dataset.add) return target.dataset.add === "image" ? pickImage("add") : (addItem(target.dataset.add), added());
+});
+
+menu.addEventListener("change", (event) => {
+  if (event.target.matches("[data-fit-content]")) ui.fitContent = event.target.checked;
 });
 
 // Image files dropped on the canvas or pasted become image nodes.
@@ -1967,7 +2312,48 @@ $("[data-field=title]").addEventListener("change", (event) => {
 });
 
 // ── Pointer on the canvas ─────────────────────────────────────────────────
+// Two fingers pinch to zoom and drag to pan; one finger works like the mouse.
+const fingers = new Map();
+let pinch = null;
+function fingerSpan() {
+  const [a, b] = [...fingers.values()];
+  return { d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+}
+function startPinch() {
+  const span = fingerSpan();
+  ui.gesture = null;
+  ui.wire = null;
+  host.classList.remove("is-panning");
+  if (ui.draft) {
+    ui.draft = null;
+    renderCanvas();
+  }
+  pinch = { ...span, view: ui.view, k: scale() };
+}
+function movePinch() {
+  const span = fingerSpan();
+  const size = stageSize();
+  const next = clamp(pinch.k * (span.d / pinch.d), 0.1, 8);
+  const ux = pinch.view.x + (pinch.x - size.left) / pinch.k;
+  const uy = pinch.view.y + (pinch.y - size.top) / pinch.k;
+  applyView({ x: ux - (span.x - size.left) / next, y: uy - (span.y - size.top) / next, w: size.w / next, h: size.h / next });
+}
+function liftFinger(event) {
+  if (!fingers.delete(event.pointerId)) return;
+  if (pinch && fingers.size < 2) {
+    pinch = null;
+    ui.gesture = null;
+  }
+}
 host.addEventListener("pointerdown", (event) => {
+  if (event.pointerType === "touch") {
+    fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (fingers.size === 2) {
+      host.setPointerCapture(event.pointerId);
+      return startPinch();
+    }
+    if (fingers.size > 2 || pinch) return;
+  }
   if (event.button !== 0) return;
   closeMenu();
   if (document.activeElement && document.activeElement !== host && document.activeElement.blur) document.activeElement.blur();
@@ -2004,6 +2390,10 @@ host.addEventListener("pointerdown", (event) => {
   ui.gesture = { kind: "pan", x: event.clientX, y: event.clientY, view: ui.view, moved: false };
 });
 host.addEventListener("pointermove", (event) => {
+  if (fingers.has(event.pointerId)) {
+    fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pinch && fingers.size >= 2) return movePinch();
+  }
   const point = toDiagram(event.clientX, event.clientY);
   $("[data-cursor]").textContent = t("status.cursor", { x: Math.round(point.x), y: Math.round(point.y), g: grid() });
   const gesture = ui.gesture;
@@ -2060,14 +2450,21 @@ function endGesture(event) {
     commit(ui.draft);
   }
 }
-host.addEventListener("pointerup", endGesture);
-host.addEventListener("pointercancel", endGesture);
+host.addEventListener("pointerup", (event) => {
+  liftFinger(event);
+  endGesture(event);
+});
+host.addEventListener("pointercancel", (event) => {
+  liftFinger(event);
+  endGesture(event);
+});
 host.addEventListener("wheel", (event) => {
   event.preventDefault();
   zoomAt(Math.exp(-event.deltaY * (event.ctrlKey ? 0.01 : 0.0018)), event.clientX, event.clientY);
 }, { passive: false });
 host.addEventListener("dblclick", (event) => {
   if (!event.target.closest("[data-node]")) return;
+  if (PHONE.matches) setPanel("properties");
   const label = $('[data-key="label"]', inspector);
   if (label) {
     label.focus();
@@ -2152,14 +2549,22 @@ for (const [code, short, long] of languages) {
 }
 applyLanguage();
 fit();
+// The canvas keeps its zoom and its centre when the window or an open panel
+// changes its size, so what you were looking at stays in view.
 let resizeTimer = 0;
-window.addEventListener("resize", () => {
+const keepZoom = () => {
   window.clearTimeout(resizeTimer);
   resizeTimer = window.setTimeout(() => {
+    if (!ui.view) return;
     const k = ui.k || scale();
     const size = stageSize();
-    applyView({ x: ui.view.x, y: ui.view.y, w: size.w / k, h: size.h / k });
+    const cx = ui.view.x + ui.view.w / 2;
+    const cy = ui.view.y + ui.view.h / 2;
+    applyView({ x: cx - size.w / k / 2, y: cy - size.h / k / 2, w: size.w / k, h: size.h / k });
   }, 80);
-});
+};
+if (window.ResizeObserver) new ResizeObserver(keepZoom).observe(host);
+else window.addEventListener("resize", keepZoom);
 if (!load()) openExample(EXAMPLES[0]);
+loadFileFonts();
 document.documentElement.setAttribute("data-editor", "ready");

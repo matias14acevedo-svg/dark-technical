@@ -12,7 +12,7 @@ import * as M from "../src/editor/model.js";
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
 
 test("illustration catalogue covers computers, components, network and energy", () => {
-  assert.deepEqual(illustrationCategories.map((category) => category.id), ["computers", "components", "network", "energy", "security", "people", "apps", "tiles"]);
+  assert.deepEqual(illustrationCategories.map((category) => category.id), ["computers", "components", "network", "data", "energy", "security", "people", "media", "tools", "apps", "tiles"]);
   for (const name of [
     "monitor", "pc-tower", "laptop", "laptop-slim", "cpu", "cpu-square", "gpu", "gpu-dual", "ram", "motherboard",
     "hdd", "ssd", "nvme", "psu", "router", "server-rack", "satellite-dish", "satellite", "building", "datacenter",
@@ -195,7 +195,7 @@ test("security, people, office apps and network gear join the catalogue", async 
   for (const kind of ["turn", "wink", "wiggle", "scan"]) assert.match(artMotionStyles, new RegExp(`\.dt-anim-art-${kind} \{ animation:`), kind);
   assert.match(artMotionStyles, /\.dt-anim-art-wink, \.dt-anim-art-wiggle \{ transform-box: fill-box/);
 
-  for (const category of ["security", "people", "apps", "tiles"]) {
+  for (const category of ["security", "people", "apps", "tiles", "data", "media", "tools"]) {
     assert.ok(dictionaryKeys.en.includes(`group.art-${category}`) && dictionaryKeys.es.includes(`group.art-${category}`), category);
   }
   const spanish = read("editor/i18n.js");
@@ -247,6 +247,31 @@ test("app icons: one original tile per kind of app, found by the app's name, eac
     assert.match(illustration(name, 0, 0, 120, 120, { live: true }), /class="dt-anim-art-/, `${name} moves`);
   }
   for (const [query, name] of [["word", "tile-docs"], ["excel", "tile-sheets"], ["powerpoint", "tile-slides"], ["outlook", "tile-mail"], ["teams", "tile-chat"], ["onedrive", "tile-cloud"], ["sharepoint", "tile-sites"], ["onenote", "tile-notes"], ["planner", "tile-planner"], ["forms", "tile-forms"], ["power bi", "tile-reports"], ["power automate", "tile-flows"], ["defender", "tile-security"], ["copilot", "tile-assistant"], ["bookings", "tile-calendar"], ["to do", "tile-tasks"], ["whiteboard", "tile-whiteboard"], ["stream", "tile-video"], ["intune", "tile-devices"], ["edge", "tile-browser"]]) {
+    assert.ok(findIllustrations(query).includes(name), `${query} finds ${name}`);
+  }
+});
+
+test("servers, data and code, media, and tools and vehicles: each drawing moves and is found by name", () => {
+  const groups = {
+    data: ["server-tower", "server-blade", "server-cloud", "database", "database-cluster", "database-backup", "data-table", "code-file", "code-editor", "terminal", "code-branch", "api"],
+    media: ["picture", "photo-stack", "video-player", "film-strip", "camera", "video-camera", "music", "mp3-file", "mp4-file", "headphones", "cd-disc", "usb-drive"],
+    tools: ["screwdriver", "electric-screwdriver", "toolbox", "tools", "safety-helmet", "electric-car", "electric-pickup"],
+  };
+  for (const [category, names] of Object.entries(groups)) {
+    assert.deepEqual(illustrationsIn(category), names, category);
+    for (const name of names) {
+      const drawn = illustration(name, 0, 0, 240, 200, { live: true, draw: true });
+      assert.match(drawn, /class="dt-anim-art-/, `${name} moves`);
+      assert.doesNotMatch(drawn, /NaN|undefined/, name);
+    }
+  }
+  for (const name of ["phone-island", "phone-punch"]) assert.equal(illustrationRegistry[name].category, "computers", name);
+  assert.equal(illustrationRegistry.photographer.category, "people");
+  // No logos: the language or format is text on the drawing; brand names are only keywords.
+  for (const name of ["code-file", "mp3-file", "mp4-file", "database"]) {
+    assert.match(illustration(name, 0, 0, 140, 180, { text: "PY" }), />PY<\/text>/, `${name} takes text`);
+  }
+  for (const [query, name] of [["python", "code-file"], ["sql", "database"], ["git", "code-branch"], ["mp3", "mp3-file"], ["mp4", "mp4-file"], ["pendrive", "usb-drive"], ["audifonos", "headphones"], ["atornillador", "screwdriver"], ["casco", "safety-helmet"], ["tesla", "electric-car"], ["cybertruck", "electric-pickup"], ["iphone", "phone-island"], ["android", "phone-punch"], ["sacando foto", "photographer"], ["camara", "camera"], ["respaldo", "database-backup"]]) {
     assert.ok(findIllustrations(query).includes(name), `${query} finds ${name}`);
   }
 });

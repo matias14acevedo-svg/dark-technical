@@ -177,6 +177,16 @@ const app = (label, keywords, content) => art("apps", label, [...keywords, "app"
     ${decor(`<path class="g" d="M80 25h60"/>`)}
     ${content}`, { x: 56, y: 8, w: 108, h: 34 });
 
+/** Search words shared by the satellite internet kit drawings (no brand marks: the name is only a keyword). */
+const kit = (...words) => [...words, "starlink", "satelital", "internet satelital", "satellite internet", "kit"];
+
+/** A phone seen from the front: body, screen and a status bar. */
+const phone = (content) => `
+    <rect x="20" y="6" width="120" height="248" rx="18"/>
+    <rect class="s" x="26" y="12" width="108" height="236" rx="13"/>
+    <path class="g" d="M38 30h14M108 30h14M26 44H134"/>
+    ${content}`;
+
 /**
  * A square app icon: a rounded tile with an original drawing of what the app
  * does, and a moving part. No product logos, letters or brand colours; the
@@ -409,6 +419,82 @@ export const illustrationRegistry = {
     <rect x="164" y="68" width="86" height="40" rx="2"/>
     <path class="g" d="${gridLines(164, 68, 86, 40, 5, 2)}"/>
     <path d="M122 120 118 130H142L138 120"/>`)),
+  "satellite-panel": art("network", "Flat satellite dish on a stand", kit("dish", "antenna", "antena", "panel", "phased array"), 200, 240, `
+    ${signal(100, 34, [10, 22])}
+    <rect x="40" y="40" width="120" height="150" rx="8"/>
+    <rect class="s" x="50" y="50" width="100" height="130" rx="4"/>
+    <path class="g" d="${gridLines(50, 50, 100, 130, 4, 5)}"/>
+    ${move("pulse", `<circle class="f" cx="100" cy="115" r="3.5"/>`)}
+    <path d="M100 190v24M72 230l28-16 28 16"/>
+    <path class="g" d="M52 234h96"/>`),
+  "dish-kickstand": art("network", "Self-aligning satellite dish", kit("dish", "antenna", "antena", "kickstand", "alineacion", "align", "motor"), 220, 200, `
+    ${signal(110, 30, [10, 22])}
+    ${move("sweep", `${pivot(110, 96, 64)}<rect x="46" y="88" width="128" height="14" rx="4"/><path class="s" d="M58 95h104"/>`)}
+    <circle class="f" cx="110" cy="112" r="4"/>
+    <path d="M110 116v58M80 190l30-16 30 16"/>
+    <path class="s" d="M96 140h28"/>
+    <path class="g" d="M58 194h104"/>`),
+  "router-wedge": withPorts(art("network", "Satellite router, back", kit("router", "wifi", "gen 3", "puertos", "ports", "reset", "ethernet"), 300, 180, `
+    ${signal(150, 50, [10, 22, 34])}
+    <path d="M24 60H276L258 168H42Z"/>
+    <path class="s" d="M40 74H260"/>
+    ${decor(`<path class="g" d="M110 92h80"/>`)}
+    <rect class="s" x="92" y="118" width="116" height="38" rx="3"/>
+    <path class="g" d="M126 118v38M180 118v38"/>
+    ${port(1, socket(100, 128, 18, 15, "s"))}
+    ${port(2, socket(133, 128, 18, 15, "s"))}
+    ${port(3, socket(157, 128, 18, 15, "s"))}
+    <circle class="g" cx="154" cy="124" r="1.6"/>
+    ${port(4, `<circle class="s" cx="194" cy="137" r="7"/><circle class="s" cx="194" cy="137" r="2.5"/>`)}`, { x: 70, y: 80, w: 160, h: 28 }), 4),
+  "router-ring": art("network", "Satellite router, top", kit("router", "wifi", "gen 3", "luz", "light ring", "mesh"), 240, 150, `
+    ${signal(120, 30, [8, 18])}
+    <rect x="20" y="44" width="200" height="74" rx="8"/>
+    <circle cx="120" cy="81" r="22"/>
+    <circle class="s" cx="120" cy="81" r="14"/>
+    ${move("pulse", `<circle class="a" cx="120" cy="81" r="18"/>`)}
+    <circle class="f" cx="120" cy="81" r="2.5"/>
+    <path d="M40 118v8M200 118v8"/>`),
+  "dish-cable": art("network", "Coiled dish cable", kit("cable", "dish cable", "cable de antena", "15 m", "75 ft", "conector"), 160, 260, `
+    <rect x="40" y="40" width="80" height="170" rx="40"/>
+    <rect class="s" x="48" y="48" width="64" height="154" rx="32"/>
+    <rect class="g" x="56" y="56" width="48" height="138" rx="24"/>
+    ${decor(`<path class="g" d="M72 116h16M72 126h16M72 136h16"/>`)}
+    <path d="M40 80V26M120 170v62"/>
+    <rect x="34" y="8" width="12" height="18" rx="2"/><path class="s" d="M37 12h6"/>
+    <rect x="114" y="232" width="12" height="18" rx="2"/><path class="s" d="M117 246h6"/>
+    ${[[40, 125], [80, 40], [120, 125], [80, 210]].map(([cx, cy], index) => move("pulse", `<circle class="f" cx="${cx}" cy="${cy}" r="3.5"/>`, r1(index * 0.5))).join("")}`, { x: 62, y: 96, w: 36, h: 58 }),
+  "phone-alignment": art("network", "Dish alignment app", kit("app", "phone", "celular", "alineacion", "alignment", "brujula", "compass", "norte"), 160, 260, phone(`
+    <path class="a" d="M80 96l-6 10h12Z"/>
+    <ellipse class="s" cx="80" cy="140" rx="46" ry="18"/>
+    ${move("sweep", `${pivot(82, 126, 22)}<path d="M64 120 96 112 100 130 68 138Z"/><path class="g" d="M70 128 94 122"/>`)}
+    <path class="g" d="M52 176A30 10 0 0 0 108 176M102 170l6 6-8 2"/>
+    <path class="g" d="M44 200h72M54 212h52"/>
+    <circle class="s" cx="80" cy="232" r="8"/>`)),
+  "phone-wifi": art("network", "Wi-Fi network on a phone", kit("app", "phone", "celular", "wifi", "red", "network", "ssid", "conectar"), 160, 260, phone(`
+    <circle class="s" cx="46" cy="66" r="6"/><path class="s" d="${rays(46, 66, 6, 10, 8)}"/>
+    <path class="g" d="M40 104h36"/><path d="M108 104l4 4 8-9"/>
+    <path class="s" d="M36 124H124"/>
+    ${move("pulse", `<path class="a" d="${arc(44, 160, 5)}${arc(44, 160, 10)}"/><circle class="f" cx="44" cy="159" r="1.5"/>`)}
+    ${decor(`<path class="g" d="M60 154h36"/>`)}
+    ${move("charge", `<path class="a" d="M108 152l4 4 8-9"/>`)}
+    <path class="g" d="${arc(44, 194, 5)}${arc(44, 194, 10)}M60 190h32${arc(44, 222, 5)}${arc(44, 222, 10)}M60 218h26"/>`), { x: 58, y: 144, w: 48, h: 20 }),
+  "dish-setup": art("network", "Satellite internet setup", kit("instalacion", "setup", "install", "dish", "router", "cable", "power", "fuente", "esquema"), 460, 170, `
+    <path d="M20 118 120 60 190 94 90 152Z"/>
+    <path class="s" d="M38 117 121 69 172 94 90 142Z"/>
+    <path class="g" d="${panelLines([[38, 117], [121, 69], [172, 94], [90, 142]], 4, 3)}"/>
+    <path d="M110 112 118 154M100 160h36"/>
+    <path d="M118 140C126 156 150 156 180 156H300V140"/>
+    ${signal(330, 56, [8, 18])}
+    <path d="M280 70H380L370 140H290Z"/>
+    <rect class="s" x="298" y="122" width="64" height="12" rx="2"/>
+    <circle class="f" cx="306" cy="128" r="2"/>
+    <rect x="398" y="64" width="52" height="22" rx="3"/>
+    <path d="M424 86V156H354V134"/>
+    <circle cx="424" cy="28" r="11"/>
+    ${move("blink", `<path class="a" d="M426 20 420 29H427L422 37"/>`)}
+    <path class="s" d="M424 39V64"/>
+    ${[[170, 156], [240, 156], [424, 120]].map(([cx, cy], index) => move("pulse", `<circle class="f" cx="${cx}" cy="${cy}" r="3.5"/>`, r1(index * 0.5))).join("")}
+    <path class="g" d="M10 164H450"/>`),
   "router-enterprise": withPorts(art("network", "Enterprise router", ["router", "cisco", "isr", "enterprise", "wan", "enrutador", "branch", "rack"], 250, 72, `
     <rect x="12" y="4" width="226" height="64" rx="3"/>
     <path d="M12 10H4V62H12M238 10H246V62H238"/>

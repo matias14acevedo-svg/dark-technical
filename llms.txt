@@ -30,7 +30,7 @@ Dark Technical is a visual system for software architecture, workflows, organiza
 - `src/svg/charts.js` — chart primitives.
 - `src/svg/text.js` — `richText`: colour and weight per word or sentence, text that appears by word, sentence, line or letter.
 - `src/svg/geometry.js` — twelve plain geometric shapes: `geometry(id, x, y, w, h, label)`.
-- `src/svg/illustrations.js` — 99 line illustrations of hardware, networks, energy, security, people, office apps and app icons: `illustration(name, x, y, w, h, options)`; nodes use `"type": "illustration"` with `art`.
+- `src/svg/illustrations.js` — 107 line illustrations of hardware, networks, energy, security, people, office apps and app icons: `illustration(name, x, y, w, h, options)`; nodes use `"type": "illustration"` with `art`.
 - `src/generator/formats.js` — `exportFormats` and `fitToFormat` for 1:1, 16:9, 9:16, 3:4 and 4:5.
 - `src/generator/zip.js` — dependency-free ZIP writer for format bundles and skill uploads.
 - `src/generator/pages.js` — documents with several sheets (`pages`): `pageSpec`, `mergePages`.

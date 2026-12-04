@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { findIllustrations, illustration, illustrationCategories, illustrationNames, illustrationRegistry, illustrationsIn } from "../src/svg/illustrations.js";
+import { findIllustrations, illustration, illustrationCategories, illustrationNames, illustrationPorts, illustrationRegistry, illustrationsIn } from "../src/svg/illustrations.js";
 import { svg } from "../src/svg/components.js";
 import { validateSpec } from "../src/generator/validate.js";
 import { renderDiagram } from "../src/generator/render.js";
@@ -204,7 +204,7 @@ test("security, people, office apps and network gear join the catalogue", async 
 
 test("chosen switch ports light up and blink to show where to connect", async () => {
   const { illustrationPorts, illustrationsWithPorts } = await import("../src/svg/illustrations.js");
-  assert.deepEqual(illustrationsWithPorts, ["router-enterprise", "poe-injector", "switch-5", "switch-8", "switch-poe-8", "switch-16", "switch-24", "wall-jack"]);
+  assert.deepEqual(illustrationsWithPorts, ["router-wedge", "router-enterprise", "poe-injector", "switch-5", "switch-8", "switch-poe-8", "switch-16", "switch-24", "wall-jack"]);
   assert.deepEqual(illustrationPorts("switch-24"), { count: 24, rows: 2, columns: 12 });
   assert.equal(illustrationPorts("monitor"), null);
 
@@ -249,4 +249,17 @@ test("app icons: one original tile per kind of app, found by the app's name, eac
   for (const [query, name] of [["word", "tile-docs"], ["excel", "tile-sheets"], ["powerpoint", "tile-slides"], ["outlook", "tile-mail"], ["teams", "tile-chat"], ["onedrive", "tile-cloud"], ["sharepoint", "tile-sites"], ["onenote", "tile-notes"], ["planner", "tile-planner"], ["forms", "tile-forms"], ["power bi", "tile-reports"], ["power automate", "tile-flows"], ["defender", "tile-security"], ["copilot", "tile-assistant"], ["bookings", "tile-calendar"], ["to do", "tile-tasks"], ["whiteboard", "tile-whiteboard"], ["stream", "tile-video"], ["intune", "tile-devices"], ["edge", "tile-browser"]]) {
     assert.ok(findIllustrations(query).includes(name), `${query} finds ${name}`);
   }
+});
+
+test("satellite internet kit: dish, router, cable, phone screens and setup, found as Starlink", () => {
+  const kitNames = ["satellite-panel", "dish-kickstand", "router-wedge", "router-ring", "dish-cable", "phone-alignment", "phone-wifi", "dish-setup"];
+  for (const name of kitNames) {
+    assert.equal(illustrationRegistry[name]?.category, "network", name);
+    assert.ok(findIllustrations("starlink").includes(name), `starlink finds ${name}`);
+    assert.match(illustration(name, 0, 0, 300, 200, { live: true }), /class="dt-anim-art-/, `${name} moves`);
+  }
+  assert.match(illustration("dish-cable", 0, 0, 160, 260, { text: "15 m" }), />15 m</);
+  assert.match(illustration("phone-wifi", 0, 0, 160, 260, { text: "OFICINA" }), />OFICINA</);
+  assert.deepEqual(illustrationPorts("router-wedge"), { count: 4, rows: 1, columns: 4 });
+  assert.equal((illustration("router-wedge", 0, 0, 300, 180, { live: true, ports: [1] }).match(/class="dt-anim-art-blink"/g) || []).length, 1, "the dish port blinks");
 });

@@ -14,7 +14,7 @@ Dark Technical is a reusable visual system for software architecture, workflows,
 ## What's included
 
 - **163 outline icons** on a 24 × 24 grid, each with one restrained lime detail. Accent and mono tones, inline fragments, tiles, badges, standalone SVGs, a sprite, and a JSON manifest.
-- **99 line illustrations**: computers and components; routers, switches from 5 to 24 ports, access points, PoE, RJ45 connectors, patch cables and wall jacks; buildings and energy; viruses, antivirus, bugs, errors and lost connections; people and teams that blink; office app windows (documents, spreadsheets, slides, mail, meetings, cloud files and more) an office suite with its apps floating around a hub, and 20 animated app icons (documents, spreadsheet, slides, mail, chat, cloud files, sites, notes, tasks, forms, reports, automation, security, AI assistant, bookings, to-do, whiteboard, video, devices, browser) with original drawings, no product logos. They scale to any size, carry a model or app name as text, move, and can trace their lines when they appear.
+- **107 line illustrations**: computers and components; routers, switches from 5 to 24 ports, access points, PoE, RJ45 connectors, patch cables and wall jacks; a satellite internet kit (flat dish, self-aligning dish, router front and back, coiled dish cable, alignment and Wi-Fi screens on a phone, and the whole setup); buildings and energy; viruses, antivirus, bugs, errors and lost connections; people and teams that blink; office app windows (documents, spreadsheets, slides, mail, meetings, cloud files and more) an office suite with its apps floating around a hub, and 20 animated app icons (documents, spreadsheet, slides, mail, chat, cloud files, sites, notes, tasks, forms, reports, automation, security, AI assistant, bookings, to-do, whiteboard, video, devices, browser) with original drawings, no product logos. They scale to any size, carry a model or app name as text, move, and can trace their lines when they appear.
 - **SVG component library** for nodes, connectors, groups, org charts, flowcharts, architecture maps, entity relationship diagrams, and dashboards.
 - **Shape catalogue**: twenty shapes with fixed meanings — documents, manual steps, subprocesses, delays, queues, clouds, notes, callouts, block arrows, chevron steps and actors.
 - **Tables**: comparison matrix, RACI matrix, key-value sheet and people roster.
@@ -59,7 +59,7 @@ npm run gallery
 
 - `http://localhost:4173/gallery/` — overview, animated connectors, arrowhead catalog, showcases, type specimen, quick start.
 - `http://localhost:4173/gallery/icons.html` — search, filter, inspect, copy and download icons.
-- `http://localhost:4173/gallery/illustrations.html` — the 99 illustrations moving: search, filter by group, write text on them, trace their lines, copy the SVG or the diagram node, download.
+- `http://localhost:4173/gallery/illustrations.html` — the 107 illustrations moving: search, filter by group, write text on them, trace their lines, copy the SVG or the diagram node, download.
 
 ## Interactive diagrams
 
@@ -261,6 +261,7 @@ About 65% background, 20% white and grey, 8% dark grey and 7% lime. Lime must no
 assets/brand/                    Mark, lockup, favicon, social preview
 assets/css/tokens.css            CSS custom properties
 assets/fonts/chakra-petch/       Display face (OFL 1.1)
+assets/fonts/tektur/             Gallery hero title (OFL 1.1)
 assets/fonts/lazenby-computer/   Tech face (CC BY-SA 4.0)
 assets/fonts/local/              Local-only faces; ignored by git
 assets/icons/                    163 SVGs, sprite and index.json
@@ -311,7 +312,7 @@ docs/                            Installation, usage, icons, publishing, QA
 
 Display: **Chakra Petch**, self-hosted under the SIL Open Font License 1.1. Secondary display and interface: **Space Grotesk**. Body: **Inter**. Metadata: **IBM Plex Mono**.
 
-Chakra Petch is an angular technical sans by Cadson Demak. The repository ships weights 500, 600 and 700 in `assets/fonts/chakra-petch/` with its `OFL.txt`, and `assets/css/tokens.css` loads them with `@font-face`. Showcase and brand SVGs embed the 600 cut so they stay branded when consumed as images; generated diagrams fall back to Space Grotesk or Arial unless you pass a `fontFace`. See the [font source](https://fonts.google.com/specimen/Chakra+Petch) and [typography guidance](.agents/skills/dark-technical/references/typography.md).
+Chakra Petch is an angular technical sans by Cadson Demak. The repository ships weights 500, 600 and 700 in `assets/fonts/chakra-petch/` with its `OFL.txt`, and `assets/css/tokens.css` loads them with `@font-face`. Showcase and brand SVGs embed the 600 cut so they stay branded when consumed as images; generated diagrams fall back to Space Grotesk or Arial unless you pass a `fontFace`. The gallery's Overview title uses **Tektur** (weights 600, 800 and 900, latin) from `assets/fonts/tektur/`, also under the SIL Open Font License 1.1. See the [font source](https://fonts.google.com/specimen/Chakra+Petch) and [typography guidance](.agents/skills/dark-technical/references/typography.md).
 
 ### Lazenby Computer and local fonts
 
@@ -349,4 +350,4 @@ The repository includes CI, a GitHub Pages workflow, issue and PR templates, con
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Chakra Petch is distributed under the SIL Open Font License 1.1; see [its license](assets/fonts/chakra-petch/OFL.txt). Lazenby Computer is distributed under Creative Commons Attribution-ShareAlike 4.0; see [its licence note](assets/fonts/lazenby-computer/LICENSE.txt). Neurona and the local-only faces are not distributed here.
+MIT. See [LICENSE](LICENSE). Chakra Petch is distributed under the SIL Open Font License 1.1; see [its license](assets/fonts/chakra-petch/OFL.txt). Tektur (© 2023 The Tektur Project Authors) is distributed under the SIL Open Font License 1.1; see [its license](assets/fonts/tektur/OFL.txt). Lazenby Computer is distributed under Creative Commons Attribution-ShareAlike 4.0; see [its licence note](assets/fonts/lazenby-computer/LICENSE.txt). Neurona and the local-only faces are not distributed here.

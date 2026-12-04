@@ -168,7 +168,18 @@ function matrixValue(value) {
 function edgeWidth(edge) {
   const own = toNumber((edge.raw || edge).thickness, 0);
   if (own > 0) return Math.min(12, Math.max(0.5, own));
+  if (neonOf(edge)) return 2.4;
   return edge.accent ? 2 : 1.6;
+}
+
+/** Palette colours a neon connection can glow in; `true` is the accent. */
+export const neonColors = ["accent", "accentSecondary", "text", "lineStrong"];
+
+/** The palette id a connection glows in, or null when it is not neon. */
+function neonOf(edge) {
+  const value = (edge.raw || edge).neon;
+  if (value === true) return "accent";
+  return neonColors.includes(value) ? value : null;
 }
 
 const textScaleOf = (raw) => clamp(toNumber(raw && raw.textScale, 1) || 1, 0.5, 4);
@@ -570,7 +581,8 @@ export function renderDiagram(spec = {}, { fontFace = "", interactive = false, f
     return wrap("edge", `data-edge="${index}" data-from="${escapeXml(from.id)}" data-to="${escapeXml(to.id)}"`, C.connector(points, {
       label: edge.label || null,
       dash: edge.dashed ? "5 5" : null,
-      color: edge.color || (edge.accent ? C.theme.accent : C.theme.lineStrong),
+      color: neonOf(edge) ? textColors[neonOf(edge)] : edge.color || (edge.accent ? C.theme.accent : C.theme.lineStrong),
+      neon: Boolean(neonOf(edge)),
       width: edgeWidth(edge),
       arrow: edge.arrow ?? true,
       // An explicit `animate` wins; `false` keeps one edge static in a build.

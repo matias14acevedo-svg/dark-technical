@@ -162,11 +162,15 @@ const markerColors = {
   danger: "#FF6B6B",
   warning: "#F4C95D",
   info: "#75B9E7",
+  secondary: "#8DBB18",
+  text: "#F3F5F5",
 };
 
 function markerTone(color) {
   const value = String(color);
+  if (value.includes("accent-secondary") || value.includes("accentSecondary")) return "secondary";
   if (value.includes("accent")) return "accent";
+  if (value === theme.text || value === "var(--dt-text)") return "text";
   if (value.includes("danger")) return "danger";
   if (value.includes("warning")) return "warning";
   if (value.includes("info")) return "info";
@@ -266,7 +270,7 @@ function parseMarkerName(id) {
   }
   if (!id.startsWith("dt-head-")) return null;
   const rest = id.slice("dt-head-".length);
-  for (const tone of ["accent", "muted", "danger", "warning", "info"]) {
+  for (const tone of ["accent", "muted", "danger", "warning", "info", "secondary", "text"]) {
     if (rest.endsWith(`-${tone}`)) {
       const shape = rest.slice(0, -tone.length - 1);
       return arrowheadShapes.includes(shape) ? { shape, tone } : null;
@@ -563,6 +567,7 @@ export function connector(points, {
   duration = null,
   delay = null,
   labelScale = 1,
+  neon = false,
 } = {}) {
   if (!Array.isArray(points) || points.length < 2) return "";
   const labelSize = Number((10 * (Number(labelScale) > 0 ? Number(labelScale) : 1)).toFixed(2));
@@ -644,7 +649,16 @@ export function connector(points, {
     // A drawn line reveals its label when the stroke arrives, like its heads.
     if (motion === "draw") labelMarkup = `<g class="dt-anim-draw-head"${timingAttr}>${labelMarkup}</g>`;
   }
-  return `<g><polyline points="${polyline}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round" ${attrs(baseAttrs)}/>${motionMarkup}${nodeMarkup}${labelMarkup}</g>`;
+  const line = `<polyline points="${polyline}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round" ${attrs(baseAttrs)}/>`;
+  if (neon) {
+    // A neon tube: the line, its heads and motion glow through the shared
+    // filter, over a thin light core that follows the same animation. The
+    // label stays outside the glow so it keeps sharp.
+    const { "marker-start": _start, "marker-end": _end, ...coreAttrs } = baseAttrs;
+    const core = `<polyline points="${polyline}" fill="none" stroke="${theme.text}" stroke-width="${Number(Math.max(0.6, toNumber(width) * 0.35).toFixed(2))}" stroke-linejoin="round" stroke-linecap="round" opacity="0.9" ${attrs(coreAttrs)}/>`;
+    return `<g><g filter="url(#dt-neon)">${line}${motionMarkup}${core}${nodeMarkup}</g>${labelMarkup}</g>`;
+  }
+  return `<g>${line}${motionMarkup}${nodeMarkup}${labelMarkup}</g>`;
 }
 
 export function group(x, y, w, h, label, {
@@ -881,12 +895,17 @@ export function svg(content, {
   // A custom palette applies to this drawing only: its rule is keyed to this
   // SVG, so inline copies on the same page keep their own colours.
   const own = cleanTheme(custom);
-  const markerPaint = own ? { ...markerColors, base: own.lineStrong || markerColors.base, accent: own.accent || markerColors.accent, muted: own.line || markerColors.muted, hollow: own.canvas || hollowFill } : markerColors;
+  const markerPaint = own ? { ...markerColors, base: own.lineStrong || markerColors.base, accent: own.accent || markerColors.accent, muted: own.line || markerColors.muted, secondary: own.accentSecondary || markerColors.secondary, text: own.text || markerColors.text, hollow: own.canvas || hollowFill } : markerColors;
   const source = String(content);
   const markerPattern = /url\(#(dt-(?:arrow|head)[a-z0-9-]*)\)/g;
   const markerIds = [...new Set([...source.matchAll(markerPattern)].map((match) => match[1]))];
-  const scoped = source.replace(markerPattern, (_, id) => `url(#${prefix}-${id.replace(/^dt-/, "")})`);
-  const markerDefs = markerIds.map((id) => markerDef(id, prefix, markerPaint)).join("");
+  const scoped = source.replace(markerPattern, (_, id) => `url(#${prefix}-${id.replace(/^dt-/, "")})`).replaceAll("url(#dt-neon)", `url(#${prefix}-neon)`);
+  // The neon glow reaches past the drawing's edges, so a line along the
+  // border keeps its full halo.
+  const neonDef = source.includes("url(#dt-neon)")
+    ? `<filter id="${prefix}-neon" filterUnits="userSpaceOnUse" x="-200" y="-200" width="${toNumber(width) + 400}" height="${toNumber(height) + 400}" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="wide"/><feGaussianBlur in="SourceGraphic" stdDeviation="2.2" result="near"/><feMerge><feMergeNode in="wide"/><feMergeNode in="wide"/><feMergeNode in="near"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`
+    : "";
+  const markerDefs = markerIds.map((id) => markerDef(id, prefix, markerPaint)).join("") + neonDef;
   const style = `
     svg{
       --dt-canvas:#101214;--dt-surface:#171A1C;--dt-surface-raised:#252A2D;

@@ -163,6 +163,7 @@ Connectors end on the outline of slanted and curved shapes (`parallelogram`, `tr
 - `delay` / `duration`: seconds, for an animated edge.
 - `textScale`: the label's size as a factor of 10 px, 0.5 to 4.
 - `thickness`: line width in px, 0.5 to 12 (default 1.6, or 2 with `accent`). Arrowheads grow with lines thicker than 2 px (6 px: three times the usual size), and the label moves up to clear the line.
+- `neon`: a glowing line. `true` glows in the accent; `"accent"`, `"accentSecondary"`, `"text"` or `"lineStrong"` picks the palette colour (it replaces `color`). The line, its arrowheads and its motion glow over a thin light core; the label stays sharp. Without `thickness` a neon line is 2.4 px. Use it for one or two lines that carry the main path, on dark canvases.
 - `points`: explicit orthogonal polyline; bypasses routing.
 - `color`: explicit CSS colour or token.
 

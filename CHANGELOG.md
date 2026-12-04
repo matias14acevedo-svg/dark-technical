@@ -4,6 +4,7 @@
 
 ### Added
 
+- **Neon connectors**: `neon` on edges (`true` or `accent`, `accentSecondary`, `text`, `lineStrong`) and a “Neon glow” field in the editor. The line, its heads and its motion glow through one shared SVG filter over a thin light core, and the glow shows in PNG, PDF, video and GIF exports. Arrowheads in Lime Dark and Technical White now take their own colour.
 - **Connector thickness**: `thickness` on edges (0.5 to 12 px) and a “Thickness, px” field in the editor. Arrowheads grow with lines thicker than 2 px (`headScale` in `src/svg/components.js`, markers sized through their `viewBox`), a thick line stops inside its head so its round end does not show past the tip, and the label moves up to clear the line. Default lines are unchanged.
 - **Text size for charts, tables, windows, terminals and connector labels**: `textScale` (0.5 to 4) on chart, data-table, matrix, raci, roster, table, window and terminal nodes and on edges, and a “Text size, %” field in the editor. Text keeps its anchor and the middle of its line (`scaleText` in `src/svg/utils.js`), tables shorten text for the new size, and terminals lay their lines out again.
 - **Animation and video length**: node `duration` sets how long an entrance or an illustration's tracing lasts, edges show their `duration` in the editor, and a sheet's `videoDuration` (1 to 120 s) fixes the length of its video and GIF export.

@@ -109,3 +109,28 @@ test("a connector's thickness widens the line and grows its heads", () => {
   }
   setLang(before);
 });
+
+test("a neon connector glows in a palette colour", () => {
+  const edgeSvg = (edge) => renderDiagram(sheet({ id: "x", label: "X", x: 600, y: 20, width: 100, height: 50 }, edge));
+  const plain = edgeSvg({});
+  assert.ok(!plain.includes("-neon"), "no filter without neon");
+  const lime = edgeSvg({ neon: true });
+  assert.match(lime, /<filter id="dt-[\w]+-neon" filterUnits="userSpaceOnUse"/);
+  assert.match(lime, /<g filter="url\(#dt-[\w]+-neon\)"><polyline[^>]*stroke="var\(--dt-accent\)" stroke-width="2\.4"/);
+  assert.match(lime, /stroke="var\(--dt-text\)" stroke-width="0\.84"[^>]*opacity="0\.9"/, "a light core");
+  assert.match(lime, /<\/g><text[^>]*>flow</, "the label stays outside the glow");
+  const green = edgeSvg({ neon: "accentSecondary", thickness: 4 });
+  assert.match(green, /stroke="var\(--dt-accent-secondary\)" stroke-width="4"/);
+  assert.match(green, /marker-end="url\(#dt-[\w]+-arrow-secondary-x200\)"/, "heads take the neon colour");
+  assert.match(green, /<marker id="dt-[\w]+-arrow-secondary-x200"[^>]*><path[^>]*fill="#8DBB18"/);
+  for (const neon of [true, false, "accent", "accentSecondary", "text", "lineStrong"]) assert.ok(validateSpec(sheet({ id: "x", label: "X" }, { neon })).ok, String(neon));
+  assert.ok(!validateSpec(sheet({ id: "x", label: "X" }, { neon: "pink" })).ok, "palette colours only");
+  const editor = read("editor/editor.js");
+  assert.ok(editor.includes("const NEON_COLORS") && editor.includes('key === "neon"'));
+  const before = getLang();
+  for (const lang of languages) {
+    setLang(lang);
+    assert.notEqual(t("f.neon"), "f.neon", lang);
+  }
+  setLang(before);
+});

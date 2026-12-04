@@ -902,6 +902,22 @@
           "minimum": 0.5,
           "maximum": 12
         },
+        "neon": {
+          "description": "A neon line: it glows, with its heads and motion, over a light core. true glows in the accent; a palette id picks the colour. Without thickness the line is 2.4 px.",
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "enum": [
+                "accent",
+                "accentSecondary",
+                "text",
+                "lineStrong"
+              ]
+            }
+          ]
+        },
         "dashed": {
           "type": "boolean"
         },

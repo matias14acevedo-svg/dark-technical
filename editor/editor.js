@@ -504,6 +504,8 @@ function paletteHex(id) {
   return (own && own[id]) || (palette.find((item) => item.id === id) || {}).hex || id;
 }
 
+/** Palette colours a neon connection can glow in (`neon`). */
+const NEON_COLORS = ["accent", "accentSecondary", "text", "lineStrong"];
 /** Node types whose text size can change (`textScale`). */
 const TEXT_SCALED = ["chart", "data-table", "matrix", "raci", "roster", "table", "window", "terminal"];
 function nodeFields(node) {
@@ -638,8 +640,9 @@ function inspectorModel() {
         [t("f.motion"), "animate", edge.animate || "", { type: "select", options: [["", t("opt.none")], ...connectorMotions.map((motion) => [motion.id, nameOf(`motion-${motion.id}`, motion.label)])] }],
         [t("f.delay"), "delay", number(edge.delay, 0), { type: "number", half: true, min: 0, step: 0.1 }],
         [t("f.duration"), "duration", edge.duration ?? "", { type: "number", half: true, min: 0, step: 0.1, placeholder: t("opt.auto") }],
-        [t("f.thickness"), "thickness", edge.thickness ?? "", { type: "number", half: true, min: 0.5, max: 12, step: 0.5, placeholder: edge.accent ? "2" : "1.6" }],
-        [t("f.textScale"), "textScale", Math.round(number(edge.textScale, 1) * 100), { type: "number", half: true, min: 50, step: 10 }],
+        [t("f.thickness"), "thickness", edge.thickness ?? "", { type: "number", half: true, min: 0.5, max: 12, step: 0.5, placeholder: edge.neon ? "2.4" : edge.accent ? "2" : "1.6" }],
+        [t("f.neon"), "neon", edge.neon === true ? "accent" : edge.neon || "", { type: "select", half: true, options: [["", t("opt.none")], ...NEON_COLORS.map((id) => [id, paletteName(id)])] }],
+        [t("f.textScale"), "textScale", Math.round(number(edge.textScale, 1) * 100), { type: "number", min: 50, step: 10 }],
         [t("f.fromPort"), "fromPort", edge.fromPort || "auto", { type: "select", options: edgePorts.map((port) => [port, port === "auto" ? t("opt.auto") : t(`opt.${port}`)]), half: true }],
         [t("f.toPort"), "toPort", edge.toPort || "auto", { type: "select", options: edgePorts.map((port) => [port, port === "auto" ? t("opt.auto") : t(`opt.${port}`)]), half: true }],
         [t("f.dashed"), "dashed", Boolean(edge.dashed), { type: "checkbox" }],
@@ -1276,6 +1279,7 @@ inspector.addEventListener("change", (event) => {
     if (key === "delay" && !value) value = undefined;
     if (key === "duration") value = value > 0 ? Math.max(0.1, value) : undefined;
     if (key === "textScale") value = value && Math.round(value) !== 100 ? clamp(value / 100, 0.5, 4) : undefined;
+    if (key === "neon") value = NEON_COLORS.includes(value) ? value : undefined;
     if (key === "thickness") value = value > 0 ? clamp(Math.round(value * 10) / 10, 0.5, 12) : undefined;
     return commit(M.updateEdge(spec, ui.edge, { [key]: value }));
   }

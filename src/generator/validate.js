@@ -421,6 +421,9 @@ function validateSheet(spec) {
         checkOptionalNumber(edge.duration, `${at}.duration`, errors, { min: 0.1 });
         checkOptionalNumber(edge.textScale, `${at}.textScale`, errors, { min: 0.5, max: 4 });
         checkOptionalNumber(edge.thickness, `${at}.thickness`, errors, { min: 0.5, max: 12 });
+        if (edge.neon !== undefined && edge.neon !== false && edge.neon !== true && !["accent", "accentSecondary", "text", "lineStrong"].includes(edge.neon)) {
+          fail(errors, `${at}.neon`, "must be true, false or one of accent, accentSecondary, text, lineStrong");
+        }
         if (edge.points !== undefined) {
           if (!Array.isArray(edge.points) || edge.points.length < 2) {
             fail(errors, `${at}.points`, "must contain at least two [x, y] points");

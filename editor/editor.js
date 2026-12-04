@@ -13,6 +13,7 @@ import {
 import { layoutTree } from "../src/generator/layout.js";
 import { exportFormats, fitToFormat, formatSlug, getFormat } from "../src/generator/formats.js";
 import { createZip } from "../src/generator/zip.js";
+import { createGif, gifPalette } from "../src/generator/gif.js";
 import { iconInline, iconNames, iconCategories, findIcons } from "../src/svg/icons.js";
 import { arrowheadShapes, connectorMotions, connector, palette, svg as svgDocument, theme } from "../src/svg/components.js";
 import { shapeCatalog, shapeDirections } from "../src/svg/shapes.js";
@@ -28,6 +29,8 @@ import { getLang, labelOf, languages, nameOf, setLang, t, translatePage } from "
 const STORAGE = "dark-technical-editor:spec";
 const FORMAT_STORE = "dark-technical-editor:format";
 const SVG_NS = "http://www.w3.org/2000/svg";
+/** Announcement templates in examples/templates/<lang>/, each a 9:16 story and a 1:1 post. */
+const TEMPLATES = ["maintenance", "new-system", "phishing", "outage"];
 const EXAMPLES = [
   "org-chart-interactive.json",
   "content-kit.json",
@@ -1693,14 +1696,17 @@ function svgImage(markup) {
 }
 /** Seconds of video for a sheet: its animations, a short hold at the end, 3 to 60 s. */
 const videoSeconds = (spec) => Math.min(60, Math.max(3, motionLength(spec) + 1.2));
-async function videoBlob(spec, format, progress = () => {}) {
-  const type = videoType();
-  if (!type) throw new Error("video");
+/**
+ * The sheet ready to be filmed: its exported SVG mounted out of sight with the
+ * long side at `longSide` px (never more than twice the sheet; even sizes for
+ * the encoders), and `drawAt(time)` paints it on `canvas` as it looks `time`
+ * seconds into its animations. `dispose()` takes it away.
+ */
+async function animatedSheet(spec, format, longSide, { read = false } = {}) {
   const width = number(spec.width, 1100);
   const height = number(spec.height, 680);
   const box = format ? fitToFormat(width, height, format) : { width, height };
-  // The long side at 1920 px (Full HD), never more than twice the sheet; even sizes for the encoder.
-  const factor = Math.min(2, 1920 / Math.max(box.width, box.height));
+  const factor = Math.min(2, longSide / Math.max(box.width, box.height));
   const even = (value) => Math.max(2, Math.round((value * factor) / 2) * 2);
   const w = even(box.width);
   const h = even(box.height);
@@ -1724,7 +1730,7 @@ async function videoBlob(spec, format, progress = () => {}) {
   const canvas = el("canvas");
   canvas.width = w;
   canvas.height = h;
-  const context = canvas.getContext("2d");
+  const context = canvas.getContext("2d", read ? { willReadFrequently: true } : undefined);
   /** Draws the sheet as it looks `time` seconds into its animations. */
   async function drawAt(time) {
     for (const [node, delays] of moving) {
@@ -1735,6 +1741,15 @@ async function videoBlob(spec, format, progress = () => {}) {
     context.clearRect(0, 0, w, h);
     context.drawImage(image, 0, 0, w, h);
   }
+  return { w, h, seconds, canvas, context, drawAt, dispose: () => holder.remove() };
+}
+
+async function videoBlob(spec, format, progress = () => {}) {
+  const type = videoType();
+  if (!type) throw new Error("video");
+  // The long side at 1920 px (Full HD).
+  const sheet = await animatedSheet(spec, format, 1920);
+  const { seconds, canvas, drawAt } = sheet;
   const stream = canvas.captureStream(VIDEO_FPS);
   const recorder = new MediaRecorder(stream, { mimeType: type[0], videoBitsPerSecond: 12e6 });
   const chunks = [];
@@ -1769,12 +1784,51 @@ async function videoBlob(spec, format, progress = () => {}) {
     await drawAt(seconds);
     await wait(150);
   } finally {
-    holder.remove();
+    sheet.dispose();
     if (recorder.state !== "inactive") recorder.stop();
   }
   await stopped;
   for (const track of stream.getTracks()) track.stop();
   return { blob: new Blob(chunks, { type: type[0].split(";")[0] }), extension: type[1] };
+}
+
+// ── GIF: the same frames at exact moments, for mail, chat and intranets ───
+// Not in real time: each frame is drawn at its moment, read back and matched
+// to one palette of up to 256 colours taken from a few sample frames. Smaller
+// than video (long side 720 px, about 14 frames per second) and it loops.
+const GIF_LONG_SIDE = 720;
+const GIF_DELAY = 7; // hundredths of a second per frame
+const GIF_SAMPLES = 6;
+async function gifBlob(spec, format, progress = () => {}) {
+  const sheet = await animatedSheet(spec, format, GIF_LONG_SIDE, { read: true });
+  const { w, h, seconds, context, drawAt } = sheet;
+  try {
+    const pixels = async (time) => {
+      await drawAt(time);
+      return context.getImageData(0, 0, w, h).data;
+    };
+    const samples = [];
+    for (let i = 0; i < GIF_SAMPLES; i += 1) samples.push(await pixels((seconds * i) / (GIF_SAMPLES - 1)));
+    const quant = gifPalette(samples);
+    const gif = createGif(w, h, quant.palette);
+    const step = GIF_DELAY / 100;
+    const total = Math.max(1, Math.ceil(seconds / step));
+    let shown = 0;
+    for (let frame = 0; frame <= total; frame += 1) {
+      gif.add(quant.indexes(await pixels(Math.min(seconds, frame * step))), GIF_DELAY);
+      const percent = Math.floor(((frame + 1) / (total + 1)) * 10) * 10;
+      if (percent !== shown) {
+        shown = percent;
+        progress(percent);
+        await wait(0);
+      }
+    }
+    // Hold the finished sheet before the loop starts again.
+    gif.hold(150);
+    return new Blob([gif.finish()], { type: "image/gif" });
+  } finally {
+    sheet.dispose();
+  }
 }
 
 const exporters = {
@@ -1833,6 +1887,21 @@ const exporters = {
       toast(t("toast.videoBad"));
     } finally {
       exporters.video.busy = false;
+    }
+  },
+  async gif() {
+    if (!guard() || exporters.gif.busy) return;
+    const spec = pageNow();
+    exporters.gif.busy = true;
+    try {
+      const blob = await gifBlob(spec, ui.format, (n) => toast(t("toast.gifFrames", { n })));
+      const name = fileName(spec, ui.format, "gif");
+      download(name, blob);
+      toast(t("toast.gifDone", { name }));
+    } catch (error) {
+      toast(t("toast.image"));
+    } finally {
+      exporters.gif.busy = false;
     }
   },
   async html() {
@@ -2012,6 +2081,9 @@ const actions = {
   open: (button) => openMenu(button, (target) => {
     target.append(item("FILE", t("menu.openFile"), { open: "file" }), item("NEW", t("menu.empty"), { open: "new" }), el("p", "ed-menu__label", t("menu.examples")));
     for (const file of EXAMPLES) target.append(item("JSON", t(`ex.${file}`), { open: file }));
+    target.append(el("p", "ed-menu__label", t("menu.templates")));
+    const lang = getLang() === "es" ? "es" : "en";
+    for (const id of TEMPLATES) target.append(item("9:16", t(`tpl.${id}`), { open: `templates/${lang}/${id}.json` }));
   }),
   export: (button) => openMenu(button, (target) => {
     target.append(
@@ -2022,6 +2094,7 @@ const actions = {
       item("SVG", t("menu.svg"), { export: "svg" }),
       item("PNG", t("menu.png"), { export: "png" }),
       item("VIDEO", t("menu.video", { s: Math.round(videoSeconds(pageNow())) }), { export: "video" }),
+      item("GIF", t("menu.gif", { s: Math.round(videoSeconds(pageNow())) }), { export: "gif" }),
       item("ZIP", t("menu.zip"), { export: "zip" }),
       item("JSON", t("menu.jsonSpec"), { export: "json" }),
     );

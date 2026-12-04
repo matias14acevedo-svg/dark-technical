@@ -183,6 +183,35 @@ test("a sheet can take a format to work in, with its content brought inside", ()
   setLang("en");
 });
 
+test("the editor exports GIF and opens the announcement templates in both languages", async () => {
+  const editor = read("editor/editor.js");
+  for (const piece of ["async gif()", "function gifBlob", "function animatedSheet", 'from "../src/generator/gif.js"', "willReadFrequently", '{ export: "gif" }', "const TEMPLATES", "templates/${lang}/${id}.json"]) assert.ok(editor.includes(piece), piece);
+  const { templates, buildTemplate } = await import("../tools/build-templates.js");
+  assert.equal(templates.length, 4);
+  for (const template of templates) {
+    assert.ok(editor.includes(`"${template.id}"`), `${template.id} in the Open menu`);
+    for (const lang of ["en", "es"]) {
+      const file = `examples/templates/${lang}/${template.id}.json`;
+      const doc = JSON.parse(read(file));
+      assert.deepEqual({ ...doc }, JSON.parse(JSON.stringify(buildTemplate(template, lang))), `${file} is up to date`);
+      assert.equal(doc.lang, lang);
+      assert.deepEqual(doc.pages.map((page) => [page.width, page.height]), [[1080, 1920], [1080, 1080]]);
+      for (const page of doc.pages) {
+        for (const node of page.nodes) assert.ok(node.x >= 0 && node.y >= 0 && node.x + node.width <= page.width && node.y + node.height <= page.height, `${file} ${page.name} ${node.id} inside`);
+        const story = page.height === 1920;
+        if (story) for (const node of page.nodes) assert.ok(node.y >= 220 && node.y + node.height <= 1920 - 340, `${file} ${node.id} clear of phone app bars`);
+      }
+      const words = JSON.stringify(doc);
+      assert.ok(words.includes("["), "facts are placeholders");
+    }
+  }
+  for (const lang of languages) {
+    setLang(lang);
+    for (const key of ["menu.gif", "menu.templates", "toast.gifFrames", "toast.gifDone", ...templates.map((template) => `tpl.${template.id}`)]) assert.notEqual(t(key, { s: 1, n: 1, name: "x" }), key, `${lang} ${key}`);
+  }
+  setLang("en");
+});
+
 test("the editor has a phone layout: a dock for panels, pinch zoom and touch-sized handles", () => {
   const html = read("editor/index.html");
   assert.match(html, /viewport-fit=cover/);

@@ -35,13 +35,14 @@
     "gallery": "node tools/serve-gallery.js",
     "test": "node --test",
     "validate": "node tools/validate-examples.js",
-    "build": "node tools/build-icons.js && node tools/build-showcase.js",
+    "build": "node tools/build-icons.js && node tools/build-showcase.js && node tools/build-templates.js",
     "build:icons": "node tools/build-icons.js",
     "build:showcase": "node tools/build-showcase.js",
+    "build:templates": "node tools/build-templates.js",
     "sync:skills": "node tools/sync-skills.js",
     "pack:skills": "node tools/pack-skills.js",
     "fonts:preview": "node tools/font-preview.js",
-    "check": "npm test && npm run validate && node tools/build-icons.js --check && node tools/build-showcase.js --check && node tools/sync-skills.js --check",
+    "check": "npm test && npm run validate && node tools/build-icons.js --check && node tools/build-showcase.js --check && node tools/build-templates.js --check && node tools/sync-skills.js --check",
     "editor": "node tools/serve-gallery.js"
   },
   "license": "MIT"

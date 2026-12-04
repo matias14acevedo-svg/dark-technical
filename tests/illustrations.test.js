@@ -165,12 +165,19 @@ test("security, people, office apps and network gear join the catalogue", async 
     for (const name of names) assert.equal(illustrationRegistry[name]?.category, category, name);
   }
   const apps = illustrationsIn("apps");
-  assert.equal(apps.length, 23);
+  assert.equal(apps.length, 24);
   for (const name of apps) {
     const entry = illustrationRegistry[name];
     assert.ok(entry.slot && entry.keywords.includes("microsoft 365"), `${name} takes the app's name and is found as a Microsoft 365 app`);
     assert.match(illustration(name, 0, 0, 220, 170, { text: "Excel" }), />Excel</, `${name} writes the name in its title bar`);
   }
+  // The office suite: seven app tiles float around a hub that takes the suite's name.
+  const suite = illustration("office-suite", 0, 0, 320, 240, { text: "365", live: true });
+  assert.equal((suite.match(/class="dt-anim-art-float"/g) || []).length, 7);
+  assert.ok((suite.match(/class="dt-anim-art-pulse"/g) || []).length >= 7, "pulses run along the links");
+  assert.match(suite, />365</);
+  assert.ok(findIllustrations("office 365").includes("office-suite"));
+
   for (const [query, name] of [["excel", "sheet-app"], ["word", "doc-app"], ["teams", "meeting-app"], ["outlook", "mail-app"], ["onedrive", "cloud-drive"], ["sharepoint", "intranet-app"], ["cisco", "router-enterprise"], ["ubiquiti", "access-point"], ["rj45", "rj45"], ["bocas", "switch-24"], ["mesa de ayuda", "support-agent"], ["no conecta", "no-connection"]]) {
     assert.ok(findIllustrations(query).includes(name), `${query} finds ${name}`);
   }
@@ -193,4 +200,38 @@ test("security, people, office apps and network gear join the catalogue", async 
   }
   const spanish = read("editor/i18n.js");
   for (const name of illustrationNames) assert.match(spanish, new RegExp(`"art-${name}": "`), `${name} has a Spanish name`);
+});
+
+test("chosen switch ports light up and blink to show where to connect", async () => {
+  const { illustrationPorts, illustrationsWithPorts } = await import("../src/svg/illustrations.js");
+  assert.deepEqual(illustrationsWithPorts, ["router-enterprise", "poe-injector", "switch-5", "switch-8", "switch-poe-8", "switch-16", "switch-24", "wall-jack"]);
+  assert.deepEqual(illustrationPorts("switch-24"), { count: 24, rows: 2, columns: 12 });
+  assert.equal(illustrationPorts("monitor"), null);
+
+  const plain = illustration("switch-24", 0, 0, 354, 76, { live: true });
+  assert.equal(illustration("switch-24", 0, 0, 354, 76, { live: true, ports: [] }), plain, "no choice keeps the drawing");
+  assert.doesNotMatch(plain, /<!--/, "port markers never reach the output");
+  const lit = illustration("switch-24", 0, 0, 354, 76, { live: true, ports: [1, 14] });
+  assert.equal((lit.match(/dt-anim-art-blink/g) || []).length, 2, "only the chosen ports blink");
+  assert.equal((lit.match(/fill="var\(--dt-accent\)"/g) || []).length, 2, "their link lights are lit, the others dim");
+  assert.equal((lit.match(/stroke="var\(--dt-accent\)"/g) || []).length, 3, "two lime sockets and the power light");
+  assert.doesNotMatch(illustration("switch-8", 0, 0, 246, 56, { ports: [3] }), /dt-anim/, "lime but still without live");
+
+  // Two-row switches count odd ports on top: port 2 sits under port 1.
+  const top = (number) => Number(illustration("switch-24", 0, 0, 354, 76, { ports: [number] }).match(/<g><path d="M[\d.]+ ([\d.]+)h[^"]*Z" stroke="var\(--dt-accent\)"/)[1]);
+  assert.ok(top(2) > top(1) && top(3) === top(1));
+
+  const spec = { title: "t", nodes: [{ id: "s", type: "illustration", art: "switch-24", label: "Switch", ports: [1, 14], live: true, x: 0, y: 0, width: 200, height: 48 }] };
+  assert.deepEqual(validateSpec(spec).errors, []);
+  assert.equal((renderDiagram(spec).match(/class="dt-anim-art-blink"/g) || []).length, 2);
+  assert.match(validateSpec({ title: "t", nodes: [{ ...spec.nodes[0], ports: [0, "3"] }] }).errors.join(" "), /ports: must be a list of port numbers/);
+  const schema = JSON.parse(read("schema/diagram.schema.json"));
+  assert.equal(schema.$defs.node.properties.ports.items.type, "integer");
+
+  for (const key of ["ports.title", "ports.one", "ports.all", "ports.none", "ports.hint"]) {
+    assert.ok(dictionaryKeys.en.includes(key) && dictionaryKeys.es.includes(key), key);
+  }
+  const editor = read("editor/editor.js");
+  assert.match(editor, /function portsBlock\(node\)/);
+  assert.match(editor, /if \(illustrationPorts\(node\.art\)\) fields\.push\(\["custom", "ports"\]\)/);
 });

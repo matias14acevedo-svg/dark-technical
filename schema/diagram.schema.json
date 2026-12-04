@@ -471,6 +471,7 @@
             "team",
             "support-agent",
             "person-laptop",
+            "office-suite",
             "doc-app",
             "sheet-app",
             "slides-app",
@@ -503,6 +504,16 @@
         "live": {
           "description": "Keep the moving parts of an illustration node going: fans turn, lights blink, signals pulse. Stops under reduced motion and in a still presentation.",
           "type": "boolean"
+        },
+        "ports": {
+          "description": "Ports of a switch, router, PoE injector or wall jack illustration to light in lime, by number (two-row switches: odd ports on top). They blink with live; the other ports dim.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 96
+          },
+          "uniqueItems": true
         },
         "src": {
           "description": "Picture of an image node: a base64 data:image URI (png, jpeg, gif, webp, svg+xml) or an https link.",

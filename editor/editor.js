@@ -17,7 +17,7 @@ import { iconInline, iconNames, iconCategories, findIcons } from "../src/svg/ico
 import { arrowheadShapes, connectorMotions, connector, palette, svg as svgDocument, theme } from "../src/svg/components.js";
 import { shapeCatalog, shapeDirections } from "../src/svg/shapes.js";
 import { geometryIds } from "../src/svg/geometry.js";
-import { illustrationCategories, illustrationNames, illustrationRegistry, illustrationsIn, illustrationsWithMotion } from "../src/svg/illustrations.js";
+import { illustrationCategories, illustrationNames, illustrationPorts, illustrationRegistry, illustrationsIn, illustrationsWithMotion } from "../src/svg/illustrations.js";
 import { resolveMarks, textColors, textMotionDuration, textSentences, textWords } from "../src/svg/text.js";
 import { fontFaceRule, getFont } from "../src/svg/fonts.js";
 import { cleanTheme, extractPalette, harmonize, presetOf, themePresets } from "../src/svg/theme.js";
@@ -353,6 +353,36 @@ function textStyleBlock(node) {
   return block;
 }
 
+/** The ports of a switch, router, PoE injector or wall jack, laid out as on the device: picked ones blink. */
+function portsBlock(node) {
+  const layout = illustrationPorts(node.art);
+  const picked = new Set(Array.isArray(node.ports) ? node.ports : []);
+  const block = el("section", "ed-ports");
+  block.append(el("span", "ed-label", t("ports.title")));
+  const grid = el("div", "ed-ports__grid");
+  grid.style.gridTemplateColumns = `repeat(${layout.columns}, minmax(0, 1fr))`;
+  for (let row = 0; row < layout.rows; row += 1) {
+    for (let column = 0; column < layout.columns; column += 1) {
+      const number = layout.rows === 2 ? column * 2 + row + 1 : column + 1;
+      const button = el("button", "ed-port", String(number));
+      button.type = "button";
+      button.dataset.port = String(number);
+      button.title = t("ports.one", { n: number });
+      button.setAttribute("aria-pressed", String(picked.has(number)));
+      grid.append(button);
+    }
+  }
+  const actions = el("div", "ed-ports__actions");
+  for (const value of ["all", "none"]) {
+    const button = el("button", "ed-chip", t(`ports.${value}`));
+    button.type = "button";
+    button.dataset.ports = value;
+    actions.append(button);
+  }
+  block.append(grid, actions, el("p", "ed-hint ed-hint--small", t("ports.hint")));
+  return block;
+}
+
 /** One row per output line with its colour: normal, accent, strong or muted. */
 function terminalBlock(node) {
   const block = el("section", "ed-term");
@@ -484,6 +514,7 @@ function nodeFields(node) {
       [t("f.draw"), "draw", Boolean(node.draw), { type: "checkbox" }],
       ...(illustrationsWithMotion.includes(node.art) ? [[t("f.live"), "live", Boolean(node.live), { type: "checkbox" }]] : []),
     );
+    if (illustrationPorts(node.art)) fields.push(["custom", "ports"]);
   }
   if (type === "image") {
     fields.push(
@@ -924,6 +955,8 @@ function renderInspector() {
     if (style && model.scope === "node") style.replaceWith(textStyleBlock(nodeById(model.id)));
     const lines = $(".ed-term", inspector);
     if (lines && model.scope === "node") lines.replaceWith(terminalBlock(nodeById(model.id)));
+    const sockets = $(".ed-ports", inspector);
+    if (sockets && model.scope === "node") sockets.replaceWith(portsBlock(nodeById(model.id)));
     return;
   }
   inspector.dataset.signature = signature;
@@ -943,7 +976,8 @@ function renderInspector() {
         key === "palette" ? paletteBlock()
           : key === "terminal" ? terminalBlock(nodeById(model.id))
             : key === "textStyle" ? textStyleBlock(nodeById(model.id))
-              : wordsBlock(nodeById(model.id)),
+              : key === "ports" ? portsBlock(nodeById(model.id))
+                : wordsBlock(nodeById(model.id)),
       );
       continue;
     }
@@ -1102,6 +1136,27 @@ inspector.addEventListener("click", (event) => {
   if (!styleButton) return;
   const id = [...ui.selection][0];
   if (id) commit(M.applyTextStyle(pageNow(), id, styleButton.dataset.textStyle));
+});
+inspector.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-port],[data-ports]");
+  if (!button) return;
+  const id = [...ui.selection][0];
+  const node = id && nodeById(id);
+  const layout = node && illustrationPorts(node.art);
+  if (!layout) return;
+  const before = new Set(Array.isArray(node.ports) ? node.ports : []);
+  let picked = new Set(before);
+  if (button.dataset.port) {
+    const number = Number(button.dataset.port);
+    if (picked.has(number)) picked.delete(number);
+    else picked.add(number);
+  } else {
+    picked = new Set(button.dataset.ports === "all" ? Array.from({ length: layout.count }, (_, index) => index + 1) : []);
+  }
+  const patch = { ports: [...picked].sort((a, b) => a - b) };
+  // The first port picked also starts the blinking.
+  if (!before.size && picked.size) patch.live = true;
+  commit(M.updateNode(pageNow(), id, patch));
 });
 inspector.addEventListener("click", (event) => {
   const toneButton = event.target.closest("[data-term-tone]");

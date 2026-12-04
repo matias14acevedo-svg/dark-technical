@@ -210,6 +210,9 @@ function checkContent(node, at, errors) {
   checkEnum(node.art, `${at}.art`, errors, illustrationNames);
   checkOptionalBoolean(node.draw, `${at}.draw`, errors);
   checkOptionalBoolean(node.live, `${at}.live`, errors);
+  if (node.ports !== undefined && (!Array.isArray(node.ports) || !node.ports.every((value) => Number.isInteger(value) && value >= 1 && value <= 96))) {
+    fail(errors, `${at}.ports`, "must be a list of port numbers from 1 to 96");
+  }
   checkEnum(node.fit, `${at}.fit`, errors, imageFits);
   checkOptionalBoolean(node.border, `${at}.border`, errors);
   checkEnum(node.variant, `${at}.variant`, errors, iconVariants);

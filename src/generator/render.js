@@ -263,6 +263,7 @@ function illustrationNode(n, delay) {
     text: n.subtitle,
     draw: raw.draw === true,
     live: raw.live === true,
+    ports: Array.isArray(raw.ports) ? raw.ports : null,
     delay,
   });
   // A transparent box so a click inside the open line art still picks the node.

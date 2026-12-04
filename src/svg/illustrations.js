@@ -99,6 +99,14 @@ const signal = (cx, cy, radii) => radii.map((r, index) => move("pulse", `<path c
 /** A fan: rim, blades that turn and a lime hub. */
 const fans = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}"/>${move("spin", `${pivot(cx, cy, r)}<path class="s" d="${blades(cx, cy, r * 0.34, r * 0.92, 9)}"/>`)}<circle class="a" cx="${cx}" cy="${cy}" r="${r1(r * 0.32)}"/>`;
 
+/**
+ * Numbered port: its socket and link light. `ports` in `illustration()` lights
+ * the chosen ones in lime (they blink with `live`) and dims the others.
+ */
+const port = (number, inner) => `<!--p:${number}-->${inner}<!--/p-->`;
+/** Port count and layout of a drawing with numbered ports. */
+const withPorts = (entry, count, rows = 1) => Object.assign(entry, { ports: { count, rows, columns: count / rows } });
+
 /** An RJ45 socket seen from the front, with the latch notch at the bottom. */
 const socket = (x, y, w, h, kind = "") => `<path${kind ? ` class="${kind}"` : ""} d="M${x} ${y}h${w}v${r1(h * 0.62)}h${r1(-w * 0.22)}v${r1(h * 0.38)}h${r1(-w * 0.56)}v${r1(-h * 0.38)}h${r1(-w * 0.22)}Z"/>`;
 
@@ -134,9 +142,11 @@ function switchArt(ports, label, keywords, { poe = false } = {}) {
     const ledY = rows === 2 && row === 1 ? y + 16 : y - 5;
     for (let column = 0; column < columns; column += 1) {
       const index = row * columns + column;
+      // Two rows count like a rack switch: odd ports on top, even below.
+      const number = rows === 2 ? column * 2 + row + 1 : column + 1;
       const x = px(column);
       const led = `<circle class="${(index * 5) % 7 < 4 ? "f" : "g"}" cx="${x + 7}" cy="${ledY}" r="1.8"/>`;
-      parts.push(socket(x, y, 14, 11, "s"), (index * 5) % 7 < 4 ? move("blink", led, r1((index * 0.37) % 1.6)) : led);
+      parts.push(port(number, socket(x, y, 14, 11, "s") + ((index * 5) % 7 < 4 ? move("blink", led, r1((index * 0.37) % 1.6)) : led)));
     }
     if (uplinks) parts.push(`<rect class="s" x="${end + 10}" y="${y}" width="16" height="11" rx="1"/>`);
   }
@@ -146,7 +156,7 @@ function switchArt(ports, label, keywords, { poe = false } = {}) {
   } else {
     parts.push(move("pulse", `<circle class="a" cx="70" cy="${middle}" r="3"/>`));
   }
-  return art("network", label, ["switch", "ethernet", "gigabit", "lan", "ports", "puertos", "bocas", "cisco", "ubiquiti", ...keywords], width, height, parts.join(""), { x: 10, y: 10, w: 50, h: height - 20 });
+  return withPorts(art("network", label, ["switch", "ethernet", "gigabit", "lan", "ports", "puertos", "bocas", "cisco", "ubiquiti", ...keywords], width, height, parts.join(""), { x: 10, y: 10, w: 50, h: height - 20 }), ports, rows);
 }
 
 /**
@@ -165,6 +175,43 @@ const app = (label, keywords, content) => art("apps", label, [...keywords, "app"
     <circle class="g" cx="22" cy="25" r="3.5"/><circle class="g" cx="34" cy="25" r="3.5"/><circle class="g" cx="46" cy="25" r="3.5"/>
     ${decor(`<path class="g" d="M80 25h60"/>`)}
     ${content}`, { x: 56, y: 8, w: 108, h: 34 });
+
+/**
+ * An office suite: a hub in the middle with app tiles floating around it,
+ * joined by lines that carry pulses. Original marks, no product logos; the
+ * suite's name (for example 365) is written in the hub.
+ */
+function officeSuite() {
+  const [hx, hy] = [160, 120];
+  const tiles = [
+    [92, 40, (x, y) => `<path class="s" d="M${x - 10} ${y - 8}h20M${x - 10} ${y - 2}h20M${x - 10} ${y + 4}h14M${x - 10} ${y + 10}h18"/>`],
+    [232, 34, (x, y) => `<rect class="s" x="${x - 12}" y="${y - 10}" width="24" height="20" rx="1"/><path class="g" d="${gridLines(x - 12, y - 10, 24, 20, 3, 3)}"/>`],
+    [286, 96, (x, y) => `<circle class="s" cx="${x - 5}" cy="${y - 4}" r="4"/><circle class="s" cx="${x + 7}" cy="${y - 3}" r="3"/><path class="s" d="M${x - 12} ${y + 10}C${x - 12} ${y + 2} ${x + 2} ${y + 2} ${x + 2} ${y + 10}M${x + 4} ${y + 4}C${x + 6} ${y + 2} ${x + 12} ${y + 3} ${x + 12} ${y + 9}"/>`],
+    [282, 176, (x, y) => `<path class="s" d="M${x} ${y - 11}L${x + 10} ${y - 7}V${y}C${x + 10} ${y + 6} ${x + 5} ${y + 10} ${x} ${y + 12}C${x - 5} ${y + 10} ${x - 10} ${y + 6} ${x - 10} ${y}V${y - 7}Z"/>`],
+    [226, 212, (x, y) => `<rect class="s" x="${x - 12}" y="${y - 8}" width="24" height="16" rx="2"/><path class="s" d="M${x - 12} ${y - 6} ${x} ${y + 2} ${x + 12} ${y - 6}"/>`],
+    [100, 204, (x, y) => `<rect class="s" x="${x - 12}" y="${y - 9}" width="24" height="18" rx="1"/><path class="s" d="M${x - 6} ${y + 5}v-5M${x} ${y + 5}v-9M${x + 6} ${y + 5}v-3"/>`],
+    [40, 128, (x, y) => `<path class="s" d="M${x - 10} ${y + 7}H${x + 9}C${x + 14} ${y + 7} ${x + 15} ${y - 1} ${x + 9} ${y - 2}C${x + 8} ${y - 9} ${x - 1} ${y - 11} ${x - 4} ${y - 4}C${x - 11} ${y - 5} ${x - 14} ${y + 5} ${x - 10} ${y + 7}Z"/>`],
+  ];
+  const links = tiles.map(([x, y], index) => {
+    const d = Math.hypot(x - hx, y - hy);
+    const [ux, uy] = [(x - hx) / d, (y - hy) / d];
+    const edge = Math.max(Math.abs(ux), Math.abs(uy));
+    const from = 34 / edge;
+    const to = d - 20 / edge - 6;
+    const at = (t) => [r1(hx + ux * t), r1(hy + uy * t)];
+    const [ax, ay] = at(from);
+    const [bx, by] = at(to);
+    const [mx, my] = at((from + to) / 2);
+    return `<path class="g" d="M${ax} ${ay}L${bx} ${by}"/>${move("pulse", `<circle class="f" cx="${mx}" cy="${my}" r="2.5"/>`, r1(index * 0.35))}`;
+  }).join("");
+  const floating = tiles.map(([x, y, glyph], index) => move("float", `<rect x="${x - 20}" y="${y - 20}" width="40" height="40" rx="10"/>${glyph(x, y)}`, r1(index * 0.6))).join("");
+  return art("apps", "Office suite", ["office 365", "microsoft 365", "m365", "suite", "apps", "ofimatica", "office", "word", "excel", "powerpoint", "outlook", "teams", "onedrive", "defender", "aplicacion"], 320, 240, `
+    ${links}
+    ${floating}
+    <rect x="128" y="88" width="64" height="64" rx="18"/>
+    ${move("pulse", `<rect class="a" x="134" y="94" width="52" height="52" rx="14"/>`)}
+    ${decor(`<path class="a" d="M160 104 178 113 160 122 142 113Z"/><path class="s" d="M142 121 160 130 178 121M142 129 160 138 178 129"/>`)}`, { x: 136, y: 100, w: 48, h: 40 });
+}
 
 export const illustrationRegistry = {
   // ------------------------------------------------------------------ computers
@@ -352,31 +399,31 @@ export const illustrationRegistry = {
     <rect x="164" y="68" width="86" height="40" rx="2"/>
     <path class="g" d="${gridLines(164, 68, 86, 40, 5, 2)}"/>
     <path d="M122 120 118 130H142L138 120"/>`)),
-  "router-enterprise": art("network", "Enterprise router", ["router", "cisco", "isr", "enterprise", "wan", "enrutador", "branch", "rack"], 250, 72, `
+  "router-enterprise": withPorts(art("network", "Enterprise router", ["router", "cisco", "isr", "enterprise", "wan", "enrutador", "branch", "rack"], 250, 72, `
     <rect x="12" y="4" width="226" height="64" rx="3"/>
     <path d="M12 10H4V62H12M238 10H246V62H238"/>
     <circle class="g" cx="8" cy="18" r="1.5"/><circle class="g" cx="8" cy="54" r="1.5"/><circle class="g" cx="242" cy="18" r="1.5"/><circle class="g" cx="242" cy="54" r="1.5"/>
     <path class="g" d="${ticks(22, 52, 6, 16, 40)}"/>
-    ${[66, 86, 106, 126].map((x, index) => `${socket(x, 34, 16, 13, "s")}${index === 2 ? `<circle class="g" cx="${x + 8}" cy="25" r="2"/>` : move("blink", `<circle class="f" cx="${x + 8}" cy="25" r="2"/>`, [0, 0.5, 0, 1.1][index])}`).join("")}
+    ${[66, 86, 106, 126].map((x, index) => port(index + 1, `${socket(x, 34, 16, 13, "s")}${index === 2 ? `<circle class="g" cx="${x + 8}" cy="25" r="2"/>` : move("blink", `<circle class="f" cx="${x + 8}" cy="25" r="2"/>`, [0, 0.5, 0, 1.1][index])}`)).join("")}
     <rect class="s" x="150" y="36" width="10" height="9" rx="1"/>
     <rect class="s" x="172" y="14" width="56" height="26" rx="2"/>
     ${decor(`<path class="g" d="M180 23h40M180 31h26"/>`)}
     <circle class="g" cx="208" cy="54" r="3"/>
-    ${move("pulse", `<circle class="a" cx="222" cy="54" r="3"/>`)}`, { x: 172, y: 14, w: 56, h: 26 }),
+    ${move("pulse", `<circle class="a" cx="222" cy="54" r="3"/>`)}`, { x: 172, y: 14, w: 56, h: 26 }), 4),
   "access-point": art("network", "Wi-Fi access point", ["access point", "ap", "ubiquiti", "unifi", "wifi", "punto de acceso", "poe", "wireless", "antena"], 200, 112, `
     ${signal(100, 44, [10, 22, 34])}
     <ellipse cx="100" cy="70" rx="86" ry="28"/>
     <path d="M14 70V80A86 28 0 0 0 186 80V70"/>
     <ellipse class="g" cx="100" cy="70" rx="60" ry="19"/>
     ${move("pulse", `<ellipse class="a" cx="100" cy="70" rx="14" ry="4.5"/>`)}`),
-  "poe-injector": art("network", "PoE injector", ["poe", "injector", "power over ethernet", "ubiquiti", "inyector", "802.3af", "802.3at"], 220, 94, `
+  "poe-injector": withPorts(art("network", "PoE injector", ["poe", "injector", "power over ethernet", "ubiquiti", "inyector", "802.3af", "802.3at"], 220, 94, `
     <rect x="20" y="12" width="180" height="70" rx="8"/>
-    ${socket(36, 40, 26, 20, "s")}
-    ${socket(158, 40, 26, 20)}
+    ${port(1, socket(36, 40, 26, 20, "s"))}
+    ${port(2, socket(158, 40, 26, 20))}
     <path class="g" d="M68 50h22M130 50h22"/>
     ${move("pulse", `<path class="a" d="M114 24 100 48H112L106 68 122 42H110Z"/>`)}
     ${move("blink", `<circle class="f" cx="186" cy="24" r="3"/>`)}
-    <path d="M40 82v6M180 82v6"/>`),
+    <path d="M40 82v6M180 82v6"/>`), 2),
   "switch-5": switchArt(5, "5-port switch", ["5", "desktop", "escritorio"]),
   "switch-8": switchArt(8, "8-port switch", ["8"]),
   "switch-poe-8": switchArt(8, "8-port PoE switch", ["8", "poe", "power over ethernet"], { poe: true }),
@@ -401,13 +448,13 @@ export const illustrationRegistry = {
     <path d="M284 20 260 10"/>
     <path class="g" d="M286 26v16"/>
     ${[[118, 52], [150, 70], [182, 52]].map(([cx, cy], index) => move("pulse", `<circle class="f" cx="${cx}" cy="${cy}" r="4"/>`, r1(index * 0.4))).join("")}`),
-  "wall-jack": art("network", "Network wall jack", ["wall jack", "network point", "punto de red", "keystone", "rj45", "roseta", "ethernet", "data outlet"], 150, 170, `
+  "wall-jack": withPorts(art("network", "Network wall jack", ["wall jack", "network point", "punto de red", "keystone", "rj45", "roseta", "ethernet", "data outlet"], 150, 170, `
     <rect x="10" y="6" width="130" height="158" rx="10"/>
     <circle class="g" cx="75" cy="20" r="3"/><circle class="g" cx="75" cy="150" r="3"/>
-    ${socket(28, 44, 40, 34, "s")}
-    ${move("pulse", socket(82, 44, 40, 34, "a"))}
+    ${port(1, socket(28, 44, 40, 34, "s"))}
+    ${port(2, move("pulse", socket(82, 44, 40, 34, "a")))}
     <rect class="s" x="28" y="98" width="94" height="30" rx="3"/>
-    ${decor(`<path class="g" d="M48 113h54"/>`)}`, { x: 28, y: 98, w: 94, h: 30 }),
+    ${decor(`<path class="g" d="M48 113h54"/>`)}`, { x: 28, y: 98, w: 94, h: 30 }), 2),
 
   // --------------------------------------------------------------------- energy
   "building": art("energy", "Office building", ["building", "office", "tower", "edificio", "company"], 160, 244, `
@@ -568,6 +615,7 @@ export const illustrationRegistry = {
     <path class="g" d="M20 184H220"/>`),
 
   // ----------------------------------------------------------------------- apps
+  "office-suite": officeSuite(),
   "doc-app": app("Document app", ["word", "document", "documento", "text", "writer", "docx", "procesador de texto"], `
     <rect class="s" x="62" y="54" width="96" height="100" rx="2"/>
     <path d="M76 70h52"/>
@@ -725,6 +773,28 @@ export const illustrationsWithText = illustrationNames.filter((name) => illustra
 /** Illustrations with moving parts. */
 export const illustrationsWithMotion = illustrationNames.filter((name) => /class="m-/.test(illustrationRegistry[name].body));
 
+/** Drawings with numbered RJ45 ports (switches, router, PoE injector, wall jack). */
+export const illustrationsWithPorts = illustrationNames.filter((name) => illustrationRegistry[name].ports);
+
+/** Port count and layout of a drawing (`{ count, rows, columns }`), or null. Two-row switches put odd ports on top. */
+export const illustrationPorts = (name) => (illustrationRegistry[name] || {}).ports || null;
+
+const PORT = /<!--p:(\d+)-->([\s\S]*?)<!--\/p-->/g;
+const SHAPE = /<(path|rect|circle)\b([^>]*?)\/>/g;
+const unwrap = (inner) => inner.replace(/<g class="m-[a-z]+"(?: data-d="[\d.]+")?>([\s\S]*?)<\/g>/g, "$1");
+
+/** Lights the chosen ports (lime, blinking when live) and dims the rest; no choice keeps the drawing as it is. */
+function markPorts(source, chosen) {
+  const picked = new Set((Array.isArray(chosen) ? chosen : []).map(Number).filter(Number.isInteger));
+  return source.replace(PORT, (_, number, inner) => {
+    if (!picked.size) return inner;
+    const still = unwrap(inner);
+    if (!picked.has(Number(number))) return still.replace(/class="a"/g, 'class="s"').replace(/class="f"/g, 'class="g"');
+    const lit = still.replace(SHAPE, (__, tag, rest) => `<${tag} class="${tag === "circle" ? "f" : "a"}"${rest.replace(/\sclass="[sgafn]"/, "")}/>`);
+    return `<g class="m-blink">${lit}</g>`;
+  });
+}
+
 /** Names whose id, label or keywords contain the query. */
 export function findIllustrations(query = "") {
   const words = String(query).toLowerCase().trim();
@@ -754,6 +824,7 @@ export function illustration(name, x, y, width, height, {
   live = false,
   delay = 0,
   duration = 1.8,
+  ports = null,
 } = {}) {
   const entry = illustrationRegistry[name];
   const w = Math.max(8, toNumber(width, 120));
@@ -767,7 +838,8 @@ export function illustration(name, x, y, width, height, {
   const stroke = r1(clamp(Math.min(entry.w, entry.h) * scale / 80, 1.2, 2.6));
   const words = inner === null || inner === undefined ? "" : String(inner).trim();
   const withText = Boolean(words && entry.slot);
-  const source = withText ? entry.body.replace(/<!--d-->[\s\S]*?<!--\/d-->/g, "") : entry.body.replace(/<!--\/?d-->/g, "");
+  const marked = markPorts(entry.body, ports);
+  const source = withText ? marked.replace(/<!--d-->[\s\S]*?<!--\/d-->/g, "") : marked.replace(/<!--\/?d-->/g, "");
   const elements = [...source.matchAll(ELEMENT)].filter((match) => !/\sclass="n"/.test(match[2]));
   const step = elements.length > 1 ? Math.min(0.12, (toNumber(duration, 1.8) * 0.55) / elements.length) : 0;
   const lineTime = Math.max(0.3, toNumber(duration, 1.8) * 0.45);

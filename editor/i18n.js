@@ -295,13 +295,14 @@ const en = {
   "tpl.new-system": "New system available",
   "tpl.phishing": "Phishing alert",
   "tpl.outage": "Service disruption",
-  "menu.format": "Format for SVG, PNG, video and GIF",
+  "menu.format": "Format for SVG, PNG, PDF, video and GIF",
   "menu.original": "Original",
   "menu.html": "Interactive page with slides",
   "menu.svg": "Vector, with its animations",
   "menu.png": "Still image, high resolution",
   "menu.video": "Video with the animations, {s} s (MP4 or WebM)",
   "menu.gif": "Animated GIF, {s} s on a loop (mail and chat)",
+  "menu.pdf": "PDF, one page per sheet ({n})",
   "menu.zip": "Every sheet and format, SVG and PNG · ZIP",
   "menu.jsonSpec": "Editable specification",
 
@@ -338,6 +339,8 @@ const en = {
   "toast.videoBad": "This browser cannot record video. Try Chrome, Edge, Firefox or Safari.",
   "toast.gifFrames": "Making the GIF: {n}%",
   "toast.gifDone": "GIF ready: {name}",
+  "toast.pdfPages": "Making the PDF: page {n} of {total}",
+  "toast.pdfDone": "PDF ready: {name}",
   "doc.untitled": "Untitled diagram",
 };
 
@@ -630,13 +633,14 @@ const es = {
   "tpl.new-system": "Nuevo sistema disponible",
   "tpl.phishing": "Alerta de phishing",
   "tpl.outage": "Servicio interrumpido",
-  "menu.format": "Formato para SVG, PNG, video y GIF",
+  "menu.format": "Formato para SVG, PNG, PDF, video y GIF",
   "menu.original": "Original",
   "menu.html": "Página interactiva con diapositivas",
   "menu.svg": "Vectorial, con sus animaciones",
   "menu.png": "Imagen fija, alta resolución",
   "menu.video": "Video con las animaciones, {s} s (MP4 o WebM)",
   "menu.gif": "GIF animado, {s} s en bucle (correo y chat)",
+  "menu.pdf": "PDF, una página por hoja ({n})",
   "menu.zip": "Todas las hojas y formatos, SVG y PNG · ZIP",
   "menu.jsonSpec": "Especificación editable",
 
@@ -673,6 +677,8 @@ const es = {
   "toast.videoBad": "Este navegador no puede grabar video. Prueba con Chrome, Edge, Firefox o Safari.",
   "toast.gifFrames": "Creando el GIF: {n} %",
   "toast.gifDone": "GIF listo: {name}",
+  "toast.pdfPages": "Creando el PDF: página {n} de {total}",
+  "toast.pdfDone": "PDF listo: {name}",
   "doc.untitled": "Diagrama sin título",
 };
 

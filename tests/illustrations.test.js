@@ -288,3 +288,9 @@ test("satellite internet kit: dish, router, cable, phone screens and setup, foun
   assert.deepEqual(illustrationPorts("router-wedge"), { count: 4, rows: 1, columns: 4 });
   assert.equal((illustration("router-wedge", 0, 0, 300, 180, { live: true, ports: [1] }).match(/class="dt-anim-art-blink"/g) || []).length, 1, "the dish port blinks");
 });
+
+test("the skill's generator reference names every illustration", () => {
+  const reference = read(".agents/skills/dark-technical/references/generator.md");
+  const missing = illustrationNames.filter((name) => !reference.includes(`\`${name}\``));
+  assert.deepEqual(missing, [], "add new arts to the Illustration nodes list");
+});

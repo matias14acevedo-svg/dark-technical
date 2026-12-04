@@ -186,6 +186,7 @@ test("a sheet can take a format to work in, with its content brought inside", ()
 test("the editor exports GIF and opens the announcement templates in both languages", async () => {
   const editor = read("editor/editor.js");
   for (const piece of ["async gif()", "function gifBlob", "function animatedSheet", 'from "../src/generator/gif.js"', "willReadFrequently", '{ export: "gif" }', "const TEMPLATES", "templates/${lang}/${id}.json"]) assert.ok(editor.includes(piece), piece);
+  for (const piece of ["async pdf()", "function pdfBlob", "function stillCanvas", 'from "../src/generator/pdf.js"', 'new CompressionStream("deflate")', '{ export: "pdf" }']) assert.ok(editor.includes(piece), piece);
   const { templates, buildTemplate } = await import("../tools/build-templates.js");
   assert.equal(templates.length, 4);
   for (const template of templates) {
@@ -207,7 +208,7 @@ test("the editor exports GIF and opens the announcement templates in both langua
   }
   for (const lang of languages) {
     setLang(lang);
-    for (const key of ["menu.gif", "menu.templates", "toast.gifFrames", "toast.gifDone", ...templates.map((template) => `tpl.${template.id}`)]) assert.notEqual(t(key, { s: 1, n: 1, name: "x" }), key, `${lang} ${key}`);
+    for (const key of ["menu.gif", "menu.pdf", "toast.pdfPages", "toast.pdfDone", "menu.templates", "toast.gifFrames", "toast.gifDone", ...templates.map((template) => `tpl.${template.id}`)]) assert.notEqual(t(key, { s: 1, n: 1, name: "x" }), key, `${lang} ${key}`);
   }
   setLang("en");
 });

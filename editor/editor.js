@@ -14,6 +14,7 @@ import { layoutTree } from "../src/generator/layout.js";
 import { exportFormats, fitToFormat, formatSlug, getFormat } from "../src/generator/formats.js";
 import { createZip } from "../src/generator/zip.js";
 import { createGif, gifPalette } from "../src/generator/gif.js";
+import { createPdf, rgbFromRgba } from "../src/generator/pdf.js";
 import { iconInline, iconNames, iconCategories, findIcons } from "../src/svg/icons.js";
 import { arrowheadShapes, connectorMotions, connector, palette, svg as svgDocument, theme } from "../src/svg/components.js";
 import { shapeCatalog, shapeDirections } from "../src/svg/shapes.js";
@@ -22,7 +23,7 @@ import { illustrationCategories, illustrationNames, illustrationPorts, illustrat
 import { resolveMarks, textColors, textMotionDuration, textSentences, textWords } from "../src/svg/text.js";
 import { fontFaceRule, getFont } from "../src/svg/fonts.js";
 import { fileFontFamily } from "../src/svg/text.js";
-import { cleanTheme, extractPalette, harmonize, presetOf, themePresets } from "../src/svg/theme.js";
+import { cleanTheme, extractPalette, harmonize, pageColors, presetOf, themePresets } from "../src/svg/theme.js";
 import * as M from "../src/editor/model.js";
 import { getLang, labelOf, languages, nameOf, setLang, t, translatePage } from "./i18n.js";
 
@@ -1646,13 +1647,17 @@ const fileName = (spec, format, extension, index = ui.page) => {
 };
 
 /** A still PNG of the diagram, optionally fitted to a format. Resolves to a Blob. */
-async function pngBlob(spec, format) {
+/**
+ * The sheet, still (every animation finished), drawn on a canvas at up to
+ * `maxFactor` times its size and at most `maxPixels` pixels.
+ */
+async function stillCanvas(spec, format, { maxFactor = 3, maxPixels = 16e6 } = {}) {
   const still = M.staticSpec(spec);
   const width = number(still.width, 1100);
   const height = number(still.height, 680);
   const frameBox = format ? fitToFormat(width, height, format) : { width, height };
-  let factor = 3;
-  while (factor > 1 && frameBox.width * factor * frameBox.height * factor > 16e6) factor -= 1;
+  let factor = maxFactor;
+  while (factor > 1 && frameBox.width * factor * frameBox.height * factor > maxPixels) factor -= 1;
   const markup = renderDiagram(still, { fontFace: await fontCss(renderDiagram(still)), format })
     .replace(/(<svg[^>]*?) width="[^"]*" height="[^"]*"/, `$1 width="${frameBox.width * factor}" height="${frameBox.height * factor}"`);
   const url = URL.createObjectURL(new Blob([markup], { type: "image/svg+xml" }));
@@ -1666,11 +1671,51 @@ async function pngBlob(spec, format) {
     const canvas = el("canvas");
     canvas.width = frameBox.width * factor;
     canvas.height = frameBox.height * factor;
-    canvas.getContext("2d").drawImage(image, 0, 0);
-    return await new Promise((resolve) => canvas.toBlob(resolve));
+    canvas.getContext("2d", { willReadFrequently: true }).drawImage(image, 0, 0);
+    return { canvas, width: frameBox.width, height: frameBox.height };
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+async function pngBlob(spec, format) {
+  const { canvas } = await stillCanvas(spec, format);
+  return new Promise((resolve) => canvas.toBlob(resolve));
+}
+
+// ── PDF: every sheet, one page each ──────────────────────────────────────
+// Each page is the sheet drawn at twice its size (at most 12 million pixels),
+// stored losslessly (deflated by the browser's CompressionStream), or as a
+// high-quality JPEG where CompressionStream is missing. 96 px = 1 inch.
+async function deflate(bytes) {
+  const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+async function pdfBlob(doc, format, progress = () => {}) {
+  const count = M.pageCount(doc);
+  const pages = [];
+  for (let index = 0; index < count; index += 1) {
+    progress(index + 1, count);
+    const spec = M.pageAt(doc, index);
+    const { canvas, width, height } = await stillCanvas(spec, format, { maxFactor: 2, maxPixels: 12e6 });
+    let image;
+    if (window.CompressionStream) {
+      const rgba = canvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, canvas.width, canvas.height).data;
+      image = { width: canvas.width, height: canvas.height, data: await deflate(rgbFromRgba(rgba, backgroundRgb(spec))), filter: "FlateDecode" };
+    } else {
+      const jpeg = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.95));
+      image = { width: canvas.width, height: canvas.height, data: new Uint8Array(await jpeg.arrayBuffer()), filter: "DCTDecode" };
+    }
+    pages.push({ width: width * 0.75, height: height * 0.75, image });
+    await wait(0);
+  }
+  return new Blob([createPdf(pages, { title: doc.title || "" })], { type: "application/pdf" });
+}
+/** The sheet's canvas colour as RGB, for pixels the drawing leaves see-through. */
+function backgroundRgb(spec) {
+  const hex = String((pageColors(spec.theme) || {}).canvas || "#101214").replace("#", "");
+  const full = hex.length === 3 ? hex.split("").map((c) => c + c).join("") : hex.slice(0, 6);
+  const value = Number.parseInt(full, 16);
+  return Number.isFinite(value) ? [(value >> 16) & 255, (value >> 8) & 255, value & 255] : [0, 0, 0];
 }
 // ── Video: the animations recorded frame by frame ─────────────────────────
 // Each frame is the exported SVG with every animation paused at one moment
@@ -1889,6 +1934,22 @@ const exporters = {
       exporters.video.busy = false;
     }
   },
+  async pdf() {
+    if (!guard() || exporters.pdf.busy) return;
+    const doc = docNow();
+    exporters.pdf.busy = true;
+    try {
+      const blob = await pdfBlob(doc, ui.format, (n, total) => toast(t("toast.pdfPages", { n, total })));
+      const count = M.pageCount(doc);
+      const name = count > 1 ? `${slugify(doc.title)}${ui.format ? `-${formatSlug(ui.format)}` : ""}.pdf` : fileName(M.pageAt(doc, 0), ui.format, "pdf", 0);
+      download(name, blob);
+      toast(t("toast.pdfDone", { name }));
+    } catch (error) {
+      toast(t("toast.image"));
+    } finally {
+      exporters.pdf.busy = false;
+    }
+  },
   async gif() {
     if (!guard() || exporters.gif.busy) return;
     const spec = pageNow();
@@ -2093,6 +2154,7 @@ const actions = {
       item("HTML", t("menu.html"), { export: "html" }),
       item("SVG", t("menu.svg"), { export: "svg" }),
       item("PNG", t("menu.png"), { export: "png" }),
+      item("PDF", t("menu.pdf", { n: M.pageCount(docNow()) }), { export: "pdf" }),
       item("VIDEO", t("menu.video", { s: Math.round(videoSeconds(pageNow())) }), { export: "video" }),
       item("GIF", t("menu.gif", { s: Math.round(videoSeconds(pageNow())) }), { export: "gif" }),
       item("ZIP", t("menu.zip"), { export: "zip" }),

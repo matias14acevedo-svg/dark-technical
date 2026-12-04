@@ -134,3 +134,35 @@ test("a neon connector glows in a palette colour", () => {
   }
   setLang(before);
 });
+
+test("text appears with scramble, mask, marquee, weight and split", async () => {
+  const { textEffectIds, textMotionDuration } = await import("../src/svg/text.js");
+  for (const id of ["scramble", "mask", "marquee", "weight", "split"]) assert.ok(textEffectIds.includes(id), id);
+  const block = (effect, extra = {}) => renderDiagram({ title: "T", width: 600, height: 200, nodes: [{ id: "t", type: "text", label: "Hola mundo", x: 20, y: 20, width: 400, height: 80, size: 32, textMotion: { by: "letter", effect, ...extra } }] });
+  const scramble = block("scramble");
+  assert.equal((scramble.match(/dt-anim-text-flash/g) || []).length - 1, 9 * 3, "three flickers per letter");
+  assert.match(scramble, /<tspan fill-opacity="0">H<\/tspan>/, "layers keep the other letters invisible");
+  const flickers = (svg) => [...svg.matchAll(/dt-anim-text-flash" style="[^"]*">([^<]+)</g)].map((match) => match[1]).join("");
+  assert.equal(flickers(scramble), flickers(block("scramble")), "the same text always scrambles the same way");
+  assert.match(block("mask"), /<clipPath id="dt-text-mask-[a-z0-9]+"><text[^>]*>Hola mundo<\/text><\/clipPath><linearGradient[^>]*spreadMethod="repeat">/);
+  const marquee = block("marquee", { duration: 6 });
+  assert.match(marquee, /class="dt-anim-text dt-anim-text-marquee" style="--dt-shift:-[\d.]+px;animation-duration:6s/);
+  assert.ok((marquee.match(/>Hola mundo<\/text>/g) || []).length >= 2, "copies follow each other");
+  const weight = block("weight");
+  assert.match(weight, /class="dt-rich-text dt-rich-text-weight"/);
+  assert.match(weight, /stroke="var\(--dt-text\)" stroke-width="0" stroke-linejoin="round"/);
+  const split = block("split");
+  assert.equal((split.match(/dt-anim-text-split/g) || []).length - 1, 9, "one layer per letter");
+  assert.match(split, /--dt-dx:-?[\d.]+px;--dt-dy:-?[\d.]+px/);
+  assert.ok(validateSpec({ title: "T", nodes: [{ id: "t", type: "text", label: "x", textMotion: { by: "word", effect: "marquee" } }] }).ok);
+  assert.equal(textMotionDuration("Hola", { by: "word", effect: "mask", delay: 1 }), 1.9);
+  assert.equal(textMotionDuration("Hola", { by: "word", effect: "marquee" }), 4);
+  const long = renderDiagram({ title: "T", width: 900, height: 900, nodes: [{ id: "t", type: "text", label: "palabra ".repeat(80), x: 0, y: 0, width: 880, height: 880, textMotion: { by: "letter", effect: "split" } }] });
+  assert.ok(!long.includes('class="dt-anim-text dt-anim-text-split"') && long.includes('class="dt-anim-text dt-anim-text-type"'), "long texts fall back to type");
+  const before = getLang();
+  for (const lang of languages) {
+    setLang(lang);
+    for (const key of ["effect.scramble", "effect.mask", "effect.marquee", "effect.weight", "effect.split", "f.marqueeLoop"]) assert.notEqual(t(key), key, `${lang} ${key}`);
+  }
+  setLang(before);
+});

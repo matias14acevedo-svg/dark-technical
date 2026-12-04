@@ -548,8 +548,9 @@ function nodeFields(node) {
     if (motion.by) {
       fields.push(
         [t("f.motionEffect"), "motion-effect", motion.effect || (motion.by === "letter" ? "type" : "fade"), { type: "select", options: options(textEffectIds, (value) => t(`effect.${value}`)) }],
-        [t("f.motionStep"), "motion-step", number(motion.step, { word: 0.12, sentence: 0.7, line: 0.4, letter: 0.035 }[motion.by]), { type: "number", half: true, min: 0.01, step: 0.01 }],
+        ...(motion.effect === "mask" || motion.effect === "marquee" ? [] : [[t("f.motionStep"), "motion-step", number(motion.step, { word: 0.12, sentence: 0.7, line: 0.4, letter: 0.035 }[motion.by]), { type: "number", half: true, min: 0.01, step: 0.01 }]]),
         [t("f.delay"), "motion-delay", number(motion.delay, 0), { type: "number", half: true, min: 0, step: 0.1 }],
+        [t(motion.effect === "marquee" ? "f.marqueeLoop" : "f.duration"), "motion-duration", motion.duration ?? "", { type: "number", half: true, min: 0, step: 0.1, placeholder: t("opt.auto") }],
       );
     }
   }
@@ -1205,6 +1206,9 @@ function changeTextMotion(node, key, value) {
     motion.effect = value;
   } else if (key === "motion-step") {
     motion.step = Math.max(0.01, value);
+  } else if (key === "motion-duration") {
+    if (value > 0) motion.duration = Math.max(0.01, value);
+    else delete motion.duration;
   } else if (key === "motion-delay") {
     if (value > 0) motion.delay = value;
     else delete motion.delay;

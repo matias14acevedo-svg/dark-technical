@@ -1450,7 +1450,12 @@
                 "fade",
                 "rise",
                 "ink",
-                "type"
+                "type",
+                "scramble",
+                "mask",
+                "marquee",
+                "weight",
+                "split"
               ]
             },
             "step": {

@@ -204,7 +204,7 @@ Specs can carry content blocks as nodes, so a slide, a social post or a poster i
 
 **Colour and weight per word or sentence.** `marks` is a list; later marks win. A mark addresses `{ "unit": "word", "index": 3 }`, `{ "unit": "sentence", "index": 0 }` or `{ "match": "zero downtime" }`, and sets `color` (a palette id: `text`, `accent`, `accentSecondary`, `lineStrong`, `line`, `surfaceRaised`, `surface`, `canvas`) and/or `weight` (400–700). A sentence ends at `.`, `!`, `?`, `…` and at each line break.
 
-**Text that appears.** `textMotion` is `{ "by": "word" | "sentence" | "line" | "letter", "effect": "fade" | "rise" | "ink" | "type", "step": 0.12, "delay": 0 }`. Use `rise` by word for headlines, `ink` by sentence to stress a key phrase while it is read, and `type` by letter for commands and quotes. One text effect per slide; the final frame is the complete text, and everything stops under `prefers-reduced-motion`.
+**Text that appears.** `textMotion` is `{ "by": "word" | "sentence" | "line" | "letter", "effect": "fade" | "rise" | "ink" | "type" | "scramble" | "mask" | "marquee" | "weight" | "split", "step": 0.12, "delay": 0, "duration": 0.5 }`. Use `rise` by word for headlines, `ink` by sentence to stress a key phrase while it is read, `type` by letter for commands and quotes, `scramble` or `split` by letter for short titles, `weight` for a headline, `mask` for one big word, and `marquee` for one line of news or tags that keeps running. One text effect per slide; the final frame is the complete text, and everything stops under `prefers-reduced-motion`.
 
 ```json
 { "id": "head", "type": "text", "x": 80, "y": 120, "width": 760, "height": 140,

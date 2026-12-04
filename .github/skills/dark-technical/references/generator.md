@@ -236,10 +236,12 @@ Words are counted from 0 across the whole text, ignoring spaces and line breaks.
 | Field | Values | Default |
 |---|---|---|
 | `by` | `word`, `sentence`, `line`, `letter` | required |
-| `effect` | `fade` (each unit fades in), `rise` (lines lift into place), `ink` (each unit turns from grey to its colour), `type` (each unit appears at once) | `type` by letter, otherwise `fade` |
+| `effect` | `fade` (each unit fades in), `rise` (lines lift into place), `ink` (each unit turns from grey to its colour), `type` (each unit appears at once), `scramble` (letters flicker through random characters in the accent, then settle), `mask` (moving bands of accent, white and dark lime inside the letters; the block rises in once and the colours keep flowing), `marquee` (the whole text on one line runs across its box without stopping), `weight` (each unit fades in and swells bold, then settles; it swells under the pointer where the SVG is inline), `split` (each letter flies in from its own place and assembles the text) | `type` by letter, otherwise `fade` |
 | `step` | seconds between units | word 0.12, sentence 0.7, line 0.4, letter 0.035 |
 | `delay` | seconds before the first unit, added to the node `delay` and the build time | 0 |
 | `duration` | seconds per unit | fade 0.5, rise 0.6, ink 0.8, type 0.01 |
+
+- `step` does not apply to `mask` and `marquee`. For a `marquee`, `duration` is the seconds of one pass; without it the text runs at a steady speed for its length. `scramble` and `split` draw one layer per letter and fall back to `type` (by letter) or `fade` past 400 letters: keep them for titles. Still images (PNG, PDF, the editor canvas) show the final text without effects.
 
 `"textMotion": "word"` is short for `{ "by": "word" }`. The animation plays once and holds; under `prefers-reduced-motion` the complete text shows at once. The animation CSS is added to the SVG only when a text uses it.
 

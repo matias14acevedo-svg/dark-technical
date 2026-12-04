@@ -874,6 +874,16 @@ export const textMotionStyles = `
   .dt-anim-text-ink { animation: dt-text-ink 0.8s ease-out both; }
   .dt-anim-text-type { animation: dt-text-type 0.01s steps(1, end) backwards; }
   .dt-anim-text-rise { animation: dt-text-rise 0.6s cubic-bezier(0.2, 0, 0, 1) both; }
+  @keyframes dt-text-flash { from, to { fill-opacity: 1; } }
+  @keyframes dt-text-shift { to { transform: translateX(var(--dt-shift)); } }
+  @keyframes dt-text-split { from { opacity: 0; transform: translate(var(--dt-dx), var(--dt-dy)); } }
+  @keyframes dt-text-weight { 0% { fill-opacity: 0; stroke-opacity: 0; stroke-width: 0; } 35% { fill-opacity: 1; stroke-opacity: 1; } 55% { stroke-width: 0.075em; } 100% { stroke-width: 0; } }
+  .dt-anim-text-flash { animation: dt-text-flash 0.2s steps(1, end) none; }
+  .dt-anim-text-marquee, .dt-anim-text-flow { animation: dt-text-shift 4s linear infinite both; }
+  .dt-anim-text-split { animation: dt-text-split 0.7s cubic-bezier(0.2, 0, 0, 1) both; }
+  .dt-anim-text-weight { animation: dt-text-weight 0.9s ease-out backwards; }
+  .dt-rich-text-weight tspan { transition: stroke-width 0.25s ease; }
+  .dt-rich-text-weight tspan:hover { stroke-width: 0.07em; }
   @media (prefers-reduced-motion: reduce) {
     .dt-anim-text, .dt-anim-text-rise { animation: none !important; }
   }

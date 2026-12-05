@@ -558,6 +558,12 @@ export function runtime() {
       button.title = on ? L.soundOn : L.soundOff;
     });
     toast(on ? L.soundOn : L.soundOff);
+    // iPhone and iPad: sound even with the ring switch on silent.
+    try {
+      if (on && navigator.audioSession) navigator.audioSession.type = "playback";
+    } catch (error) {
+      // Older browsers have no audio session.
+    }
     if (!on) {
       stopMusic();
       return stopSound();

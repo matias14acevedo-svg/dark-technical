@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- **Video sound on iPhone and iPad (Safari)**: the video, Reels and Story exports start their sound inside the tap that exports, since Safari keeps a page silent otherwise and the recording came out mute. The AAC track keeps the standard AAC-LC description and bare frames whatever the browser's encoder hands over, so iPhone's player plays it, and the descriptor carries the track id. Play, the samples, the exports and the interactive page's sound button ask for a playback audio session, so they sound with the ring switch on silent. If a browser still gives no sound to record, the editor says so instead of a plain “Video ready”.
 - **Video sound in the real-time recorder**: where the editor records video in real time (browsers without frame-by-frame encoding, or when it fails), a sheet with sound or music no longer hangs before recording: the browser announces the start of a recording with an audio track late, and the editor waited for it without drawing a frame. It now holds the opening frame while the recorder starts, keeps the audio track fed with silence from the first moment, and the file carries the sound. When a video comes out silent because the sheet has no motion sounds and no music, the editor says so and where to turn them on.
 
 ### Changed

@@ -58,9 +58,10 @@ function descriptor(tag, content) {
   return bytes([u8(tag), size, body]);
 }
 
-function esds(config, bitrate) {
+function esds(config, bitrate, id) {
+  // ES_ID carries the track's id, as Apple's and FFmpeg's writers do.
   return fullBox("esds", 0, 0, descriptor(3, [
-    u16(0), u8(0),
+    u16(id), u8(0),
     descriptor(4, [u8(0x40), u8((5 << 2) | 1), u24(0), u32(bitrate), u32(bitrate), descriptor(5, config)]),
     descriptor(6, [u8(2)]),
   ]));
@@ -138,7 +139,7 @@ export function createMp4({ video, audio = null }) {
       samples: audio.samples,
       entry: fullBox("stsd", 0, 0, u32(1), box("mp4a",
         zeros(6), u16(1), zeros(8), u16(audio.channels), u16(16), u16(0), u16(0), u32(audio.sampleRate * 65536),
-        esds(config, audio.bitrate || 128000),
+        esds(config, audio.bitrate || 128000, 2),
       )),
     });
   }

@@ -411,6 +411,7 @@ function stopTune() {
   window.clearTimeout(stopTune.timer);
 }
 function play() {
+  audioSessionPlayback();
   const spec = pageNow();
   const length = motionLength(spec);
   if (!length) return toast(t("toast.noMotion"));
@@ -431,6 +432,7 @@ function play() {
 }
 /** Twelve seconds of the document's music track, to choose one by ear; again stops it. */
 function listenMusic() {
+  audioSessionPlayback();
   if (play.tune) return stopTune();
   const choice = musicSettings(docNow());
   if (!choice) return toast(t("toast.noMusic"));
@@ -442,6 +444,7 @@ function listenMusic() {
 }
 /** Every kind of sound once, in the document's style: to choose one by ear. */
 function listen() {
+  audioSessionPlayback();
   if (play.sound) play.sound.stop();
   const { volume, style, typing } = soundSettings(docNow());
   const sample = soundSample(style, volume || DEFAULT_VOLUME, typing);
@@ -2125,15 +2128,53 @@ function soundVolumeOf(spec) {
   return value && typeof value === "object" && value.volume !== undefined ? clamp(number(value.volume, DEFAULT_VOLUME), 0, 1) : DEFAULT_VOLUME;
 }
 /** An audio context whose output is a track of `stream`, for the video file. */
+/**
+ * iPhone and iPad: a page's sound obeys the ring/silent switch unless its
+ * audio session is "playback", like a video's. Play, the samples and the
+ * exports ask for it.
+ */
+function audioSessionPlayback() {
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = "playback";
+  } catch (error) {
+    // Older browsers have no audio session.
+  }
+}
+// Safari starts a page's sound only inside a tap or click. The video export
+// prepares its frames before it records, long after the click, so the audio
+// context it records from is made and started in the click itself.
+let exportAudio = null;
+function unlockExportAudio() {
+  audioSessionPlayback();
+  const Context = window.AudioContext || window.webkitAudioContext;
+  if (!Context) return;
+  try {
+    if (!exportAudio || exportAudio.state === "closed") exportAudio = new Context();
+    exportAudio.resume().catch(() => {});
+    // An empty sound played in the click is what wakes Safari's audio.
+    const blank = exportAudio.createBufferSource();
+    blank.buffer = exportAudio.createBuffer(1, 1, exportAudio.sampleRate);
+    blank.connect(exportAudio.destination);
+    blank.start(0);
+  } catch (error) {
+    // This export records without sound.
+  }
+}
 async function soundTrack(stream) {
   const Context = window.AudioContext || window.webkitAudioContext;
   if (!Context) return null;
-  const context = new Context();
+  const shared = Boolean(exportAudio && exportAudio.state !== "closed");
+  const context = shared ? exportAudio : new Context();
   if (!context.createMediaStreamDestination) {
-    context.close().catch(() => {});
+    if (!shared) context.close().catch(() => {});
     return null;
   }
-  await context.resume().catch(() => {});
+  await Promise.race([context.resume().catch(() => {}), wait(1500)]);
+  // A context the browser keeps stopped would record silence: say so instead.
+  if (context.state !== "running") {
+    if (!shared) context.close().catch(() => {});
+    return null;
+  }
   const destination = context.createMediaStreamDestination();
   // A silent tone keeps the audio track sending samples from the first
   // moment, so the recorder starts at once and the sound stays in sync.
@@ -2143,7 +2184,15 @@ async function soundTrack(stream) {
   tone.connect(hush).connect(destination);
   tone.start();
   for (const track of destination.stream.getAudioTracks()) stream.addTrack(track);
-  return { context, destination };
+  return {
+    context,
+    destination,
+    stop() {
+      try { tone.stop(); } catch (error) { /* already stopped */ }
+      hush.disconnect();
+      if (!shared) context.close().catch(() => {});
+    },
+  };
 }
 async function videoBlob(spec, format, progress = () => {}, { inset = null, maxSeconds = 120 } = {}) {
   // Frame by frame first: every frame exact and a real MP4, whatever the
@@ -2209,8 +2258,9 @@ async function videoBlob(spec, format, progress = () => {}, { inset = null, maxS
   }
   await stopped;
   for (const track of stream.getTracks()) track.stop();
-  if (audio) audio.context.close().catch(() => {});
-  return { blob: new Blob(chunks, { type: type[0].split(";")[0] }), extension: type[1] };
+  if (audio) audio.stop();
+  // Sound was wanted but the browser gave none: the export says so.
+  return { blob: new Blob(chunks, { type: type[0].split(";")[0] }), extension: type[1], silent: Boolean(timeline || tune) && !audio };
 }
 
 // ── Video encoded frame by frame (WebCodecs) ──────────────────────────────
@@ -2241,12 +2291,15 @@ async function h264Config(width, height) {
 
 async function aacEncoderConfig() {
   if (!window.AudioEncoder || !window.AudioData || !window.OfflineAudioContext) return null;
-  const config = { codec: "mp4a.40.2", sampleRate: AUDIO_RATE, numberOfChannels: 2, bitrate: 192000 };
-  try {
-    return (await AudioEncoder.isConfigSupported(config)).supported ? config : null;
-  } catch (error) {
-    return null;
+  for (const bitrate of [192000, 128000, undefined]) {
+    const config = { codec: "mp4a.40.2", sampleRate: AUDIO_RATE, numberOfChannels: 2, ...(bitrate ? { bitrate } : {}) };
+    try {
+      if ((await AudioEncoder.isConfigSupported(config)).supported) return config;
+    } catch (error) {
+      // Try the next one.
+    }
   }
+  return null;
 }
 
 /** The motion sounds of `timeline` and the music `tune`, rendered offline: an AudioBuffer `seconds` long. */
@@ -2262,12 +2315,21 @@ async function aacTrack(buffer, config) {
   const samples = [];
   let description = null;
   let failure = null;
+  let rate = AUDIO_RATE;
+  let channels = 2;
   const encoder = new AudioEncoder({
     output(chunk, meta) {
-      const data = new Uint8Array(chunk.byteLength);
+      let data = new Uint8Array(chunk.byteLength);
       chunk.copyTo(data);
+      // Frames with an ADTS header (some encoders add one): the MP4 wants them bare.
+      if (data.length > 9 && data[0] === 0xff && (data[1] & 0xf0) === 0xf0) data = data.slice(data[1] & 1 ? 7 : 9);
       samples.push({ data, duration: 1024 });
-      if (meta && meta.decoderConfig && meta.decoderConfig.description) description = byteCopy(meta.decoderConfig.description);
+      const decoder = meta && meta.decoderConfig;
+      if (decoder) {
+        if (decoder.description) description = byteCopy(decoder.description);
+        if (decoder.sampleRate) rate = decoder.sampleRate;
+        if (decoder.numberOfChannels) channels = decoder.numberOfChannels;
+      }
     },
     error(error) { failure = error; },
   });
@@ -2287,7 +2349,12 @@ async function aacTrack(buffer, config) {
   await encoder.flush();
   encoder.close();
   if (failure) throw failure;
-  return { sampleRate: AUDIO_RATE, channels: 2, bitrate: config.bitrate, config: description, samples };
+  if (!samples.length) throw new Error("audio");
+  // Only a plain AAC-LC AudioSpecificConfig (2 to 5 bytes, object type 2)
+  // goes in the file as is; anything else is replaced by the standard one,
+  // which iPhone's player needs to play the sound.
+  const plain = description && description.length >= 2 && description.length <= 5 && description[0] >> 3 === 2;
+  return { sampleRate: rate, channels, bitrate: config.bitrate || 128000, config: plain ? description : null, samples };
 }
 
 /** Waits until the encoder has room for another frame. */
@@ -2362,11 +2429,12 @@ async function socialVideo(id) {
   if (!videoType() && !window.VideoEncoder) return toast(t("toast.videoBad"));
   const spec = pageNow();
   socialVideo.busy = true;
+  if (soundTimeline(spec) || musicOptions(spec)) unlockExportAudio();
   try {
-    const { blob, extension } = await videoBlob(spec, social.format, (n, total) => toast(t("toast.videoRecord", { n, total })), social);
+    const { blob, extension, silent } = await videoBlob(spec, social.format, (n, total) => toast(t("toast.videoRecord", { n, total })), social);
     const name = fileName(spec, null, extension).replace(/\.(\w+)$/, `-${social.id}.$1`);
     download(name, blob);
-    toast(t(extension !== "mp4" ? "toast.socialWebm" : soundTimeline(spec) || musicOptions(spec) ? "toast.videoDone" : "toast.videoSilent", { name }));
+    toast(t(silent ? "toast.videoNoAudio" : extension !== "mp4" ? "toast.socialWebm" : soundTimeline(spec) || musicOptions(spec) ? "toast.videoDone" : "toast.videoSilent", { name }));
   } catch (error) {
     toast(t("toast.videoBad"));
   } finally {
@@ -2462,11 +2530,12 @@ const exporters = {
     if (!videoType() && !window.VideoEncoder) return toast(t("toast.videoBad"));
     const spec = pageNow();
     exporters.video.busy = true;
+    if (soundTimeline(spec) || musicOptions(spec)) unlockExportAudio();
     try {
-      const { blob, extension } = await videoBlob(spec, ui.format, (n, total) => toast(t("toast.videoRecord", { n, total })));
+      const { blob, extension, silent } = await videoBlob(spec, ui.format, (n, total) => toast(t("toast.videoRecord", { n, total })));
       const name = fileName(spec, ui.format, extension);
       download(name, blob);
-      toast(t(soundTimeline(spec) || musicOptions(spec) ? "toast.videoDone" : "toast.videoSilent", { name }));
+      toast(t(silent ? "toast.videoNoAudio" : soundTimeline(spec) || musicOptions(spec) ? "toast.videoDone" : "toast.videoSilent", { name }));
     } catch (error) {
       toast(t("toast.videoBad"));
     } finally {

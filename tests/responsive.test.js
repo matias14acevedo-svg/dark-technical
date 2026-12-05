@@ -104,3 +104,15 @@ test("the real-time recorder never waits for its start without drawing, and a si
   assert.match(editor, /"toast\.videoSilent"/);
   for (const lang of ["en", "es"]) assert.ok(dictionaryKeys[lang].includes("toast.videoSilent"), lang);
 });
+
+test("Safari: the export starts its sound in the tap, and the AAC track stays standard", () => {
+  const editor = read("editor/editor.js");
+  // The audio context is made in the click, before the frames are prepared.
+  assert.match(editor, /if \(soundTimeline\(spec\) \|\| musicOptions\(spec\)\) unlockExportAudio\(\);\n {4}try \{\n {6}const \{ blob, extension, silent \} = await videoBlob/);
+  assert.match(editor, /if \(soundTimeline\(spec\) \|\| musicOptions\(spec\)\) unlockExportAudio\(\);\n {2}try \{\n {4}const \{ blob, extension, silent \} = await videoBlob/);
+  assert.match(editor, /navigator\.audioSession\.type = "playback"/, "sound with the ring switch on silent");
+  assert.match(editor, /data\[0\] === 0xff && \(data\[1\] & 0xf0\) === 0xf0/, "ADTS headers are stripped");
+  assert.match(editor, /description\[0\] >> 3 === 2/, "only a plain AAC-LC config goes in as is");
+  for (const lang of ["en", "es"]) assert.ok(dictionaryKeys[lang].includes("toast.videoNoAudio"), lang);
+  assert.match(runtime.toString(), /navigator\.audioSession\.type = "playback"/);
+});

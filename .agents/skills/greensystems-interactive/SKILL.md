@@ -23,6 +23,7 @@ This skill adds behaviour, not a new look. The page uses the GreenSystems tokens
 | `S` or the sound button | Only when the document has `"sound"` or `"music"`: turns the synthesized motion sounds (the animation plays again with them) and the background music (looping across slides) on or off. Pages start silent; browsers play sound only after a click. |
 | `E` or the Export button | SVG with its animations, high-resolution PNG, image to the clipboard, the JSON specification, print or save as PDF, and a link to the current view. |
 | `Esc` | Closes the open layer, then the panel, then leaves the presentation. |
+| Phone | At 760 px or less the tools sit in an even row under the title that always fits; on touch the zoom and help buttons hide (pinch to zoom), menus and panels open from the bottom, and the full-screen button hides where the browser has none (iPhone). |
 
 Links are stable: `#node=<id>` opens a node, `#slide=<n>` opens a slide. Every animation stops under `prefers-reduced-motion`, and the page prints as the complete static diagram.
 

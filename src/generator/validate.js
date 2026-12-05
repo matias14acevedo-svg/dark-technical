@@ -14,7 +14,7 @@ import { hexPattern, themeKeys, themeModes } from "../svg/theme.js";
 import { imageSourcePattern } from "../svg/utils.js";
 import { illustrationNames } from "../svg/illustrations.js";
 import { soundStyleIds } from "./sound.js";
-import { musicIds } from "./music.js";
+import { isFileTrack, musicIds } from "./music.js";
 
 export const nodeTypes = [
   "rect", "decision", "event", "database", "hexagon", "service", "person", "metric", "entity",
@@ -567,13 +567,14 @@ function validateSheet(spec) {
   }
 
   if (spec.music !== undefined && spec.music !== null) {
-    const tracks = `must be one of: ${musicIds.join(", ")}`;
+    const tracks = `must be one of: ${musicIds.join(", ")}, or "file:Name" for your own audio file`;
+    const known = (track) => musicIds.includes(track) || isFileTrack(track);
     if (typeof spec.music === "string") {
-      if (!musicIds.includes(spec.music)) fail(errors, "music", tracks);
+      if (!known(spec.music)) fail(errors, "music", tracks);
     } else if (!isObject(spec.music)) {
       fail(errors, "music", "must be a track name or an object");
     } else {
-      if (!musicIds.includes(spec.music.track)) fail(errors, "music.track", tracks);
+      if (!known(spec.music.track)) fail(errors, "music.track", tracks);
       checkOptionalNumber(spec.music.volume, "music.volume", errors, { min: 0, max: 1 });
       checkOptionalBoolean(spec.music.enabled, "music.enabled", errors);
       for (const key of Object.keys(spec.music)) if (!["track", "volume", "enabled"].includes(key)) fail(errors, `music.${key}`, "unknown setting; use track, volume or enabled");

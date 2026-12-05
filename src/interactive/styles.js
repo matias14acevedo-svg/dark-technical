@@ -105,14 +105,41 @@ button{font:inherit;color:inherit}
 .dti-play[aria-pressed=true] .dti-ico--stop{display:block}
 .is-presenting .dti-tools [data-act=search],.is-presenting .dti-tools [data-act=replay]{display:none}
 
-@media (max-width:760px){
-  .dti-word,.dti-zoom,.dti-sep{display:none}
+/* The bar never squeezes the title out: the logo becomes its mark and the
+   zoom readout goes first, then Present keeps only its icon. */
+@media (max-width:1024px){
+  .dti-word,.dti-zoom{display:none}
   .dti-mark{display:block}
-  .dti-bar{gap:12px;padding:0 12px}
-  .dti-heading{padding-left:12px}
-  .dti-panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:55vh}
-  .dti-deck{left:8px;right:8px;bottom:8px;grid-template-columns:1fr auto;gap:12px}
-  .dti-deck__text{grid-column:1/-1;grid-row:1}
+}
+@media (max-width:900px){
+  .dti-present{width:36px;padding:0}
+  .dti-present span{display:none}
+}
+/* Phones: the title on its own row, the tools in an even row under it that
+   always fits, menus and panels as sheets from the bottom, clear of the notch
+   and the home bar. */
+@media (max-width:760px){
+  .dti-sep,.dti-eyebrow{display:none}
+  .dti-bar{flex-wrap:wrap;height:auto;gap:8px 12px;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left))}
+  .dti-mark{width:28px;height:28px}
+  .dti-heading{flex:1 1 0;padding-left:12px}
+  .dti-heading h1{font-size:15px}
+  .dti-tools{order:3;flex:1 1 100%;gap:4px}
+  .dti-tools>.dti-btn{flex:1 1 0;width:auto;min-width:0;max-width:48px;height:40px}
+  .dti-panel{top:auto;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));width:auto;max-height:55vh}
+  .dti-menu,.dti-search{top:auto;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));width:auto;max-height:70vh;overflow:auto}
+  .dti-row{padding:11px 10px}
+  .dti-deck{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));grid-template-columns:1fr auto;gap:10px 12px;padding:12px}
+  .dti-deck__text{grid-column:1/-1;grid-row:1;max-height:30vh;overflow:auto}
+  .dti-deck__title{font-size:16px}
+  .dti-deck__count{min-width:52px}
+  .dti-deck .dti-btn{width:40px;height:40px}
+  .dti-toast{bottom:calc(16px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px);text-align:center;letter-spacing:.08em}
+  .dti-help{padding:12px}
+}
+/* On a touch screen two fingers zoom and the keyboard shortcuts do not apply. */
+@media (max-width:760px) and (pointer:coarse){
+  .dti-tools [data-act=zoom-in],.dti-tools [data-act=zoom-out],.dti-tools [data-act=help]{display:none}
 }
 @media (prefers-reduced-motion:reduce){
   .dt-node,.dt-edge,.dt-group,.dti-btn,.dti-dot::before{transition:none}

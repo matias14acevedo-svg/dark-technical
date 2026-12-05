@@ -1513,7 +1513,7 @@
       ]
     },
     "music": {
-      "description": "Background music, composed in code (Web Audio): original loops, no audio files. Off by default. It plays under the motion sounds in the editor (Play), the interactive page and the presentation (after a click on the sound button, looping across slides) and in the video, Reels and Story exports, fading in and out; SVG, GIF, PNG and PDF are silent. A track name turns it on at volume 0.4.",
+      "description": "Background music, composed in code (Web Audio): original loops, no audio files. Off by default. You can also use your own audio file, added in the editor (\"file:Name\"). It plays under the motion sounds in the editor (Play), the interactive page and the presentation (after a click on the sound button, looping across slides) and in the video, Reels and Story exports, fading in and out; SVG, GIF, PNG and PDF are silent. A track name turns it on at volume 0.4.",
       "oneOf": [
         {
           "description": "slow (calm pads and bells), retro (8-bit chiptune), cheerful (bouncy plucks and glockenspiel), sad (minor piano and strings), tutorial (light electric piano, unobtrusive), news (urgent pulses, timpani and brass), piano (solo piano), electronic (pumping synths and arpeggio) or techno (four-on-the-floor and a squelchy synth line).",
@@ -1530,23 +1530,37 @@
           ]
         },
         {
+          "description": "Your own audio file, added in the editor: \"file:\" and the name the editor gave it. The file stays in that browser; the editor's video, Reels, Story and HTML exports carry its sound, and elsewhere the document is silent. Use only music you have the rights to.",
+          "type": "string",
+          "pattern": "^file:[A-Za-z0-9 ._-]{1,64}$"
+        },
+        {
           "type": "object",
           "required": [
             "track"
           ],
           "properties": {
             "track": {
-              "description": "slow (calm pads and bells), retro (8-bit chiptune), cheerful (bouncy plucks and glockenspiel), sad (minor piano and strings), tutorial (light electric piano, unobtrusive), news (urgent pulses, timpani and brass), piano (solo piano), electronic (pumping synths and arpeggio) or techno (four-on-the-floor and a squelchy synth line).",
-              "enum": [
-                "slow",
-                "retro",
-                "cheerful",
-                "sad",
-                "tutorial",
-                "news",
-                "piano",
-                "electronic",
-                "techno"
+              "anyOf": [
+                {
+                  "description": "slow (calm pads and bells), retro (8-bit chiptune), cheerful (bouncy plucks and glockenspiel), sad (minor piano and strings), tutorial (light electric piano, unobtrusive), news (urgent pulses, timpani and brass), piano (solo piano), electronic (pumping synths and arpeggio) or techno (four-on-the-floor and a squelchy synth line).",
+                  "enum": [
+                    "slow",
+                    "retro",
+                    "cheerful",
+                    "sad",
+                    "tutorial",
+                    "news",
+                    "piano",
+                    "electronic",
+                    "techno"
+                  ]
+                },
+                {
+                  "description": "Your own audio file, added in the editor: \"file:\" and the name the editor gave it. The file stays in that browser; the editor's video, Reels, Story and HTML exports carry its sound, and elsewhere the document is silent. Use only music you have the rights to.",
+                  "type": "string",
+                  "pattern": "^file:[A-Za-z0-9 ._-]{1,64}$"
+                }
               ]
             },
             "volume": {

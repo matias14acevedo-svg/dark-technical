@@ -164,6 +164,33 @@ img, svg { display: block; }
   color: var(--text) !important;
 }
 .nav__cta:hover { border-color: var(--accent); color: var(--accent) !important; }
+/* Narrow screens: the links fold behind a menu button (gallery/nav.js). */
+.nav-toggle {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: 10px/1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.nav-toggle:hover, .nav-toggle[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+.nav-toggle__bars {
+  width: 14px;
+  height: 10px;
+  background:
+    linear-gradient(currentColor 0 0) top / 100% 1.5px no-repeat,
+    linear-gradient(currentColor 0 0) center / 100% 1.5px no-repeat,
+    linear-gradient(currentColor 0 0) bottom / 100% 1.5px no-repeat;
+}
+.nav-toggle[aria-expanded="true"] .nav-toggle__bars {
+  background: linear-gradient(currentColor 0 0) center / 100% 1.5px no-repeat;
+}
 
 /* --------------------------------------------------------------- shared */
 .eyebrow {
@@ -398,7 +425,7 @@ img, svg { display: block; }
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
-.hero__caption b { color: var(--accent); font-weight: 400; }
+.hero__caption b { color: var(--accent); font-weight: 400; white-space: nowrap; }
 
 /* --------------------------------------------------------------- pillars */
 .pillar-grid {
@@ -462,6 +489,7 @@ img, svg { display: block; }
   padding: 18px 20px;
   border-bottom: 1px solid var(--line-subtle);
 }
+.card__head { flex-wrap: wrap; row-gap: 6px; }
 .card__head h3 { margin: 0; font: 600 16px/1.2 var(--sans); }
 .card__head span { color: var(--muted); font: 9px/1 var(--mono); letter-spacing: 0.12em; }
 .card__body { flex: 1; display: flex; align-items: center; justify-content: center; padding: 12px; background: #0d0f10; }
@@ -478,6 +506,8 @@ img, svg { display: block; }
   letter-spacing: 0.08em;
   border-top: 1px solid var(--line-subtle);
 }
+.card__foot { flex-wrap: wrap; row-gap: 8px; }
+.card__foot a, .card__replay { white-space: nowrap; }
 .card__foot a { color: var(--text); }
 .card__foot a:hover { color: var(--accent); }
 .card__actions { display: inline-flex; align-items: center; gap: 18px; }
@@ -911,9 +941,38 @@ img, svg { display: block; }
 }
 
 /* -------------------------------------------------------------- responsive */
-/* The navigation has ten links: tighten it before it reaches the edge. */
-@media (max-width: 1200px) {
-  .nav { gap: clamp(12px, 1.6vw, 20px); }
+/* The navigation has eleven links: below 1320 px they no longer fit beside
+   the logo, so they fold behind the menu button. */
+@media (max-width: 1320px) {
+  .topbar__inner { min-height: 64px; }
+  .nav-toggle { display: inline-flex; }
+  .nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 6px;
+    max-height: calc(100vh - 64px);
+    overflow: auto;
+    padding: 14px var(--gutter) 20px;
+    border-bottom: 1px solid var(--line-subtle);
+    background: rgba(16, 18, 20, 0.97);
+    font-size: 11px;
+  }
+  .nav-open .nav { display: grid; }
+  .nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--line-subtle);
+    border-radius: 10px;
+    color: var(--text);
+  }
+  .nav a[aria-current="page"] { border-color: var(--accent); }
+  .nav__cta { grid-column: 1 / -1; justify-content: center; border-radius: 10px; }
 }
 @media (max-width: 1080px) {
   .hero__grid { grid-template-columns: 1fr; }
@@ -928,10 +987,13 @@ img, svg { display: block; }
   .icon-strip { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
-  .nav { gap: 12px; }
-  .nav a:not(.nav__cta) { display: none; }
+  .brand__logo { height: 26px; }
   .hero h1 { font-size: clamp(26px, 9.4vw, 52px); }
-  .hero__stats { grid-template-columns: 1fr; }
+  .hero__actions .btn { flex: 1 1 auto; justify-content: center; }
+  .hero__stats { margin-top: 32px; }
+  .stat { padding: 14px 12px; }
+  .stat strong { font-size: 24px; }
+  .card__head, .card__foot { padding-left: 16px; padding-right: 16px; }
   .showcase-grid { display: block; }
   .card { margin-bottom: 14px; }
   .specimen { grid-template-columns: 1fr; }
@@ -945,6 +1007,12 @@ img, svg { display: block; }
   .section-head { display: block; }
   .section-head p { margin-top: 14px; }
   .footer__meta { text-align: left; }
+}
+/* Phones: one pillar per row, so their text keeps a readable measure. */
+@media (max-width: 560px) {
+  .pillar-grid { grid-template-columns: 1fr; }
+  .pillar { min-height: 0; }
+  .pillar h3 { margin-top: 26px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

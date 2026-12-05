@@ -10,7 +10,7 @@ import { runtime } from "../interactive/runtime.js";
 import { soundEngine } from "../interactive/sound.js";
 import { soundTimeline } from "./sound.js";
 import { musicEngine } from "../interactive/music.js";
-import { musicOptions } from "./music.js";
+import { FILE_MUSIC_GAIN, isAudioDataUri, isFileTrack, musicOptions } from "./music.js";
 import { isPaged, mergePages } from "./pages.js";
 import { pageColors } from "../svg/theme.js";
 import { brandMark } from "../svg/brand.js";
@@ -299,11 +299,17 @@ function button(action, label, name, { extra = "" } = {}) {
 /**
  * Render a specification as a standalone interactive HTML document.
  * `fontFace` takes data-URI `@font-face` rules, as `renderDiagram` does.
+ * `musicSource` is the data URI of the user's own audio file when the
+ * document's music is "file:Name" (the editor passes it); without it that
+ * music stays out of the page.
  */
-export function renderInteractive(spec = {}, { fontFace = "" } = {}) {
+export function renderInteractive(spec = {}, { fontFace = "", musicSource = "" } = {}) {
   // A document with pages is presented sheet by sheet on one canvas; the
   // JSON export still gives back the document as written.
   const data = isPaged(spec) ? { ...interactiveData(mergePages(spec, { buildSequence }).spec), spec } : interactiveData(spec);
+  if (data.music && isFileTrack(data.music.track)) {
+    data.music = isAudioDataUri(musicSource) ? { ...data.music, src: musicSource, gain: FILE_MUSIC_GAIN } : null;
+  }
   const L = data.labels;
   const diagram = renderDiagram(spec, { fontFace, interactive: true });
   const json = JSON.stringify(data).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
@@ -330,7 +336,7 @@ export function renderInteractive(spec = {}, { fontFace = "" } = {}) {
     audible ? button("sound", L.soundOff, "waveform", { extra: ' aria-pressed="false"' }) : "",
     button("export", L.exportLabel, "download", { extra: ' aria-expanded="false"' }),
     button("help", L.help, "keyboard", { extra: ' aria-expanded="false"' }),
-    `<button class="dti-btn dti-btn--text dti-btn--accent" type="button" data-act="present">${icon("monitor")}<span>${escapeXml(L.present)}</span></button>`,
+    `<button class="dti-btn dti-btn--text dti-btn--accent dti-present" type="button" data-act="present" aria-label="${escapeXml(L.present)}" title="${escapeXml(L.present)}">${icon("monitor")}<span>${escapeXml(L.present)}</span></button>`,
     `</nav></header>`,
     `<main class="dti-stage" aria-label="${title}">${diagram}</main>`,
     `<div class="dti-tip dti-card" role="tooltip" hidden></div>`,
@@ -353,12 +359,12 @@ export function renderInteractive(spec = {}, { fontFace = "" } = {}) {
     `<div class="dti-live dti-sr" aria-live="polite"></div>`,
     `<script type="application/json" id="dti-data">${json}</script>`,
     data.sound ? `<script>window.GSSound=(${soundEngine.toString()})();</script>` : "",
-    data.music ? `<script>window.GSMusic=(${musicEngine.toString()})();</script>` : "",
+    data.music && !data.music.src ? `<script>window.GSMusic=(${musicEngine.toString()})();</script>` : "",
     `<script>(${runtime.toString()})();</script>`,
   ].join("");
 
   // A custom palette dresses the whole page: bars, panels, menus and the stage.
   const colors = pageColors(spec.theme);
   const stage = colors ? `:root{color-scheme:${colors.scheme};--c:${colors.canvas};--s:${colors.surface};--r:${colors.raised};--ls:${colors.subtle};--l:${colors.line};--lst:${colors.lineStrong};--t:${colors.text};--m:${colors.muted};--a:${colors.accent};--a2:${colors.accentSecondary};--hover:${colors.hover};--bar:${colors.bar};--veil:${colors.veil};--grid:${colors.grid};--shadow:${colors.shadow}}.dti-stage{background:${colors.canvas}}` : "";
-  return `<!doctype html><html lang="${escapeXml(data.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="${colors ? colors.scheme : "dark"}"><meta name="generator" content="GreenSystems ${VERSION}"><title>${title}</title>${data.description ? `<meta name="description" content="${escapeXml(data.description)}">` : ""}<style>${interactiveStyles}${motionStyles.replace(/\s+/g, " ").trim()}${stage}</style></head><body>${body}</body></html>`;
+  return `<!doctype html><html lang="${escapeXml(data.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="${colors ? colors.scheme : "dark"}"><meta name="generator" content="GreenSystems ${VERSION}"><title>${title}</title>${data.description ? `<meta name="description" content="${escapeXml(data.description)}">` : ""}<style>${interactiveStyles}${motionStyles.replace(/\s+/g, " ").trim()}${stage}</style></head><body>${body}</body></html>`;
 }

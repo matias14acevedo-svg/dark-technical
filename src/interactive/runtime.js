@@ -522,7 +522,24 @@ export function runtime() {
     if (data.sound && window.GSSound) sound.playing = window.GSSound.play(data.sound, { volume: data.sound.volume });
   }
   function startMusic() {
-    if (sound.music || !data.music || !window.GSMusic) return;
+    if (sound.music || !data.music) return;
+    if (data.music.src) {
+      // The user's own song, embedded in the page: it loops, fading in.
+      const song = new Audio(data.music.src);
+      const level = Math.min(1, data.music.volume * (data.music.gain || 1));
+      let step = 0;
+      song.loop = true;
+      song.volume = 0;
+      const fade = window.setInterval(() => {
+        step += 1;
+        song.volume = Math.min(level, (level * step) / 12);
+        if (step >= 12) window.clearInterval(fade);
+      }, 50);
+      song.play().catch(() => {});
+      sound.music = { stop() { window.clearInterval(fade); song.pause(); } };
+      return;
+    }
+    if (!window.GSMusic) return;
     sound.music = window.GSMusic.play(data.music.track, { volume: data.music.volume });
   }
   function stopMusic() {
@@ -532,7 +549,7 @@ export function runtime() {
   // On: the animation starts again with its sounds. Off: silence at once.
   function setSound(on) {
     const motionSound = data.sound && window.GSSound && window.GSSound.available;
-    const music = data.music && window.GSMusic && window.GSMusic.available;
+    const music = data.music && (data.music.src || (window.GSMusic && window.GSMusic.available));
     if (!motionSound && !music) return toast(L.failed);
     sound.on = on;
     $$("[data-act=sound]").forEach((button) => {
@@ -886,6 +903,8 @@ export function runtime() {
   svg.removeAttribute("width");
   svg.removeAttribute("height");
   if (!slides.length) $$("[data-act=present]").forEach((button) => { button.hidden = true; });
+  // Where the browser has no full screen for a page (an iPhone), no button for it.
+  if (!doc.fullscreenEnabled || !doc.documentElement.requestFullscreen) $$("[data-act=fullscreen]").forEach((button) => { button.hidden = true; });
   let resizeTimer = 0;
   window.addEventListener("resize", () => {
     window.clearTimeout(resizeTimer);

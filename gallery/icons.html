@@ -18,9 +18,11 @@
       <a class="brand" href="index.html" aria-label="GreenSystems home">
         <img class="brand__logo" src="../assets/brand/logo.svg" width="167" height="30" alt="GreenSystems">
       </a>
-      <nav class="nav" aria-label="Primary">
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav"><span class="nav-toggle__bars" aria-hidden="true"></span>Menu</button>
+      <nav class="nav" id="primary-nav" aria-label="Primary">
         <a href="index.html">Overview</a>
         <a href="icons.html" aria-current="page">Icons</a>
+        <a href="illustrations.html">Illustrations</a>
         <a href="../editor/index.html">Editor</a>
         <a href="index.html#charts">Charts</a>
         <a href="index.html#connectors">Connectors</a>
@@ -113,6 +115,7 @@ iconSvg(<span class="s">"database"</span>, { color: <span class="s">"#F3F5F5"</s
   </footer>
 
   <div class="toast" role="status" aria-live="polite"></div>
+  <script src="nav.js" defer></script>
   <script type="module" src="app.js"></script>
 </body>
 </html>

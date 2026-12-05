@@ -27,6 +27,8 @@ Any specification works. A diagram without hover text still gets names, types, c
 
 `#node=<id>` and `#slide=<n>` in the address open the page on a node or a slide.
 
+On a phone (760 px or less) the title takes the first row of the bar and the tools an even row under it that always fits; on a touch screen the zoom buttons and the keyboard help hide (two fingers zoom), Present keeps only its icon, menus, search and the details panel open as sheets from the bottom, and the bar and the presentation keep clear of the notch and the home bar. Where the browser has no full screen for a page (an iPhone), the full-screen button hides.
+
 ## Fields
 
 All optional, and ignored by the static outputs.

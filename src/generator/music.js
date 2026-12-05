@@ -1,6 +1,10 @@
 // Background music: the list of tracks and the document's choice. The music
 // itself is composed in code with Web Audio (src/interactive/music.js): no
 // audio files, no recordings, nothing to license. Off by default.
+//
+// A document can also name a track the user added from their own audio file,
+// "file:Name". The file stays in the editor's browser; only the editor's
+// exports carry its sound (see isFileTrack).
 import { clamp, toNumber } from "../svg/utils.js";
 
 /** The tracks, in the order the editor lists them. `bpm` is the tempo. */
@@ -18,6 +22,21 @@ export const musicTracks = [
 export const musicIds = musicTracks.map((track) => track.id);
 export const DEFAULT_MUSIC_VOLUME = 0.4;
 
+/** "file:Name": a track from the user's own audio file. Letters, digits, spaces, dots, dashes, underscores. */
+export const FILE_TRACK_PATTERN = "^file:[A-Za-z0-9 ._-]{1,64}$";
+const fileTrack = new RegExp(FILE_TRACK_PATTERN);
+export const isFileTrack = (track) => typeof track === "string" && fileTrack.test(track);
+/** The name in "file:Name", or null. */
+export const fileTrackName = (track) => (isFileTrack(track) ? track.slice(5) : null);
+/**
+ * A recorded song is louder than the tracks made in code: at the same volume
+ * setting it plays at half the level, so 0.4 sits as far under the motion
+ * sounds as a built-in track does.
+ */
+export const FILE_MUSIC_GAIN = 0.5;
+/** A data URI of an audio file, as the editor embeds it. */
+export const isAudioDataUri = (value) => typeof value === "string" && /^data:audio\/[\w.+-]+;base64,[A-Za-z0-9+/]+=*$/.test(value);
+
 /**
  * The document's background music as `{ track, volume }`, or null when it has
  * none. `"music": "piano"` or `"music": { "track": "piano", "volume": 0.4 }`
@@ -34,6 +53,6 @@ export function musicOptions(spec) {
 export function musicSettings(spec) {
   const value = spec && spec.music;
   const object = value && typeof value === "object" && !Array.isArray(value) ? value : { track: value };
-  if (!musicIds.includes(object.track)) return null;
+  if (!musicIds.includes(object.track) && !isFileTrack(object.track)) return null;
   return { track: object.track, volume: clamp(toNumber(object.volume, DEFAULT_MUSIC_VOLUME), 0, 1) };
 }

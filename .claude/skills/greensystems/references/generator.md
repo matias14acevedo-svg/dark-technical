@@ -413,6 +413,7 @@ Typing is the `tick` of letters typed one by one and of terminal lines. Styles m
 - The tracks are levelled to the same loudness; it fades in, and fades out at the end of a video or of Play.
 - It plays in the editor's Play, in the video, Reels and Story exports (mixed with the motion sounds into the audio track), and in the interactive page and presentation after the reader turns sound on (button or `S`), looping across slides. SVG, PNG, GIF and PDF are silent.
 - `music` is a document field: in a document with `pages` it lives at the top level, and every sheet's video has it.
+- **Your own music**: `"music": "file:Name"` (or `{ "track": "file:Name", "volume": 0.4 }`) names an audio file the user uploaded in the editor (MP3, M4A, AAC, WAV, OGG, Opus, FLAC or WebM, up to 40 MB). The file stays in that browser (IndexedDB), never on a server; the editor's Play, video, Reels, Story, HTML export and Preview carry its sound, looped with a fade in and out, at half the level of a built-in track for the same volume. The CLI and other browsers have no file, so there the document is silent. Use only music you have the rights to.
 
 ## Groups
 

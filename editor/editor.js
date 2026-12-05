@@ -9,7 +9,7 @@ import { renderInteractive, slugify } from "../src/generator/interactive.js";
 import { DEFAULT_STYLE, DEFAULT_VOLUME, soundOptions, soundSample, soundSettings, soundStyleIds, soundTimeline, styleTypes } from "../src/generator/sound.js";
 import { soundEngine } from "../src/interactive/sound.js";
 import { musicEngine } from "../src/interactive/music.js";
-import { DEFAULT_MUSIC_VOLUME, musicIds, musicOptions, musicSettings } from "../src/generator/music.js";
+import { DEFAULT_MUSIC_VOLUME, FILE_MUSIC_GAIN, fileTrackName, isFileTrack, musicIds, musicOptions, musicSettings } from "../src/generator/music.js";
 import {
   validateSpec, nodeTypes, edgePorts, chartKinds, iconVariants, textFontNames, textColorIds, textWeights,
   textAligns, textValigns, textMotionUnits, textEffectIds,
@@ -393,6 +393,18 @@ const sounds = soundEngine();
 // Background music (off by default; the document's "music" picks a track),
 // composed in code too: it plays under Play, fading out at the end.
 const tunes = musicEngine();
+/**
+ * Plays the document's music `choice` ({ track, volume }): a built-in track
+ * from the engine, or the user's own file (see "Music added from a file").
+ * Takes the engine's options (length, context, destination, at) and returns { stop }.
+ */
+function playTune(choice, options = {}) {
+  if (!choice) return { stop() {} };
+  if (isFileTrack(choice.track)) return playFileTune(fileTrackName(choice.track), { volume: choice.volume, ...options });
+  return tunes.play(choice.track, { volume: choice.volume, ...options });
+}
+/** The name shown for a track: the list's word, or the file's name. */
+const trackLabel = (track) => fileTrackName(track) || t(`music.${track}`);
 function stopTune() {
   if (play.tune) play.tune.stop();
   play.tune = null;
@@ -409,7 +421,7 @@ function play() {
   const timeline = soundTimeline(spec);
   play.sound = timeline ? sounds.play(timeline, { volume: timeline.volume }) : null;
   const tune = musicOptions(spec);
-  if (tune) play.tune = tunes.play(tune.track, { volume: tune.volume, length: length + 0.8 });
+  if (tune) play.tune = playTune(tune, { length: length + 0.8 });
   window.clearTimeout(play.timer);
   play.timer = window.setTimeout(() => {
     ui.playing = false;
@@ -422,9 +434,11 @@ function listenMusic() {
   if (play.tune) return stopTune();
   const choice = musicSettings(docNow());
   if (!choice) return toast(t("toast.noMusic"));
-  play.tune = tunes.play(choice.track, { volume: choice.volume || DEFAULT_MUSIC_VOLUME, length: 12 });
+  const name = fileTrackName(choice.track);
+  if (name && !fileTunes.has(name)) return toast(t("toast.musicMissing", { name }));
+  play.tune = playTune({ track: choice.track, volume: choice.volume || DEFAULT_MUSIC_VOLUME }, { length: 12 });
   stopTune.timer = window.setTimeout(() => { play.tune = null; }, 12500);
-  toast(t("toast.music", { track: t(`music.${choice.track}`) }));
+  toast(t("toast.music", { track: trackLabel(choice.track) }));
 }
 /** Every kind of sound once, in the document's style: to choose one by ear. */
 function listen() {
@@ -767,11 +781,11 @@ function inspectorModel() {
       [t("f.presentationAnimate"), "presentationAnimate", presentation.animate !== false, { type: "checkbox" }],
       [t("f.videoDuration"), "videoDuration", spec.videoDuration ?? "", { type: "number", min: 0, step: 1, placeholder: t("f.videoAuto", { s: Math.round(Math.min(60, Math.max(3, motionLength(spec) + 1.2))) }) }],
       [t("f.sound"), "sound", Boolean(soundOptions(spec)), { type: "checkbox" }],
-      [t("f.soundStyle"), "soundStyle", soundSettings(spec).style, { type: "select", half: true, options: soundStyleIds.map((id) => [id, t(`snd.${id}`) + (styleTypes(id) ? "" : t("snd.noTyping"))]) }],
-      [t("f.soundVolume"), "soundVolume", Math.round(soundVolumeOf(spec) * 100), { type: "number", half: true, min: 0, max: 100, step: 10 }],
+      [t("f.soundStyle"), "soundStyle", soundSettings(spec).style, { type: "select", options: soundStyleIds.map((id) => [id, t(`snd.${id}`) + (styleTypes(id) ? "" : t("snd.noTyping"))]) }],
+      [t("f.soundVolume"), "soundVolume", Math.round(soundVolumeOf(spec) * 100), { type: "number", min: 0, max: 100, step: 10 }],
       [t("f.soundTyping"), "soundTyping", soundSettings(spec).typing, { type: "checkbox" }],
-      [t("f.music"), "music", musicSettings(spec) ? musicSettings(spec).track : "", { type: "select", half: true, options: [["", t("music.none")], ...musicIds.map((id) => [id, t(`music.${id}`)])] }],
-      [t("f.musicVolume"), "musicVolume", Math.round((musicSettings(spec) ? musicSettings(spec).volume : DEFAULT_MUSIC_VOLUME) * 100), { type: "number", half: true, min: 0, max: 100, step: 10 }],
+      [t("f.music"), "music", musicSettings(spec) ? musicSettings(spec).track : "", { type: "select", options: musicChoices(spec) }],
+      [t("f.musicVolume"), "musicVolume", Math.round((musicSettings(spec) ? musicSettings(spec).volume : DEFAULT_MUSIC_VOLUME) * 100), { type: "number", min: 0, max: 100, step: 10 }],
       ["rule"],
       ["custom", "palette"],
     ],
@@ -994,19 +1008,28 @@ function applyExtracted(colours) {
 const ADD_FONT = "__add-font__";
 const REMOVE_FONT = "__remove-font__";
 const fileFonts = new Map(); // family → { bytes, format, face }
+// Version 2 adds the "music" store (songs added from a file) beside "fonts".
 const fontDb = () => new Promise((resolve, reject) => {
-  const request = window.indexedDB.open("greensystems-editor", 1);
-  request.onupgradeneeded = () => request.result.createObjectStore("fonts", { keyPath: "family" });
-  request.onsuccess = () => resolve(request.result);
+  const request = window.indexedDB.open("greensystems-editor", 2);
+  request.onupgradeneeded = () => {
+    const db = request.result;
+    if (!db.objectStoreNames.contains("fonts")) db.createObjectStore("fonts", { keyPath: "family" });
+    if (!db.objectStoreNames.contains("music")) db.createObjectStore("music", { keyPath: "name" });
+  };
+  request.onsuccess = () => {
+    // Another tab opening a newer version must not wait for this one.
+    request.result.onversionchange = () => request.result.close();
+    resolve(request.result);
+  };
   request.onerror = () => reject(request.error);
 });
-async function fontStore(mode, run) {
+async function fontStore(mode, run, name = "fonts") {
   const db = await fontDb();
   return new Promise((resolve, reject) => {
-    const tx = db.transaction("fonts", mode);
-    const request = run(tx.objectStore("fonts"));
-    tx.oncomplete = () => resolve(request && request.result);
-    tx.onerror = () => reject(tx.error);
+    const tx = db.transaction(name, mode);
+    const request = run(tx.objectStore(name));
+    tx.oncomplete = () => { db.close(); resolve(request && request.result); };
+    tx.onerror = () => { db.close(); reject(tx.error); };
   });
 }
 /** Family name from the name table of a TrueType or OpenType file; null for other formats. */
@@ -1111,6 +1134,138 @@ const base64Of = (bytes) => {
   return window.btoa(binary);
 };
 
+// ── Music added from a file ───────────────────────────────────────────────
+// An .mp3, .m4a, .wav, .ogg, .opus, .flac or .webm the user adds as background
+// music. Like an added typeface it is kept in this browser (IndexedDB) and
+// never uploaded; the document names it "file:Name". Play, the video, Reels,
+// Story, the HTML export and the preview carry its sound. The user is
+// reminded to use only music they have the rights to.
+const ADD_MUSIC = "__add-music__";
+const REMOVE_MUSIC = "__remove-music__";
+const MUSIC_MAX_BYTES = 40 * 1024 * 1024;
+const MUSIC_TYPES = { mp3: "audio/mpeg", m4a: "audio/mp4", aac: "audio/aac", wav: "audio/wav", ogg: "audio/ogg", oga: "audio/ogg", opus: "audio/ogg", flac: "audio/flac", webm: "audio/webm" };
+const fileTunes = new Map(); // name → { bytes, type, buffer }
+let tuneContext = null;
+/** The page's own audio context for songs from a file (made on first use, after a click). */
+function liveContext() {
+  if (!tuneContext) tuneContext = new (window.AudioContext || window.webkitAudioContext)();
+  if (tuneContext.state === "suspended") tuneContext.resume();
+  return tuneContext;
+}
+/** Decoded once; an AudioBuffer plays in any context, live or offline. */
+const decodeTune = (bytes) => new OfflineAudioContext(2, 1, 48000).decodeAudioData(bytes.slice(0));
+/** A song from a file, looped to `length` seconds with a fade in and a fade out; { stop }. */
+function playFileTune(name, { volume = DEFAULT_MUSIC_VOLUME, length = Infinity, context, destination, at } = {}) {
+  const entry = fileTunes.get(name);
+  const level = Math.min(1, volume * FILE_MUSIC_GAIN);
+  if (!entry || !entry.buffer || level <= 0) return { stop() {} };
+  const audio = context || liveContext();
+  const start = at ?? audio.currentTime + 0.03;
+  const source = audio.createBufferSource();
+  source.buffer = entry.buffer;
+  source.loop = true;
+  const gain = audio.createGain();
+  const fadeIn = 0.6;
+  const fadeOut = Number.isFinite(length) ? Math.min(1.5, length / 4) : 0;
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.linearRampToValueAtTime(level, start + fadeIn);
+  source.connect(gain).connect(destination || audio.destination);
+  source.start(start);
+  if (Number.isFinite(length)) {
+    gain.gain.setValueAtTime(level, Math.max(start + fadeIn, start + length - fadeOut));
+    gain.gain.linearRampToValueAtTime(0.0001, start + length);
+    source.stop(start + length + 0.05);
+  }
+  return {
+    stop() {
+      try {
+        const now = audio.currentTime;
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setTargetAtTime(0, now, 0.08);
+        source.stop(now + 0.5);
+      } catch (error) { /* already stopped */ }
+    },
+  };
+}
+async function registerFileTune(record) {
+  const buffer = await decodeTune(record.bytes);
+  fileTunes.set(record.name, { bytes: record.bytes, type: record.type, buffer });
+}
+async function loadFileTunes() {
+  try {
+    const records = (await fontStore("readonly", (store) => store.getAll(), "music")) || [];
+    for (const record of records) {
+      try { await registerFileTune(record); } catch (error) { /* a damaged file is skipped */ }
+    }
+    if (records.length) renderAll();
+  } catch (error) { /* no IndexedDB (private mode): added songs last until the page closes */ }
+}
+const musicInput = el("input");
+musicInput.type = "file";
+musicInput.accept = ".mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.webm,audio/*";
+musicInput.hidden = true;
+document.body.append(musicInput);
+function pickMusic() {
+  musicInput.value = "";
+  musicInput.click();
+}
+/** The document's music set to `track`, keeping its volume. */
+function setMusic(track) {
+  const next = clone(docNow());
+  const current = musicSettings(next);
+  const volume = current ? current.volume : DEFAULT_MUSIC_VOLUME;
+  if (!track) delete next.music;
+  else next.music = Math.abs(volume - DEFAULT_MUSIC_VOLUME) > 0.001 ? { track, volume } : track;
+  commitDoc(next);
+}
+musicInput.addEventListener("change", async () => {
+  const file = musicInput.files && musicInput.files[0];
+  if (!file) return;
+  const extension = (/\.([a-z0-9]+)$/i.exec(file.name) || [])[1];
+  const type = /^audio\//.test(file.type) ? file.type : MUSIC_TYPES[(extension || "").toLowerCase()];
+  try {
+    if (!type || file.size > MUSIC_MAX_BYTES) throw new Error("type");
+    const bytes = await file.arrayBuffer();
+    const name = safeFamily(file.name.replace(/\.[^.]+$/, "")) || "Music";
+    const record = { name, file: file.name, type, bytes };
+    await registerFileTune(record);
+    try { await fontStore("readwrite", (store) => store.put(record), "music"); } catch (error) { /* kept for this visit only */ }
+    stopTune();
+    setMusic(`file:${name}`);
+    toast(t("toast.musicAdded", { name }));
+    window.setTimeout(listenMusic, 0);
+  } catch (error) {
+    toast(t("toast.musicBad"));
+  }
+});
+async function removeFileTune(name) {
+  if (!name) return;
+  stopTune();
+  fileTunes.delete(name);
+  try { await fontStore("readwrite", (store) => store.delete(name), "music"); } catch (error) { /* nothing stored */ }
+  const current = musicSettings(docNow());
+  if (current && current.track === `file:${name}`) setMusic("");
+  else renderAll();
+  toast(t("toast.musicRemoved", { name }));
+}
+/** The music menu: none, the nine tracks, the songs added in this browser, and add or remove. */
+function musicChoices(spec) {
+  const list = [["", t("music.none")], ...musicIds.map((id) => [id, t(`music.${id}`)])];
+  for (const name of [...fileTunes.keys()].sort((a, b) => a.localeCompare(b))) list.push([`file:${name}`, t("music.file", { name })]);
+  const current = musicSettings(spec);
+  const name = current && fileTrackName(current.track);
+  if (name && !fileTunes.has(name)) list.push([current.track, t("music.missing", { name })]);
+  list.push([ADD_MUSIC, t("music.add")]);
+  if (name && fileTunes.has(name)) list.push([REMOVE_MUSIC, t("music.remove", { name })]);
+  return list;
+}
+/** The data URI of the document's own song, for the HTML export and the preview; "" without one. */
+function musicSourceOf(spec) {
+  const tune = musicOptions(spec);
+  const entry = tune && fileTunes.get(fileTrackName(tune.track));
+  return entry ? `data:${entry.type};base64,${base64Of(new Uint8Array(entry.bytes))}` : "";
+}
+
 // ── Images: upload, drop, paste ───────────────────────────────────────────
 const IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp", "image/svg+xml"];
 const imageInput = el("input");
@@ -1194,8 +1349,8 @@ imageInput.addEventListener("change", () => {
 
 function renderInspector() {
   const model = inspectorModel();
-  // A select whose options change (the typeface menu after adding a file) rebuilds the panel.
-  const signature = `${getLang()}:${model.scope}:${model.id}:${model.fields.map((field) => `${field[1] || "-"}${field[3] && field[3].options && field[1] === "font" ? `#${field[3].options.map((option) => option[0]).join("|")}` : ""}`).join(",")}`;
+  // A select whose options change (the typeface or music menu after adding a file) rebuilds the panel.
+  const signature = `${getLang()}:${model.scope}:${model.id}:${model.fields.map((field) => `${field[1] || "-"}${field[3] && field[3].options && (field[1] === "font" || field[1] === "music") ? `#${field[3].options.map((option) => option[0]).join("|")}` : ""}`).join(",")}`;
   if (inspector.dataset.signature === signature) {
     // Same subject: refresh the values without rebuilding, so focus survives.
     for (const [, key, value, opts = {}] of model.fields) {
@@ -1394,6 +1549,13 @@ inspector.addEventListener("change", (event) => {
       if (pattern === "solid") delete next.background;
       else if (custom !== undefined && sized.size !== plain.size) next.background = { pattern, size: sized.size };
       else next.background = pattern;
+    } else if (key === "music" && value === ADD_MUSIC) {
+      const current = musicSettings(spec);
+      input.value = current ? current.track : "";
+      return pickMusic();
+    } else if (key === "music" && value === REMOVE_MUSIC) {
+      const current = musicSettings(spec);
+      return removeFileTune(current && fileTrackName(current.track));
     } else if (key === "music" || key === "musicVolume") {
       const current = musicSettings(next);
       const track = key === "music" ? value : current ? current.track : "";
@@ -1963,7 +2125,7 @@ function soundVolumeOf(spec) {
   return value && typeof value === "object" && value.volume !== undefined ? clamp(number(value.volume, DEFAULT_VOLUME), 0, 1) : DEFAULT_VOLUME;
 }
 /** An audio context whose output is a track of `stream`, for the video file. */
-function soundTrack(stream) {
+async function soundTrack(stream) {
   const Context = window.AudioContext || window.webkitAudioContext;
   if (!Context) return null;
   const context = new Context();
@@ -1971,15 +2133,25 @@ function soundTrack(stream) {
     context.close().catch(() => {});
     return null;
   }
-  context.resume().catch(() => {});
+  await context.resume().catch(() => {});
   const destination = context.createMediaStreamDestination();
+  // A silent tone keeps the audio track sending samples from the first
+  // moment, so the recorder starts at once and the sound stays in sync.
+  const hush = context.createGain();
+  hush.gain.value = 0;
+  const tone = context.createOscillator();
+  tone.connect(hush).connect(destination);
+  tone.start();
   for (const track of destination.stream.getAudioTracks()) stream.addTrack(track);
   return { context, destination };
 }
 async function videoBlob(spec, format, progress = () => {}, { inset = null, maxSeconds = 120 } = {}) {
   // Frame by frame first: every frame exact and a real MP4, whatever the
   // machine's speed. The browser's recorder (real time) is the fallback.
-  const encoded = await encodedVideo(spec, format, { inset, maxSeconds, progress }).catch(() => null);
+  const encoded = await encodedVideo(spec, format, { inset, maxSeconds, progress }).catch((error) => {
+    console.warn("GreenSystems: frame-by-frame video failed, recording in real time instead.", error);
+    return null;
+  });
   if (encoded) return { blob: encoded, extension: "mp4" };
   // With sound on, the motion sounds go into the file as its audio track
   // (when the browser can record one; otherwise the video stays silent).
@@ -1993,26 +2165,29 @@ async function videoBlob(spec, format, progress = () => {}, { inset = null, maxS
   const { canvas, drawAt } = sheet;
   const seconds = Math.min(maxSeconds, sheet.seconds);
   const stream = canvas.captureStream(VIDEO_FPS);
-  const audio = sounded ? soundTrack(stream) : null;
+  const audio = sounded ? await soundTrack(stream) : null;
   const recorder = new MediaRecorder(stream, { mimeType: type[0], videoBitsPerSecond: VIDEO_BITRATE });
   const chunks = [];
   recorder.ondataavailable = (event) => { if (event.data && event.data.size) chunks.push(event.data); };
   const stopped = new Promise((resolve) => { recorder.onstop = resolve; });
   try {
     await drawAt(0);
-    const started = new Promise((resolve) => { recorder.onstart = resolve; });
+    let started = false;
+    recorder.onstart = () => { started = true; };
     recorder.start();
-    await started;
     // The recorder needs a moment before its first frames stick: hold the
-    // opening frame briefly so the animation never starts cut.
+    // opening frame briefly so the animation never starts cut. With an audio
+    // track the browser may announce the start late (or only when it stops)
+    // while it records all the same: hold the opening frame up to 2 s for
+    // it, then go on, and never wait on it without drawing.
     const lead = performance.now();
-    while (performance.now() - lead < VIDEO_LEAD * 1000) {
+    while (performance.now() - lead < VIDEO_LEAD * 1000 || (!started && performance.now() - lead < 2000)) {
       await drawAt(0);
       await wait(1000 / VIDEO_FPS);
     }
     const start = performance.now();
     if (audio && timeline) sounds.play(timeline, { volume: timeline.volume, context: audio.context, destination: audio.destination, at: audio.context.currentTime });
-    if (audio && tune) tunes.play(tune.track, { volume: tune.volume, context: audio.context, destination: audio.destination, at: audio.context.currentTime, length: seconds });
+    if (audio && tune) playTune(tune, { context: audio.context, destination: audio.destination, at: audio.context.currentTime, length: seconds });
     let second = -1;
     // Each frame shows the moment the recording has reached, so the video
     // keeps its real timing even when a slow machine draws fewer frames.
@@ -2078,7 +2253,7 @@ async function aacEncoderConfig() {
 function renderedSound(timeline, tune, seconds) {
   const offline = new OfflineAudioContext(2, Math.max(1, Math.ceil(seconds * AUDIO_RATE)), AUDIO_RATE);
   if (timeline) sounds.play(timeline, { volume: timeline.volume, context: offline, destination: offline.destination, at: 0, ahead: Infinity });
-  if (tune) tunes.play(tune.track, { volume: tune.volume, context: offline, destination: offline.destination, at: 0, length: seconds, ahead: Infinity });
+  if (tune) playTune(tune, { context: offline, destination: offline.destination, at: 0, length: seconds, ahead: Infinity });
   return offline.startRendering();
 }
 
@@ -2191,7 +2366,7 @@ async function socialVideo(id) {
     const { blob, extension } = await videoBlob(spec, social.format, (n, total) => toast(t("toast.videoRecord", { n, total })), social);
     const name = fileName(spec, null, extension).replace(/\.(\w+)$/, `-${social.id}.$1`);
     download(name, blob);
-    toast(t(extension === "mp4" ? "toast.videoDone" : "toast.socialWebm", { name }));
+    toast(t(extension !== "mp4" ? "toast.socialWebm" : soundTimeline(spec) || musicOptions(spec) ? "toast.videoDone" : "toast.videoSilent", { name }));
   } catch (error) {
     toast(t("toast.videoBad"));
   } finally {
@@ -2291,7 +2466,7 @@ const exporters = {
       const { blob, extension } = await videoBlob(spec, ui.format, (n, total) => toast(t("toast.videoRecord", { n, total })));
       const name = fileName(spec, ui.format, extension);
       download(name, blob);
-      toast(t("toast.videoDone", { name }));
+      toast(t(soundTimeline(spec) || musicOptions(spec) ? "toast.videoDone" : "toast.videoSilent", { name }));
     } catch (error) {
       toast(t("toast.videoBad"));
     } finally {
@@ -2332,13 +2507,13 @@ const exporters = {
   async html() {
     if (!guard()) return;
     const spec = docNow();
-    download(`${slugify(spec.title)}.html`, renderInteractive(spec, { fontFace: await fontCss(renderDiagram(spec)) }), "text/html");
+    download(`${slugify(spec.title)}.html`, renderInteractive(spec, { fontFace: await fontCss(renderDiagram(spec)), musicSource: musicSourceOf(spec) }), "text/html");
   },
 };
 async function preview() {
   if (!guard()) return;
   const spec = docNow();
-  const page = renderInteractive(spec, { fontFace: await fontCss(renderDiagram(spec)) });
+  const page = renderInteractive(spec, { fontFace: await fontCss(renderDiagram(spec)), musicSource: musicSourceOf(spec) });
   const url = URL.createObjectURL(new Blob([page], { type: "text/html" }));
   if (!window.open(url, "_blank")) toast(t("toast.popup"));
   window.setTimeout(() => URL.revokeObjectURL(url), 60000);
@@ -2491,6 +2666,45 @@ const actions = {
   redo() {
     history.redo();
     commitDoc(docNow());
+  },
+  /** The tools the bar is too narrow to show, and the language, in a menu. */
+  more: (button) => openMenu(button, (target) => {
+    const hidden = (act) => {
+      const tool = $(`.ed-tools [data-act="${act}"]`);
+      return tool && !tool.getClientRects().length;
+    };
+    const tools = [
+      ["zoom-in", "+", t("tool.zoomIn")],
+      ["zoom-out", "−", t("tool.zoomOut")],
+      ["snap", ui.snap ? "ON" : "OFF", t("tool.snap")],
+      ["tidy", "TREE", t("tool.tidy")],
+      ["image", "IMG", t("tool.image")],
+    ];
+    for (const [act, mark, label] of tools) {
+      if (!hidden(act)) continue;
+      const row = item(mark, label, { act: "more-item", run: act });
+      if (act === "snap") row.setAttribute("aria-pressed", String(ui.snap));
+      target.append(row);
+    }
+    if (!$(".ed-tools .ed-lang").getClientRects().length) {
+      target.append(el("p", "ed-menu__label", t("bar.language")));
+      const row = el("div", "ed-lang");
+      for (const [code, short, long] of languages) {
+        const chip = el("button", "ed-lang__btn", short);
+        chip.type = "button";
+        Object.assign(chip.dataset, { act: "more-item", run: "lang", lang: code });
+        chip.title = long;
+        chip.setAttribute("aria-label", long);
+        chip.setAttribute("aria-pressed", String(code === getLang()));
+        row.append(chip);
+      }
+      target.append(row);
+    }
+  }),
+  "more-item"(button) {
+    closeMenu();
+    if (button.dataset.run === "lang") return setLanguage(button.dataset.lang);
+    actions[button.dataset.run](button);
   },
   "zoom-in": () => zoomAt(1.25),
   "zoom-out": () => zoomAt(0.8),
@@ -3105,4 +3319,5 @@ if (window.ResizeObserver) new ResizeObserver(keepZoom).observe(host);
 else window.addEventListener("resize", keepZoom);
 if (!load() && !freshStart) openExample(EXAMPLES[0]);
 loadFileFonts();
+loadFileTunes();
 document.documentElement.setAttribute("data-editor", "ready");

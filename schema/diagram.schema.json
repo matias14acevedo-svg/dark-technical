@@ -28,6 +28,9 @@
       "type": "number",
       "exclusiveMinimum": 0
     },
+    "background": {
+      "$ref": "#/$defs/background"
+    },
     "fonts": {
       "$ref": "#/$defs/fonts"
     },
@@ -123,6 +126,43 @@
             "start": {
               "type": "number",
               "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "background": {
+      "description": "The sheet's background: solid (the palette's canvas colour, default), none (transparent: SVG and PNG keep it see-through; video, GIF and PDF fill the canvas colour), dots, grid, or coordinates (the grid with its axes numbered in sheet units). The object form sets the spacing in px (8 to 200; dots 24, grid 16 by default).",
+      "oneOf": [
+        {
+          "enum": [
+            "solid",
+            "none",
+            "dots",
+            "grid",
+            "coordinates"
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "pattern"
+          ],
+          "properties": {
+            "pattern": {
+              "enum": [
+                "solid",
+                "none",
+                "dots",
+                "grid",
+                "coordinates"
+              ]
+            },
+            "size": {
+              "type": "number",
+              "minimum": 8,
+              "maximum": 200
             }
           },
           "additionalProperties": false
@@ -329,7 +369,7 @@
           "type": "boolean"
         },
         "textScale": {
-          "description": "Size of the text inside a chart, table, roster, key-value table, window or terminal, as a factor of its own sizes (1 = as designed, 1.5 = half again larger).",
+          "description": "Size of the text inside a card (rect, with its icon), chart, table, roster, key-value table, window or terminal, as a factor of its own sizes (1 = as designed, 1.5 = half again larger).",
           "type": "number",
           "minimum": 0.5,
           "maximum": 4
@@ -1431,6 +1471,25 @@
               "type": "number",
               "minimum": 0,
               "maximum": 1
+            },
+            "style": {
+              "description": "The character of the sounds: technical (clean blips, the default), serious (low, muted), corporate (soft marimba and chimes), cheerful (bubbly, climbing notes), minimal (quiet taps), calm (airy notes and pads), cinematic (impacts and risers), elegant (bells, soft piano), retro (8-bit blips) or futuristic (chirps and laser glides). minimal, calm, cinematic and elegant have no typing sound unless typing is true.",
+              "enum": [
+                "technical",
+                "serious",
+                "corporate",
+                "cheerful",
+                "minimal",
+                "calm",
+                "cinematic",
+                "elegant",
+                "retro",
+                "futuristic"
+              ]
+            },
+            "typing": {
+              "description": "The typing sound of letters typed one by one and terminal lines: false keeps them silent, true plays them in any style. Defaults to the style's choice.",
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -1593,6 +1652,9 @@
         "height": {
           "type": "number",
           "exclusiveMinimum": 0
+        },
+        "background": {
+          "$ref": "#/$defs/background"
         },
         "motion": {
           "$ref": "#/$defs/motion"

@@ -752,7 +752,11 @@ export function runtime() {
         if (!state.dragged && Math.hypot(dx, dy) < 5) return;
         if (!state.dragged) {
           state.dragged = true;
-          stage.setPointerCapture(event.pointerId);
+          try {
+            stage.setPointerCapture(event.pointerId);
+          } catch (error) {
+            // The pointer already ended: panning works without capture.
+          }
           stage.classList.add("is-panning");
           setHover(null);
         }

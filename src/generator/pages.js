@@ -15,7 +15,7 @@ import { toNumber } from "../svg/utils.js";
 /** Fields shared by every sheet; they live on the document, never on a sheet. */
 export const documentKeys = ["title", "description", "lang", "fonts", "theme", "presentation", "sound"];
 /** Fields that belong to one sheet. */
-export const pageKeys = ["name", "width", "height", "motion", "videoDuration", "nodes", "edges", "groups", "annotations", "legend", "slides"];
+export const pageKeys = ["name", "width", "height", "background", "motion", "videoDuration", "nodes", "edges", "groups", "annotations", "legend", "slides"];
 
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const clone = (value) => JSON.parse(JSON.stringify(value));
@@ -107,7 +107,7 @@ export function mergePages(doc, { buildSequence = null } = {}) {
   let y = MARGIN + LABEL;
   specs.forEach((spec, index) => {
     const { w, h } = sizes[index];
-    sheets.push({ index, name: pageName(doc, index), x: Math.round((width - w) / 2), y, width: w, height: h });
+    sheets.push({ index, name: pageName(doc, index), x: Math.round((width - w) / 2), y, width: w, height: h, background: spec.background });
     y += h + GAP + LABEL;
   });
   const height = y - GAP - LABEL + MARGIN;

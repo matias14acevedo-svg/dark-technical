@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { MAX_CUES, soundKindIds, soundOptions, soundTimeline } from "../src/generator/sound.js";
+import { MAX_CUES, soundKindIds, soundOptions, soundSample, soundStyleIds, soundStyles, soundTimeline, styleTypes } from "../src/generator/sound.js";
 import { soundEngine } from "../src/interactive/sound.js";
 import { buildSequence } from "../src/generator/render.js";
 import { renderInteractive, interactiveData } from "../src/generator/interactive.js";
@@ -18,9 +18,12 @@ test("sound is off by default and the document turns it on", () => {
   assert.equal(soundOptions({}), null);
   assert.equal(soundOptions({ sound: false }), null);
   assert.equal(soundOptions({ sound: { enabled: false, volume: 0.4 } }), null);
-  assert.deepEqual(soundOptions({ sound: true }), { volume: 0.7 });
-  assert.deepEqual(soundOptions({ sound: { volume: 0.4 } }), { volume: 0.4 });
-  assert.deepEqual(soundOptions({ sound: { volume: 3 } }), { volume: 1 });
+  assert.deepEqual(soundOptions({ sound: true }), { volume: 0.7, style: "technical", typing: true });
+  assert.deepEqual(soundOptions({ sound: { volume: 0.4 } }), { volume: 0.4, style: "technical", typing: true });
+  assert.deepEqual(soundOptions({ sound: { volume: 3 } }), { volume: 1, style: "technical", typing: true });
+  assert.deepEqual(soundOptions({ sound: { style: "cheerful" } }), { volume: 0.7, style: "cheerful", typing: true });
+  assert.deepEqual(soundOptions({ sound: { style: "calm" } }), { volume: 0.7, style: "calm", typing: false });
+  assert.deepEqual(soundOptions({ sound: { style: "calm", typing: true } }), { volume: 0.7, style: "calm", typing: true });
   assert.equal(soundTimeline({ ...base, nodes: [{ id: "a", label: "A", animate: "reveal" }] }), null);
 });
 
@@ -106,6 +109,12 @@ test("the sound settings validate and live on the document", () => {
   assert.equal(validateSpec({ ...base, nodes, sound: { volume: 0.5, enabled: true } }).ok, true);
   assert.equal(validateSpec({ ...base, nodes, sound: { volume: 2 } }).ok, false);
   assert.equal(validateSpec({ ...base, nodes, sound: { loud: true } }).ok, false);
+  for (const style of soundStyleIds) assert.equal(validateSpec({ ...base, nodes, sound: { style } }).ok, true, style);
+  assert.equal(validateSpec({ ...base, nodes, sound: { style: "elegant", typing: true } }).ok, true);
+  assert.equal(validateSpec({ ...base, nodes, sound: { typing: "no" } }).ok, false);
+  assert.equal(schema.$defs.sound.oneOf[1].properties.typing.type, "boolean");
+  assert.equal(validateSpec({ ...base, nodes, sound: { style: "loud" } }).ok, false);
+  assert.deepEqual(schema.$defs.sound.oneOf[1].properties.style.enum, soundStyleIds);
   assert.equal(validateSpec({ ...base, nodes, sound: "on" }).ok, false);
   assert.equal(validateSpec({ ...base, nodes: [{ id: "a", label: "A", sound: "no" }] }).ok, false);
   assert.ok(documentKeys.includes("sound"));
@@ -170,4 +179,68 @@ test("the engine plays every kind of sound and stays self-contained", () => {
   } finally {
     delete globalThis.window;
   }
+});
+
+test("ten sound styles, each with a voice for every kind", () => {
+  assert.deepEqual(soundStyleIds, ["technical", "serious", "corporate", "cheerful", "minimal", "calm", "cinematic", "elegant", "retro", "futuristic"]);
+  for (const style of soundStyles) assert.ok(style.meaning && style.usage && typeof style.typing === "boolean", style.id);
+  assert.deepEqual(soundStyles.filter((style) => !style.typing).map((style) => style.id), ["minimal", "calm", "cinematic", "elegant"], "some styles do not type");
+  const nodes = [{ id: "a", label: "A", animate: "reveal" }];
+  assert.equal(soundTimeline({ ...base, nodes, sound: true }).style, "technical");
+  assert.equal(soundTimeline({ ...base, nodes, sound: { style: "serious" } }).style, "serious");
+  assert.equal(soundTimeline({ ...base, nodes, sound: { style: "nope" } }).style, "technical", "an unknown style falls back");
+  const page = renderInteractive({ ...base, nodes, sound: { style: "corporate" } });
+  assert.match(page, /"style":"corporate"/, "the interactive page carries the style");
+  // The sample plays every kind once, in order, without overlapping.
+  const sample = soundSample("cheerful", 0.5);
+  assert.deepEqual(sample.cues.map((cue) => cue.k), soundKindIds);
+  assert.equal(sample.style, "cheerful");
+  assert.equal(sample.volume, 0.5);
+  for (let i = 1; i < sample.cues.length; i += 1) {
+    const before = sample.cues[i - 1];
+    assert.ok(sample.cues[i].t >= before.t + (before.d || 0), `${before.k} ends before ${sample.cues[i].k}`);
+  }
+  assert.equal(soundSample("nope").style, "technical");
+
+  const { Context, log } = fakeAudio();
+  globalThis.window = { AudioContext: Context };
+  try {
+    const engine = soundEngine();
+    assert.deepEqual(engine.styles, soundStyleIds, "the engine plays the same styles");
+    for (const style of soundStyleIds) {
+      assert.deepEqual([...engine.voices(style)].sort(), [...soundKindIds].sort(), `${style}: a voice for every kind`);
+      // Every kind within the first second (the engine schedules 1.5 s ahead).
+      const quick = { style, cues: soundKindIds.map((k, index) => ({ k, t: index * 0.05, d: 0.4 })) };
+      const before = log.started;
+      engine.play(quick, { volume: 0.5 }).stop();
+      assert.ok(log.started - before >= soundKindIds.length, `${style}: every cue sounds (${log.started - before})`);
+      // The style option wins over the timeline's own.
+      const other = log.started;
+      engine.play({ ...quick, style: "technical" }, { style, volume: 0.5 }).stop();
+      assert.ok(log.started - other >= soundKindIds.length);
+    }
+  } finally {
+    delete globalThis.window;
+  }
+});
+
+test("styles without typing leave letters and terminal lines silent, and typing can be set either way", () => {
+  const text = { id: "t", type: "text", label: "Hola mundo", textMotion: { by: "letter", effect: "type", step: 0.05 }, x: 20, y: 20, width: 600, height: 60 };
+  const nodes = [text, { id: "a", label: "A", x: 20, y: 200, animate: "reveal", delay: 1 }];
+  const ticks = (sound) => soundTimeline({ ...base, nodes, sound }).cues.filter((cue) => cue.k === "tick").length;
+  assert.ok(ticks({ style: "corporate" }) > 0, "corporate types");
+  for (const style of soundStyleIds) {
+    assert.equal(ticks({ style }) > 0, styleTypes(style), style);
+    assert.ok(ticks({ style, typing: true }) > 0, `${style} with typing`);
+    assert.equal(ticks({ style, typing: false }), 0, `${style} without typing`);
+    // The other sounds stay.
+    assert.ok(soundTimeline({ ...base, nodes, sound: { style, typing: false } }).cues.some((cue) => cue.k === "pop"), style);
+  }
+  assert.equal(soundTimeline({ ...base, nodes, sound: { style: "calm" } }).typing, false);
+  assert.ok(!soundSample("calm").cues.some((cue) => cue.k === "tick"), "the sample of a style without typing has no ticks");
+  assert.ok(soundSample("calm", 0.7, true).cues.some((cue) => cue.k === "tick"));
+  // Terminal lines too.
+  const terminal = JSON.parse(fs.readFileSync("examples/terminal-windows.json", "utf8"));
+  assert.ok(soundTimeline({ ...terminal, sound: true }).cues.some((cue) => cue.k === "tick"));
+  assert.ok(!soundTimeline({ ...terminal, sound: { style: "cinematic" } }).cues.some((cue) => cue.k === "tick"));
 });

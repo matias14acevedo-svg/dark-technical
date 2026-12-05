@@ -331,7 +331,7 @@ A document can hold several independent sheets, each with its own canvas, size, 
 | Level | Fields |
 |---|---|
 | Document | `title`, `description`, `lang`, `fonts`, `presentation`, `sound`, `pages` |
-| Sheet | `name`, `width`, `height`, `motion`, `videoDuration`, `nodes`, `edges`, `groups`, `annotations`, `legend`, `slides` |
+| Sheet | `name`, `width`, `height`, `background`, `motion`, `videoDuration`, `nodes`, `edges`, `groups`, `annotations`, `legend`, `slides` |
 
 - `videoDuration` (1 to 120 s) fixes how long the editor's video and GIF export of that sheet last; without it the length follows the animations (3 to 60 s).
 - Use `pages` or top-level `nodes`, never both. A shared field on a sheet, or a sheet field on the document, is a validation error. Errors carry the sheet: `pages[1].nodes[0].label: is required`.
@@ -341,9 +341,40 @@ A document can hold several independent sheets, each with its own canvas, size, 
 - `npm run generate -- doc.json --svg` writes one file per sheet (`dist/doc.p1.svg`, `doc.p2.svg`…); `--sheet 2` writes only that sheet; `--format` applies to each.
 - `--interactive` presents the sheets in order. A sheet without slides gets one slide that frames it; a sheet's own slides keep their focus and zoom within that sheet. `examples/sheets-deck.json` has three sheets.
 
+## Sheet background
+
+`background` on a sheet (or a one-sheet specification) sets what is behind the drawing:
+
+| Value | Background |
+|---|---|
+| `"solid"` (default) | The palette's canvas colour. |
+| `"none"` | Transparent: SVG and PNG stay see-through, to place over other designs. Video, GIF and PDF have no transparency and fill the canvas colour. |
+| `"dots"` | A dot every 24 px. |
+| `"grid"` | Fine lines every 16 px and a stronger line every five. |
+| `"coordinates"` | The grid with its axes drawn and every fifth line numbered along the top and left edges, in sheet units (the same `x` and `y` the nodes use). |
+
+`{ "pattern": "dots", "size": 40 }` sets the spacing (8 to 200 px). Patterns use the palette's line colours, so they follow a custom `theme`. Inside an export `format` the pattern covers the sheet and the margins keep the canvas colour. In a document with `pages` each sheet has its own background.
+
 ## Motion sounds
 
 `"sound": true` on the document (or `"sound": { "volume": 0.5 }`, 0 to 1, default 0.7) adds short sounds, made in code with Web Audio (no audio files), when things appear. Off by default. `"enabled": false` keeps the volume and mutes.
+
+`"style"` gives the sounds a character; the moments stay the same: `{ "style": "cheerful", "volume": 0.6 }`.
+
+| `style` | Sounds like | Typing | Fits |
+|---|---|---|---|
+| `technical` (default) | Clean synthesized blips and sweeps | yes | Systems, networks, terminals, technical diagrams |
+| `serious` | Low, muted thuds, a dark air and a deep bell | yes | Reports, incidents, security, formal announcements |
+| `corporate` | Soft marimba notes and light chimes | yes | Company presentations, processes, onboarding |
+| `cheerful` | Bubbly pops, notes that climb, a glockenspiel | yes | Celebrations, launches, training, social posts |
+| `minimal` | Short, quiet sine taps, barely there | no | Clean layouts, dashboards, long presentations |
+| `calm` | Slow, airy notes and warm pads | no | Wellbeing, health, guides, reassuring messages |
+| `cinematic` | Impacts, risers and low booms, like a trailer | no | Openings, reveals, big launches |
+| `elegant` | Bells and soft piano-like notes | no | Institutional messages, awards, invitations |
+| `retro` | Square-wave blips like an old 8-bit console | yes | Games, nostalgia, playful technical posts |
+| `futuristic` | Chirps, laser glides and warbling drones | yes | Innovation, AI, data, science fiction |
+
+Typing is the `tick` of letters typed one by one and of terminal lines. Styles marked "no" leave it silent; `"typing": false` silences it in any style and `"typing": true` brings it back in any style: `{ "style": "elegant", "typing": true }`.
 
 | What appears | Sound |
 |---|---|

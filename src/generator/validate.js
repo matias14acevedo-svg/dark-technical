@@ -1,7 +1,7 @@
 // Dependency-free validation for JSON diagram specifications.
 // The JSON Schema in schema/diagram.schema.json mirrors these rules for editors;
 // this module is the runtime check used by the CLI and tests.
-import { arrowheadShapes, connectorMotions, nodeMotions } from "../svg/components.js";
+import { arrowheadShapes, backgroundPatternIds, connectorMotions, nodeMotions } from "../svg/components.js";
 import { documentKeys, pageKeys, pageSpec } from "./pages.js";
 import { getIcon } from "../svg/icons.js";
 import { fontIds, fontRoles } from "../svg/fonts.js";
@@ -13,6 +13,7 @@ import { formatIds } from "./formats.js";
 import { hexPattern, themeKeys, themeModes } from "../svg/theme.js";
 import { imageSourcePattern } from "../svg/utils.js";
 import { illustrationNames } from "../svg/illustrations.js";
+import { soundStyleIds } from "./sound.js";
 
 export const nodeTypes = [
   "rect", "decision", "event", "database", "hexagon", "service", "person", "metric", "entity",
@@ -303,6 +304,14 @@ function validateSheet(spec) {
   checkOptionalNumber(spec.width, "width", errors, { min: 1 });
   checkOptionalNumber(spec.height, "height", errors, { min: 1 });
   checkOptionalNumber(spec.videoDuration, "videoDuration", errors, { min: 1, max: 120 });
+  if (spec.background !== undefined) {
+    const pattern = isObject(spec.background) ? spec.background.pattern : spec.background;
+    if (!backgroundPatternIds.includes(pattern)) fail(errors, "background", `must be one of ${backgroundPatternIds.join(", ")}, or { pattern, size }`);
+    if (isObject(spec.background)) {
+      checkOptionalNumber(spec.background.size, "background.size", errors, { min: 8, max: 200 });
+      for (const key of Object.keys(spec.background)) if (!["pattern", "size"].includes(key)) fail(errors, `background.${key}`, "unknown setting; use pattern or size");
+    }
+  }
   if (spec.fonts !== undefined && spec.fonts !== null) {
     if (!isObject(spec.fonts)) {
       fail(errors, "fonts", "must be an object");
@@ -549,7 +558,9 @@ function validateSheet(spec) {
     } else {
       checkOptionalBoolean(spec.sound.enabled, "sound.enabled", errors);
       checkOptionalNumber(spec.sound.volume, "sound.volume", errors, { min: 0, max: 1 });
-      for (const key of Object.keys(spec.sound)) if (!["enabled", "volume"].includes(key)) fail(errors, `sound.${key}`, "unknown setting; use enabled or volume");
+      if (spec.sound.style !== undefined && !soundStyleIds.includes(spec.sound.style)) fail(errors, "sound.style", `must be one of: ${soundStyleIds.join(", ")}`);
+      checkOptionalBoolean(spec.sound.typing, "sound.typing", errors);
+      for (const key of Object.keys(spec.sound)) if (!["enabled", "volume", "style", "typing"].includes(key)) fail(errors, `sound.${key}`, "unknown setting; use enabled, volume, style or typing");
     }
   }
 

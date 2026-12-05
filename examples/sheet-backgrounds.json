@@ -1,0 +1,521 @@
+{
+  "$schema": "../schema/diagram.schema.json",
+  "title": "Sheet backgrounds",
+  "description": "The five sheet backgrounds, one per sheet: solid (default), transparent, dots, grid and coordinates.",
+  "pages": [
+    {
+      "name": "Solid",
+      "width": 1280,
+      "height": 720,
+      "nodes": [
+        {
+          "id": "eyebrow",
+          "type": "text",
+          "label": "background: \"solid\"",
+          "x": 96,
+          "y": 96,
+          "width": 700,
+          "height": 28,
+          "size": 16,
+          "font": "mono",
+          "color": "accent",
+          "weight": 500,
+          "animate": "reveal"
+        },
+        {
+          "id": "title",
+          "type": "text",
+          "label": "Solid",
+          "x": 96,
+          "y": 136,
+          "width": 900,
+          "height": 80,
+          "size": 64,
+          "font": "display",
+          "weight": 700,
+          "animate": "reveal",
+          "delay": 0.2
+        },
+        {
+          "id": "note",
+          "type": "text",
+          "label": "The palette's canvas colour. The default: nothing to set.",
+          "x": 96,
+          "y": 236,
+          "width": 900,
+          "height": 72,
+          "size": 22,
+          "color": "lineStrong",
+          "lineHeight": 1.45,
+          "animate": "reveal",
+          "delay": 0.4
+        },
+        {
+          "id": "spec",
+          "label": "Specification",
+          "subtitle": "JSON",
+          "icon": "file",
+          "x": 96,
+          "y": 400,
+          "width": 300,
+          "height": 104,
+          "animate": "reveal",
+          "delay": 0.8
+        },
+        {
+          "id": "render",
+          "label": "Renderer",
+          "subtitle": "SVG",
+          "icon": "layers",
+          "accent": true,
+          "x": 490,
+          "y": 400,
+          "width": 300,
+          "height": 104,
+          "animate": "reveal",
+          "delay": 1.1
+        },
+        {
+          "id": "out",
+          "label": "Sheet",
+          "subtitle": "1 of 5",
+          "icon": "image",
+          "x": 884,
+          "y": 400,
+          "width": 300,
+          "height": 104,
+          "animate": "reveal",
+          "delay": 1.4
+        }
+      ],
+      "edges": [
+        {
+          "from": "spec",
+          "to": "render",
+          "animate": "draw",
+          "delay": 1,
+          "duration": 0.5
+        },
+        {
+          "from": "render",
+          "to": "out",
+          "animate": "draw",
+          "delay": 1.3,
+          "duration": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Transparent",
+      "width": 1280,
+      "height": 720,
+      "background": "none",
+      "nodes": [
+        {
+          "id": "eyebrow",
+          "type": "text",
+          "label": "background: \"none\"",
+          "x": 96,
+          "y": 96,
+          "width": 700,
+          "height": 28,
+          "size": 16,
+          "font": "mono",
+          "color": "accent",
+          "weight": 500,
+          "animate": "reveal"
+        },
+        {
+          "id": "title",
+          "type": "text",
+          "label": "Transparent",
+          "x": 96,
+          "y": 136,
+          "width": 900,
+          "height": 80,
+          "size": 64,
+          "font": "display",
+          "weight": 700,
+          "animate": "reveal",
+          "delay": 0.2
+        },
+        {
+          "id": "note",
+          "type": "text",
+          "label": "No background: SVG and PNG stay see-through, to place on any slide or page. Video, GIF and PDF fill the canvas colour.",
+          "x": 96,
+          "y": 236,
+          "width": 900,
+          "height": 72,
+          "size": 22,
+          "color": "lineStrong",
+          "lineHeight": 1.45,
+          "animate": "reveal",
+          "delay": 0.4
+        },
+        {
+          "id": "spec",
+          "label": "Specification",
+          "subtitle": "JSON",
+          "icon": "file",
+          "x": 96,
+          "y": 400,
+          "width": 300,
+          "height": 104,
+          "animate": "reveal",
+          "delay": 0.8
+        },
+        {
+          "id": "render",
+          "label": "Renderer",
+          "subtitle": "SVG",
+          "icon": "layers",
+          "accent": true,
+          "x": 490,
+          "y": 400,
+          "width": 300,
+          "height": 104,
+          "animate": "reveal",
+          "delay": 1.1
+        },
+        {
+          "id": "out",
+          "label": "Sheet",
+          "subtitle": "2 of 5",
+          "icon": "image",
+          "x": 884,
+          "y": 400,
+          "width": 300,
+          "height": 104,
+          "animate": "reveal",
+          "delay": 1.4
+        }
+      ],
+      "edges": [
+        {
+          "from": "spec",
+          "to": "render",
+          "animate": "draw",
+          "delay": 1,
+          "duration": 0.5
+        },
+        {
+          "from": "render",
+          "to": "out",
+          "animate": "draw",
+          "delay": 1.3,
+          "duration": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Dots",
+      "width": 1280,
+      "height": 720,
+      "background": "dots",
+      "nodes": [
+        {
+          "id": "eyebrow",
+          "type": "text",
+          "label": "background: \"dots\"",
+          "x": 96,
+          "y": 96,
+          "width": 700,
+          "height": 28,
+          "size": 16,
+          "font": "mono",
+          "color": "accent",
+          "weight": 500,
+          "animate": "reveal"
+        },
+        {
+          "id": "title",
+          "type": "text",
+          "label": "Dots",
+          "x": 96,
+          "y": 136,
+          "width": 900,
+          "height": 80,
+          "size": 64,
+          "font": "display",
+          "weight": 700,
+          "animate": "reveal",
+          "delay": 0.2
+        },
+        {
+          "id": "note",
+          "type": "text",
+          "label": "A dot every 24 px. { \"pattern\": \"dots\", \"size\": 32 } spreads them.",
+          "x": 96,
+          "y": 236,
+          "width": 900,
+          "height": 72,
+          "size": 22,
+          "color": "lineStrong",
+          "lineHeight": 1.45,
+          "animate": "reveal",
+          "delay": 0.4
+        },
+        {
+          "id": "spec",
+          "label": "Specification",
+          "subtitle": "JSON",
+          "icon": "file",
+          "x": 96,
+          "y": 400,
+          "width": 300,
+          "height": 104,
+          "animate": "reveal",
+          "delay": 0.8
+        },
+        {
+          "id": "render",
+          "label": "Renderer",
+          "subtitle": "SVG",
+          "icon": "layers",
+          "accent": true,
+          "x": 490,
+          "y": 400,
+          "width": 300,
+          "height": 104,
+          "animate": "reveal",
+          "delay": 1.1
+        },
+        {
+          "id": "out",
+          "label": "Sheet",
+          "subtitle": "3 of 5",
+          "icon": "image",
+          "x": 884,
+          "y": 400,
+          "width": 300,
+          "height": 104,
+          "animate": "reveal",
+          "delay": 1.4
+        }
+      ],
+      "edges": [
+        {
+          "from": "spec",
+          "to": "render",
+          "animate": "draw",
+          "delay": 1,
+          "duration": 0.5
+        },
+        {
+          "from": "render",
+          "to": "out",
+          "animate": "draw",
+          "delay": 1.3,
+          "duration": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Grid",
+      "width": 1280,
+      "height": 720,
+      "background": "grid",
+      "nodes": [
+        {
+          "id": "eyebrow",
+          "type": "text",
+          "label": "background: \"grid\"",
+          "x": 96,
+          "y": 96,
+          "width": 700,
+          "height": 28,
+          "size": 16,
+          "font": "mono",
+          "color": "accent",
+          "weight": 500,
+          "animate": "reveal"
+        },
+        {
+          "id": "title",
+          "type": "text",
+          "label": "Grid",
+          "x": 96,
+          "y": 136,
+          "width": 900,
+          "height": 80,
+          "size": 64,
+          "font": "display",
+          "weight": 700,
+          "animate": "reveal",
+          "delay": 0.2
+        },
+        {
+          "id": "note",
+          "type": "text",
+          "label": "A line every 16 px, like graph paper.",
+          "x": 96,
+          "y": 236,
+          "width": 900,
+          "height": 72,
+          "size": 22,
+          "color": "lineStrong",
+          "lineHeight": 1.45,
+          "animate": "reveal",
+          "delay": 0.4
+        },
+        {
+          "id": "spec",
+          "label": "Specification",
+          "subtitle": "JSON",
+          "icon": "file",
+          "x": 96,
+          "y": 400,
+          "width": 300,
+          "height": 104,
+          "animate": "reveal",
+          "delay": 0.8
+        },
+        {
+          "id": "render",
+          "label": "Renderer",
+          "subtitle": "SVG",
+          "icon": "layers",
+          "accent": true,
+          "x": 490,
+          "y": 400,
+          "width": 300,
+          "height": 104,
+          "animate": "reveal",
+          "delay": 1.1
+        },
+        {
+          "id": "out",
+          "label": "Sheet",
+          "subtitle": "4 of 5",
+          "icon": "image",
+          "x": 884,
+          "y": 400,
+          "width": 300,
+          "height": 104,
+          "animate": "reveal",
+          "delay": 1.4
+        }
+      ],
+      "edges": [
+        {
+          "from": "spec",
+          "to": "render",
+          "animate": "draw",
+          "delay": 1,
+          "duration": 0.5
+        },
+        {
+          "from": "render",
+          "to": "out",
+          "animate": "draw",
+          "delay": 1.3,
+          "duration": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Coordinates",
+      "width": 1280,
+      "height": 720,
+      "background": "coordinates",
+      "nodes": [
+        {
+          "id": "eyebrow",
+          "type": "text",
+          "label": "background: \"coordinates\"",
+          "x": 96,
+          "y": 96,
+          "width": 700,
+          "height": 28,
+          "size": 16,
+          "font": "mono",
+          "color": "accent",
+          "weight": 500,
+          "animate": "reveal"
+        },
+        {
+          "id": "title",
+          "type": "text",
+          "label": "Coordinates",
+          "x": 96,
+          "y": 136,
+          "width": 900,
+          "height": 80,
+          "size": 64,
+          "font": "display",
+          "weight": 700,
+          "animate": "reveal",
+          "delay": 0.2
+        },
+        {
+          "id": "note",
+          "type": "text",
+          "label": "The grid with its axes numbered in sheet units, to place things by their x and y.",
+          "x": 96,
+          "y": 236,
+          "width": 900,
+          "height": 72,
+          "size": 22,
+          "color": "lineStrong",
+          "lineHeight": 1.45,
+          "animate": "reveal",
+          "delay": 0.4
+        },
+        {
+          "id": "spec",
+          "label": "Specification",
+          "subtitle": "JSON",
+          "icon": "file",
+          "x": 96,
+          "y": 400,
+          "width": 300,
+          "height": 104,
+          "animate": "reveal",
+          "delay": 0.8
+        },
+        {
+          "id": "render",
+          "label": "Renderer",
+          "subtitle": "SVG",
+          "icon": "layers",
+          "accent": true,
+          "x": 490,
+          "y": 400,
+          "width": 300,
+          "height": 104,
+          "animate": "reveal",
+          "delay": 1.1
+        },
+        {
+          "id": "out",
+          "label": "Sheet",
+          "subtitle": "5 of 5",
+          "icon": "image",
+          "x": 884,
+          "y": 400,
+          "width": 300,
+          "height": 104,
+          "animate": "reveal",
+          "delay": 1.4
+        }
+      ],
+      "edges": [
+        {
+          "from": "spec",
+          "to": "render",
+          "animate": "draw",
+          "delay": 1,
+          "duration": 0.5
+        },
+        {
+          "from": "render",
+          "to": "out",
+          "animate": "draw",
+          "delay": 1.3,
+          "duration": 0.5
+        }
+      ]
+    }
+  ]
+}

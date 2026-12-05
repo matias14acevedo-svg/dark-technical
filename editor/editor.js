@@ -6,7 +6,7 @@
 // selection, camera, the gesture in progress, and the interface language.
 import { renderDiagram, buildSequence } from "../src/generator/render.js";
 import { renderInteractive, slugify } from "../src/generator/interactive.js";
-import { DEFAULT_VOLUME, soundOptions, soundTimeline } from "../src/generator/sound.js";
+import { DEFAULT_STYLE, DEFAULT_VOLUME, soundOptions, soundSample, soundSettings, soundStyleIds, soundTimeline, styleTypes } from "../src/generator/sound.js";
 import { soundEngine } from "../src/interactive/sound.js";
 import {
   validateSpec, nodeTypes, edgePorts, chartKinds, iconVariants, textFontNames, textColorIds, textWeights,
@@ -18,7 +18,7 @@ import { createZip } from "../src/generator/zip.js";
 import { createGif, gifPalette } from "../src/generator/gif.js";
 import { createPdf, rgbFromRgba } from "../src/generator/pdf.js";
 import { iconInline, iconNames, iconCategories, findIcons } from "../src/svg/icons.js";
-import { arrowheadShapes, connectorMotions, connector, palette, svg as svgDocument, theme } from "../src/svg/components.js";
+import { arrowheadShapes, backgroundOf, backgroundPatternIds, connectorMotions, connector, palette, svg as svgDocument, theme } from "../src/svg/components.js";
 import { shapeCatalog, shapeDirections } from "../src/svg/shapes.js";
 import { geometryIds } from "../src/svg/geometry.js";
 import { illustrationCategories, illustrationNames, illustrationPorts, illustrationRegistry, illustrationsIn, illustrationsWithMotion } from "../src/svg/illustrations.js";
@@ -39,6 +39,9 @@ const TEMPLATES = ["maintenance", "new-system", "phishing", "outage"];
 const EXAMPLES = [
   "org-chart-interactive.json",
   "content-kit.json",
+  "skill-presentation.json",
+  "skill-presentation-en.json",
+  "sheet-backgrounds.json",
   "sheets-deck.json",
   "org-chart-advanced.json",
   "flowchart-shapes.json",
@@ -244,6 +247,18 @@ function revealSelection() {
 function setPanel(name) {
   document.body.dataset.panel = name;
   for (const button of $$(".ed-dock [data-panel]")) button.setAttribute("aria-pressed", String(button.dataset.panel === name));
+  // The arrow folds the open panel away and brings it back.
+  const open = name !== "canvas";
+  if (open) setPanel.last = name;
+  const fold = $(".ed-dock__fold");
+  if (fold) {
+    const key = open ? "dock.collapse" : "dock.expand";
+    fold.setAttribute("aria-expanded", String(open));
+    fold.dataset.i18nAria = key;
+    fold.dataset.i18nTitle = key;
+    fold.setAttribute("aria-label", t(key));
+    fold.title = t(key);
+  }
 }
 function frame(box, pad) {
   const size = stageSize();
@@ -256,7 +271,8 @@ function applyView(view) {
   const svg = stage.firstElementChild;
   if (svg) svg.setAttribute("viewBox", `${view.x.toFixed(2)} ${view.y.toFixed(2)} ${view.w.toFixed(2)} ${view.h.toFixed(2)}`);
   ui.k = scale();
-  $("[data-zoom]").textContent = `${Math.round(scale() * 100)}%`;
+  const zoom = $("[data-zoom]");
+  if (zoom) zoom.textContent = `${Math.round(scale() * 100)}%`;
   drawOverlay();
 }
 function fit() {
@@ -285,7 +301,8 @@ function renderCanvas() {
   const svg = stage.firstElementChild;
   svg.removeAttribute("width");
   svg.removeAttribute("height");
-  const page = svgEl("rect", { class: "ed-page", x: 0, y: 0, width: number(spec.width, 1100), height: number(spec.height, 680) });
+  // A transparent sheet shows as a dashed outline over the editor's own grid.
+  const page = svgEl("rect", { class: backgroundOf(spec.background).pattern === "none" ? "ed-page ed-page--clear" : "ed-page", x: 0, y: 0, width: number(spec.width, 1100), height: number(spec.height, 680) });
   const background = $(":scope > rect", svg);
   if (background) background.after(page);
   for (const edge of $$("[data-edge]", svg)) {
@@ -385,6 +402,14 @@ function play() {
     play.sound = null;
     renderCanvas();
   }, (length + 0.8) * 1000);
+}
+/** Every kind of sound once, in the document's style: to choose one by ear. */
+function listen() {
+  if (play.sound) play.sound.stop();
+  const { volume, style, typing } = soundSettings(docNow());
+  const sample = soundSample(style, volume || DEFAULT_VOLUME, typing);
+  play.sound = sounds.play(sample, { volume: sample.volume });
+  toast(t("toast.listen", { style: t(`snd.${style}`) }));
 }
 
 // ── Inspector ─────────────────────────────────────────────────────────────
@@ -517,7 +542,7 @@ function paletteHex(id) {
 /** Palette colours a neon connection can glow in (`neon`). */
 const NEON_COLORS = ["accent", "accentSecondary", "text", "lineStrong"];
 /** Node types whose text size can change (`textScale`). */
-const TEXT_SCALED = ["chart", "data-table", "matrix", "raci", "roster", "table", "window", "terminal"];
+const TEXT_SCALED = ["rect", "chart", "data-table", "matrix", "raci", "roster", "table", "window", "terminal"];
 function nodeFields(node) {
   const type = node.type || "rect";
   const typeOptions = nodeTypes.map((item) => [item, nameOf(item)]).sort((a, b) => a[1].localeCompare(b[1], getLang()));
@@ -708,6 +733,8 @@ function inspectorModel() {
       [t("f.width"), "width", width, { type: "number", half: true, min: 200 }],
       [t("f.height"), "height", height, { type: "number", half: true, min: 200 }],
       [t("f.lang"), "lang", spec.lang || "en", { type: "select", options: [["en", "English"], ["es", "Español"]] }],
+      [t("f.background"), "background", backgroundOf(spec.background).pattern, { type: "select", half: Boolean(backgroundOf(spec.background).size), options: backgroundPatternIds.map((id) => [id, t(`bg.${id}`)]) }],
+      ...(backgroundOf(spec.background).size ? [[t("f.backgroundSize"), "backgroundSize", backgroundOf(spec.background).size, { type: "number", half: true, min: 8, max: 200, step: 4 }]] : []),
       ["rule"],
       [t("f.build"), "motion", Boolean(spec.motion), { type: "checkbox" }],
       [t("f.progressive"), "progressive", Boolean(presentation.progressive), { type: "checkbox" }],
@@ -716,12 +743,15 @@ function inspectorModel() {
       [t("f.presentationAnimate"), "presentationAnimate", presentation.animate !== false, { type: "checkbox" }],
       [t("f.videoDuration"), "videoDuration", spec.videoDuration ?? "", { type: "number", min: 0, step: 1, placeholder: t("f.videoAuto", { s: Math.round(Math.min(60, Math.max(3, motionLength(spec) + 1.2))) }) }],
       [t("f.sound"), "sound", Boolean(soundOptions(spec)), { type: "checkbox" }],
-      [t("f.soundVolume"), "soundVolume", Math.round(soundVolumeOf(spec) * 100), { type: "number", min: 0, max: 100, step: 10 }],
+      [t("f.soundStyle"), "soundStyle", soundSettings(spec).style, { type: "select", half: true, options: soundStyleIds.map((id) => [id, t(`snd.${id}`) + (styleTypes(id) ? "" : t("snd.noTyping"))]) }],
+      [t("f.soundVolume"), "soundVolume", Math.round(soundVolumeOf(spec) * 100), { type: "number", half: true, min: 0, max: 100, step: 10 }],
+      [t("f.soundTyping"), "soundTyping", soundSettings(spec).typing, { type: "checkbox" }],
       ["rule"],
       ["custom", "palette"],
     ],
     actions: [
       ["play", "start", t("act.play")],
+      ["listen", "waveform", t("act.listen")],
       ["sheet-add", "plus", t("sheets.add")],
       ["sheet-duplicate", "copy", t("sheets.duplicate")],
       ...(paged ? [
@@ -1328,13 +1358,32 @@ inspector.addEventListener("change", (event) => {
     } else if (key === "videoDuration") {
       if (value >= 1) next.videoDuration = Math.min(120, Math.round(value));
       else delete next.videoDuration;
-    } else if (key === "sound" || key === "soundVolume") {
+    } else if (key === "background" || key === "backgroundSize") {
+      // A pattern with its own spacing keeps it; the default spacing stays implicit.
+      const pattern = key === "background" ? value : backgroundOf(next.background).pattern;
+      const custom = key === "backgroundSize" ? value : typeof next.background === "object" && next.background ? next.background.size : undefined;
+      const sized = backgroundOf({ pattern, size: custom });
+      const plain = backgroundOf(pattern);
+      if (pattern === "solid") delete next.background;
+      else if (custom !== undefined && sized.size !== plain.size) next.background = { pattern, size: sized.size };
+      else next.background = pattern;
+    } else if (key === "sound" || key === "soundVolume" || key === "soundStyle" || key === "soundTyping") {
       const on = key === "sound" ? value : Boolean(soundOptions(next));
       const volume = key === "soundVolume" ? clamp(value, 0, 100) / 100 : soundVolumeOf(next);
-      const custom = Math.abs(volume - DEFAULT_VOLUME) > 0.001;
-      if (on) next.sound = custom ? { volume } : true;
-      else if (custom) next.sound = { enabled: false, volume };
+      const style = key === "soundStyle" ? value : soundSettings(next).style;
+      // Typing follows the style; it is saved only when it differs from the style's own.
+      const typing = key === "soundTyping" ? value : key === "soundStyle" ? styleTypes(style) : soundSettings(next).typing;
+      const settings = {
+        ...(Math.abs(volume - DEFAULT_VOLUME) > 0.001 ? { volume } : {}),
+        ...(style !== DEFAULT_STYLE ? { style } : {}),
+        ...(typing !== styleTypes(style) ? { typing } : {}),
+      };
+      const custom = Object.keys(settings).length > 0;
+      // Choosing a style turns the sounds on: you hear it right away.
+      if (on || key === "soundStyle") next.sound = custom ? settings : true;
+      else if (custom) next.sound = { enabled: false, ...settings };
       else delete next.sound;
+      if (key === "soundStyle") window.setTimeout(listen, 0);
     } else if (key === "width" || key === "height") {
       next[key] = Math.max(200, value);
     } else if (key === "title") {
@@ -1853,6 +1902,7 @@ async function animatedSheet(spec, format, longSide, { read = false } = {}) {
   canvas.width = w;
   canvas.height = h;
   const context = canvas.getContext("2d", read ? { willReadFrequently: true } : undefined);
+  const clear = backgroundOf(spec.background).pattern === "none" ? `rgb(${backgroundRgb(spec).join(",")})` : null;
   /** Draws the sheet as it looks `time` seconds into its animations. */
   async function drawAt(time) {
     for (const [node, delays] of moving) {
@@ -1861,6 +1911,11 @@ async function animatedSheet(spec, format, longSide, { read = false } = {}) {
     }
     const image = await svgImage(new XMLSerializer().serializeToString(root));
     context.clearRect(0, 0, w, h);
+    // Video and GIF have no transparency: a see-through sheet gets its canvas colour.
+    if (clear) {
+      context.fillStyle = clear;
+      context.fillRect(0, 0, w, h);
+    }
     context.drawImage(image, 0, 0, w, h);
   }
   return { w, h, seconds, canvas, context, drawAt, dispose: () => holder.remove() };
@@ -2209,6 +2264,9 @@ const actions = {
   panel(button) {
     setPanel(button.dataset.panel);
   },
+  "panel-fold"() {
+    setPanel(document.body.dataset.panel !== "canvas" ? "canvas" : setPanel.last || "properties");
+  },
   image: () => pickImage("add"),
   "image-replace": () => pickImage("replace"),
   async "image-palette"() {
@@ -2232,6 +2290,7 @@ const actions = {
   "zoom-out": () => zoomAt(0.8),
   fit,
   play,
+  listen,
   snap() {
     ui.snap = !ui.snap;
     renderStatus();
@@ -2599,11 +2658,22 @@ function liftFinger(event) {
     ui.gesture = null;
   }
 }
+/**
+ * Keeps the pointer's moves on the canvas. A pointer that already ended (a
+ * very quick tap, a touch the browser cancelled) cannot be captured: ignore it.
+ */
+function capture(pointerId) {
+  try {
+    host.setPointerCapture(pointerId);
+  } catch (error) {
+    // Nothing to keep: the gesture still works without capture.
+  }
+}
 host.addEventListener("pointerdown", (event) => {
   if (event.pointerType === "touch") {
     fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (fingers.size === 2) {
-      host.setPointerCapture(event.pointerId);
+      capture(event.pointerId);
       return startPinch();
     }
     if (fingers.size > 2 || pinch) return;
@@ -2615,7 +2685,7 @@ host.addEventListener("pointerdown", (event) => {
   const handle = event.target.closest("[data-handle]");
   const nodeEl = event.target.closest("[data-node]");
   const edgeEl = event.target.closest("[data-edge]");
-  host.setPointerCapture(event.pointerId);
+  capture(event.pointerId);
   if (handle) {
     const id = [...ui.selection][0];
     ui.gesture = { kind: handle.dataset.handle, id, start: point, box: boxOf(nodeById(id)) };
@@ -2679,7 +2749,13 @@ function endGesture(event) {
   const gesture = ui.gesture;
   ui.gesture = null;
   host.classList.remove("is-panning");
-  if (host.hasPointerCapture(event.pointerId)) host.releasePointerCapture(event.pointerId);
+  if (host.hasPointerCapture(event.pointerId)) {
+    try {
+      host.releasePointerCapture(event.pointerId);
+    } catch (error) {
+      // Already released.
+    }
+  }
   if (!gesture) return;
   if (gesture.kind === "pan") {
     if (!gesture.moved && (ui.selection.size || ui.edge !== null)) {
@@ -2809,7 +2885,7 @@ let resizeTimer = 0;
 const keepZoom = () => {
   window.clearTimeout(resizeTimer);
   resizeTimer = window.setTimeout(() => {
-    if (!ui.view) return;
+    if (!ui.view || !host.isConnected) return;
     const k = ui.k || scale();
     const size = stageSize();
     const cx = ui.view.x + ui.view.w / 2;

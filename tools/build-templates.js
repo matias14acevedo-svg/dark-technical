@@ -12,11 +12,12 @@ const check = process.argv.includes("--check");
 let failures = 0;
 let written = 0;
 
-/** The templates, word for word in each language. */
+/** The templates, word for word in each language, each with the sound style that fits its message. */
 export const templates = [
   {
     id: "maintenance",
     art: "server-rack",
+    sound: "corporate",
     text: {
       es: {
         title: "Mantenimiento programado",
@@ -49,6 +50,7 @@ export const templates = [
   {
     id: "new-system",
     art: "laptop",
+    sound: "cheerful",
     text: {
       es: {
         title: "Nuevo sistema disponible",
@@ -81,6 +83,7 @@ export const templates = [
   {
     id: "phishing",
     art: "phishing",
+    sound: "serious",
     text: {
       es: {
         title: "Alerta de phishing",
@@ -113,6 +116,7 @@ export const templates = [
   {
     id: "outage",
     art: "no-connection",
+    sound: "serious",
     text: {
       es: {
         title: "Servicio interrumpido",
@@ -207,6 +211,7 @@ export function buildTemplate(template, lang) {
     title: text.title,
     description: words[lang].description,
     lang,
+    sound: { style: template.sound },
     pages: [
       sheet(words[lang].story, layouts.story, text, template.art),
       sheet(words[lang].post, layouts.post, text, template.art),

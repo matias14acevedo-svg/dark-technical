@@ -18,6 +18,9 @@ npm run build
 - `ai-platform.json` — service, database, and person nodes with icons and explicit ports.
 - `er-diagram.json` — entity nodes with typed fields, key badges, and cardinality arrowheads.
 - `flowchart-shapes.json` — an access request flow drawn with catalogue shapes: manual input, subprocess, document, queue, delay, a hard gate, an off-page link and a note.
+- `sheet-backgrounds.json` — one sheet per background: solid (the default), transparent (`"none"`), dots, grid and coordinates.
+- `skill-presentation-en.json` — the same presentation in English.
+- `skill-presentation.json` — the three skills presented with the GreenSystems logo, in Spanish: a 16:9 sheet on a grid and a 9:16 sheet on dots, animated, with motion sounds. The logo is `assets/brand/logo.svg` as an image; the figures come from the repository. `npm run generate -- examples/skill-presentation.json --svg` writes one SVG per sheet; the editor's video export records each sheet.
 - `terminal-windows.json` — a macOS terminal and a Windows terminal that type their commands, a window that holds the output, and a key-value table.
 
 ## Announcement templates

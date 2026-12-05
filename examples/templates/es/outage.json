@@ -3,6 +3,9 @@
   "title": "Servicio interrumpido",
   "description": "Plantilla de comunicado en 9:16 (historia) y 1:1 (post), animada. Cambia los textos entre corchetes por los datos reales.",
   "lang": "es",
+  "sound": {
+    "style": "serious"
+  },
   "pages": [
     {
       "name": "Historia 9:16",

@@ -196,6 +196,7 @@ test("the editor exports GIF and opens the announcement templates in both langua
       const doc = JSON.parse(read(file));
       assert.deepEqual({ ...doc }, JSON.parse(JSON.stringify(buildTemplate(template, lang))), `${file} is up to date`);
       assert.equal(doc.lang, lang);
+      assert.equal(doc.sound.style, { maintenance: "corporate", "new-system": "cheerful", phishing: "serious", outage: "serious" }[template.id], `${file}: sound style`);
       assert.deepEqual(doc.pages.map((page) => [page.width, page.height]), [[1080, 1920], [1080, 1080]]);
       for (const page of doc.pages) {
         for (const node of page.nodes) assert.ok(node.x >= 0 && node.y >= 0 && node.x + node.width <= page.width && node.y + node.height <= page.height, `${file} ${page.name} ${node.id} inside`);
@@ -425,3 +426,37 @@ test("the content kit example is valid and uses every content node", () => {
   assert.ok(kit.annotations.some((note) => /illustrative/i.test(note.text || note.label || "")), "sample data is marked as illustrative");
   for (const format of formatIds) clean(renderDiagram(kit, { format }));
 });
+
+test("the skill presentation, in Spanish and English, has a 16:9 and a 9:16 sheet with the current logo and true figures", async () => {
+  for (const file of ["skill-presentation.json", "skill-presentation-en.json"]) await checkPresentation(file);
+  const es = JSON.parse(fs.readFileSync("examples/skill-presentation.json", "utf8"));
+  const en = JSON.parse(fs.readFileSync("examples/skill-presentation-en.json", "utf8"));
+  assert.deepEqual([es.lang, en.lang], ["es", "en"]);
+  // The same layout in both languages.
+  const layout = (doc) => doc.pages.map((page) => page.nodes.map((node) => [node.id, node.x, node.y, node.width, node.height]));
+  assert.deepEqual(layout(en), layout(es));
+  // Cards grow their text with textScale.
+  const card = renderDiagram({ title: "Card", width: 600, height: 200, nodes: [{ id: "a", label: "greensystems", subtitle: "Diagramas", icon: "layers", textScale: 1.7, x: 20, y: 20, width: 540, height: 130 }] });
+  assert.match(card, /font-size="23\.8"/);
+});
+
+test("the background example has one sheet per background", () => {
+  const doc = JSON.parse(fs.readFileSync("examples/sheet-backgrounds.json", "utf8"));
+  assert.equal(validateSpec(doc).ok, true, JSON.stringify(validateSpec(doc).errors));
+  assert.deepEqual(doc.pages.map((page) => page.background || "solid"), ["solid", "none", "dots", "grid", "coordinates"]);
+  assert.ok(read("editor/editor.js").includes('"sheet-backgrounds.json"'));
+});
+
+async function checkPresentation(file) {
+  const doc = JSON.parse(fs.readFileSync(`examples/${file}`, "utf8"));
+  assert.equal(validateSpec(doc).ok, true, JSON.stringify(validateSpec(doc).errors));
+  assert.deepEqual(doc.pages.map((page) => `${page.width}x${page.height}`), ["1920x1080", "1080x1920"]);
+  const logo = `data:image/svg+xml;base64,${fs.readFileSync("assets/brand/logo.svg").toString("base64")}`;
+  for (const page of doc.pages) assert.equal(page.nodes.find((node) => node.id === "logo").src, logo, `${page.name}: the logo is assets/brand/logo.svg`);
+  const { iconNames } = await import("../src/svg/icons.js");
+  const { illustrationNames } = await import("../src/svg/illustrations.js");
+  const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+  const figures = Object.fromEntries(doc.pages[0].nodes.filter((node) => /^v\d$/.test(node.id)).map((node) => [node.id, node.label]));
+  assert.deepEqual(figures, { v0: String(iconNames.length), v1: String(illustrationNames.length), v2: String(formatIds.length), v3: String(Object.keys(pkg.dependencies || {}).length) });
+  assert.match(doc.pages[0].nodes.find((node) => node.id === "eyebrow").label, new RegExp(`v${pkg.version.replace(/\./g, "\.")}`));
+}

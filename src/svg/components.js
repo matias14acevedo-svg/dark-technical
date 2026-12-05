@@ -889,6 +889,77 @@ export const textMotionStyles = `
   }
 `.replace(/\s+/g, " ").trim();
 
+// ── Sheet backgrounds ─────────────────────────────────────────────────────
+// A sheet is plain canvas colour by default. `background` on a sheet picks
+// "none" (transparent), "dots", "grid" or "coordinates" (the grid with its
+// axes numbered in sheet units), and `size` the spacing in px.
+export const backgroundPatterns = [
+  { id: "solid", label: "Solid", meaning: "The palette's canvas colour", usage: "The default." },
+  { id: "none", label: "Transparent", meaning: "No background", usage: "PNG and SVG to place over other designs; video, GIF and PDF fill the canvas colour." },
+  { id: "dots", label: "Dots", meaning: "A dot every step", usage: "A quiet technical texture behind cards." },
+  { id: "grid", label: "Grid", meaning: "Fine lines every step, stronger every five", usage: "Blueprints and layouts." },
+  { id: "coordinates", label: "Coordinates", meaning: "The grid with axes numbered in sheet units", usage: "Plans, maps and positioning by x and y." },
+];
+export const backgroundPatternIds = backgroundPatterns.map((item) => item.id);
+const BACKGROUND_SIZE = { dots: 24, grid: 16, coordinates: 16 };
+
+/** A sheet's `background` (a pattern id, or `{ pattern, size }`) as `{ pattern, size }`. */
+export function backgroundOf(value) {
+  const pattern = typeof value === "string" ? value : value && typeof value === "object" ? value.pattern : null;
+  const id = backgroundPatternIds.includes(pattern) ? pattern : "solid";
+  const size = BACKGROUND_SIZE[id] ? Math.round(clamp(toNumber(value && value.size, BACKGROUND_SIZE[id]), 8, 200)) : null;
+  return { pattern: id, size };
+}
+
+const BACKDROP_REF = /url\(#dt-(bg-(?:dots|grid)-\d+-n?\d+-n?\d+)\)/g;
+const signed = (value) => (value < 0 ? `n${-value}` : String(value));
+const unsigned = (value) => (value.startsWith("n") ? -Number(value.slice(1)) : Number(value));
+
+/** Patterns for the backdrops a drawing uses, keyed to the drawing's prefix. */
+function backdropDefs(source, prefix) {
+  const ids = [...new Set([...source.matchAll(BACKDROP_REF)].map((match) => match[1]))];
+  return ids.map((id) => {
+    const [, kind, size, ox, oy] = id.split("-");
+    const s = Number(size);
+    const at = `x="${unsigned(ox)}" y="${unsigned(oy)}"`;
+    if (kind === "dots") {
+      const r = Number(clamp(s / 16, 1, 3).toFixed(1));
+      return `<pattern id="${prefix}-${id}" ${at} width="${s}" height="${s}" patternUnits="userSpaceOnUse"><circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="${theme.line}" fill-opacity="0.6"/></pattern>`;
+    }
+    // Grid: fine lines every step, a stronger line every five steps.
+    const big = s * 5;
+    const fine = Array.from({ length: 4 }, (_, index) => (index + 1) * s).map((d) => `M${d} 0V${big}M0 ${d}H${big}`).join("");
+    return `<pattern id="${prefix}-${id}" ${at} width="${big}" height="${big}" patternUnits="userSpaceOnUse"><path d="${fine}" fill="none" stroke="${theme.line}" stroke-opacity="0.22" stroke-width="1"/><path d="M0 0V${big}M0 0H${big}" fill="none" stroke="${theme.line}" stroke-opacity="0.5" stroke-width="1"/></pattern>`;
+  }).join("");
+}
+
+/**
+ * The background pattern of a sheet at (x, y), `width` × `height`: empty for
+ * "solid" and "none". "coordinates" also numbers every fifth line from the
+ * sheet's corner, in sheet units, along the top and left edges.
+ */
+export function backdrop(x, y, width, height, value) {
+  const { pattern, size } = backgroundOf(value);
+  if (!size) return "";
+  const kind = pattern === "dots" ? "dots" : "grid";
+  const ox = Math.round(toNumber(x));
+  const oy = Math.round(toNumber(y));
+  const w = toNumber(width);
+  const h = toNumber(height);
+  const fill = `url(#dt-bg-${kind}-${size}-${signed(ox)}-${signed(oy)})`;
+  let marks = "";
+  if (pattern === "coordinates") {
+    const step = size * 5;
+    const label = (value, at) => `<text ${at} fill="${theme.line}" font-size="10" font-family="var(--dt-font-mono)" letter-spacing="0.04em">${value}</text>`;
+    const parts = [`<path d="M${ox} ${oy}H${ox + w}M${ox} ${oy}V${oy + h}" fill="none" stroke="${theme.lineStrong}" stroke-opacity="0.6" stroke-width="1.5"/>`];
+    for (let d = step; d < w - 12; d += step) parts.push(label(d, `x="${ox + d + 3}" y="${oy + 11}"`));
+    for (let d = step; d < h - 6; d += step) parts.push(label(d, `x="${ox + 3}" y="${oy + d - 3}"`));
+    parts.push(label(0, `x="${ox + 3}" y="${oy + 11}"`));
+    marks = parts.join("");
+  }
+  return `<g class="dt-backdrop" data-background="${pattern}" pointer-events="none"><rect x="${ox}" y="${oy}" width="${w}" height="${h}" fill="${fill}"/>${marks}</g>`;
+}
+
 export function svg(content, {
   width = 960,
   height = 540,
@@ -909,13 +980,13 @@ export function svg(content, {
   const source = String(content);
   const markerPattern = /url\(#(dt-(?:arrow|head)[a-z0-9-]*)\)/g;
   const markerIds = [...new Set([...source.matchAll(markerPattern)].map((match) => match[1]))];
-  const scoped = source.replace(markerPattern, (_, id) => `url(#${prefix}-${id.replace(/^dt-/, "")})`).replaceAll("url(#dt-neon)", `url(#${prefix}-neon)`);
+  const scoped = source.replace(markerPattern, (_, id) => `url(#${prefix}-${id.replace(/^dt-/, "")})`).replaceAll("url(#dt-neon)", `url(#${prefix}-neon)`).replace(BACKDROP_REF, (_, id) => `url(#${prefix}-${id})`);
   // The neon glow reaches past the drawing's edges, so a line along the
   // border keeps its full halo.
   const neonDef = source.includes("url(#dt-neon)")
     ? `<filter id="${prefix}-neon" filterUnits="userSpaceOnUse" x="-200" y="-200" width="${toNumber(width) + 400}" height="${toNumber(height) + 400}" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="wide"/><feGaussianBlur in="SourceGraphic" stdDeviation="2.2" result="near"/><feMerge><feMergeNode in="wide"/><feMergeNode in="wide"/><feMergeNode in="near"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`
     : "";
-  const markerDefs = markerIds.map((id) => markerDef(id, prefix, markerPaint)).join("") + neonDef;
+  const markerDefs = markerIds.map((id) => markerDef(id, prefix, markerPaint)).join("") + neonDef + backdropDefs(source, prefix);
   const style = `
     svg{
       --dt-canvas:#101214;--dt-surface:#171A1C;--dt-surface-raised:#252A2D;
@@ -936,5 +1007,5 @@ export function svg(content, {
     text{font-kerning:normal}
   `.replace(/\s+/g, " ").trim();
   const motion = source.includes("dt-anim-") ? motionStyles + (source.includes("dt-anim-text") ? textMotionStyles : "") + (source.includes("dt-anim-art-") ? artMotionStyles : "") : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="${prefix}-title ${prefix}-desc"${own ? ` data-dt-palette="${prefix}"` : ""}${className ? ` class="${escapeXml(className)}"` : ""}><title id="${prefix}-title">${escapeXml(title)}</title><desc id="${prefix}-desc">${escapeXml(description)}</desc><defs>${markerDefs}</defs><style>${style}${motion}</style><rect width="100%" height="100%" fill="${background}"/>${scoped}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="${prefix}-title ${prefix}-desc"${own ? ` data-dt-palette="${prefix}"` : ""}${className ? ` class="${escapeXml(className)}"` : ""}><title id="${prefix}-title">${escapeXml(title)}</title><desc id="${prefix}-desc">${escapeXml(description)}</desc><defs>${markerDefs}</defs><style>${style}${motion}</style><rect width="100%" height="100%" fill="${background || "none"}"/>${scoped}</svg>`;
 }

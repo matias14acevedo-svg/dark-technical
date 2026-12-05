@@ -467,13 +467,17 @@ function nodeMarkup(n, { delay = 0 } = {}) {
         icon: n.icon,
         accent: n.accent,
       });
-    default:
+    default: {
+      // `textScale` grows the card's label, subtitle and icon together.
+      const k = textScaleOf(n.raw);
       return C.rect(x, y, w, h, n.label, {
         accent: n.accent,
         subtitle: n.subtitle,
         icon: n.icon,
         tag: n.tag,
+        ...(k !== 1 ? { labelSize: Math.round(14 * k * 10) / 10, subtitleSize: Math.round(11 * k * 10) / 10, iconSize: Math.round(clamp(h * 0.44, 24, 34) * Math.min(k, (h * 0.8) / clamp(h * 0.44, 24, 34))) } : {}),
       });
+    }
   }
 }
 
@@ -536,7 +540,8 @@ export function buildSequence(nodes, edges, motion) {
 function sheetMarkup(sheets) {
   return sheets.map((sheet) => {
     const name = sheet.name ? `${String(sheet.index + 1).padStart(2, "0")} · ${sheet.name}` : String(sheet.index + 1).padStart(2, "0");
-    return `<g class="dt-sheet" data-sheet="${sheet.index}"><rect x="${sheet.x}" y="${sheet.y}" width="${sheet.width}" height="${sheet.height}" fill="${C.theme.canvas}" stroke="${C.theme.line}" stroke-width="1"/>${C.text(sheet.x, sheet.y - 14, name.toUpperCase(), { size: 12, fill: C.theme.lineStrong, family: "var(--dt-font-mono)", "letter-spacing": "0.12em" })}</g>`;
+    const clear = C.backgroundOf(sheet.background).pattern === "none";
+    return `<g class="dt-sheet" data-sheet="${sheet.index}"><rect x="${sheet.x}" y="${sheet.y}" width="${sheet.width}" height="${sheet.height}" fill="${clear ? "none" : C.theme.canvas}" stroke="${C.theme.line}" stroke-width="1"${clear ? ` stroke-dasharray="4 4"` : ""}/>${C.backdrop(sheet.x, sheet.y, sheet.width, sheet.height, sheet.background)}${C.text(sheet.x, sheet.y - 14, name.toUpperCase(), { size: 12, fill: C.theme.lineStrong, family: "var(--dt-font-mono)", "letter-spacing": "0.12em" })}</g>`;
   }).join("");
 }
 
@@ -636,7 +641,9 @@ export function renderDiagram(spec = {}, { fontFace = "", interactive = false, f
     return wrap("node", `data-node="${escapeXml(node.id)}"`, collect({ kind: "node", raw: node.raw || node, type: node.type, markup: animated ? C.reveal(markup, { delay, duration }) : markup }));
   }).join("");
 
-  const content = (sheets ? sheetMarkup(sheets) : "") + groupMarkup + edgeMarkup + nodesMarkup + annotationMarkup + legend;
+  // The sheet's background pattern, in sheet units (see `backdrop`).
+  const backdrop = sheets ? "" : C.backdrop(0, 0, width, height, spec.background);
+  const content = (sheets ? sheetMarkup(sheets) : backdrop) + groupMarkup + edgeMarkup + nodesMarkup + annotationMarkup + legend;
   const frame = format ? fitToFormat(width, height, format, { padding }) : null;
   const body = frame ? `<g transform="translate(${frame.x} ${frame.y}) scale(${frame.scale})">${content}</g>` : content;
   return C.svg(body, {
@@ -645,7 +652,7 @@ export function renderDiagram(spec = {}, { fontFace = "", interactive = false, f
     title: spec.title || "GreenSystems diagram",
     description: spec.description || "Generated technical diagram",
     // Sheets sit on a slightly lighter desk so their edges read.
-    ...(sheets ? { background: C.theme.surface } : {}),
+    ...(sheets ? { background: C.theme.surface } : C.backgroundOf(spec.background).pattern === "none" ? { background: "none" } : {}),
     idPrefix: "dt",
     fontFace,
     fonts,

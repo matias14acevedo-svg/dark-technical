@@ -333,9 +333,40 @@ renderDiagram({ ...spec, theme });
 
 `"type": "illustration"` draws a line illustration, larger and more detailed than an icon: white outline, silver detail and one lime accent. `art` is one of `monitor`, `pc-tower`, `laptop`, `laptop-slim`, `smartphone`, `keyboard`, `mouse` (computers); `cpu`, `cpu-square`, `gpu`, `gpu-dual`, `ram`, `motherboard`, `hdd`, `ssd`, `nvme`, `psu`, `fan` (components); `router`, `server-rack`, `satellite-dish`, `satellite`, `router-enterprise`, `access-point`, `poe-injector`, `switch-5`, `switch-8`, `switch-poe-8`, `switch-16`, `switch-24`, `rj45`, `patch-cable`, `wall-jack` (network and space); `building`, `datacenter`, `sun`, `solar-panel`, `plug`, `outlet`, `energy`, `battery`, `power-tower` (buildings and energy); `virus`, `antivirus`, `bug`, `error`, `warning`, `no-connection`, `cable-unplugged`, `firewall`, `phishing` (security and errors); `person`, `team`, `support-agent`, `person-laptop` (people); `doc-app`, `sheet-app`, `slides-app`, `mail-app`, `meeting-app`, `cloud-drive`, `intranet-app`, `notebook-app`, `database-app`, `form-app`, `board-app`, `todo-app`, `dashboard-app`, `flow-app`, `diagram-app`, `gantt-app`, `booking-app`, `video-app`, `whiteboard-app`, `assistant-app`, `device-app`, `identity-app`, `app-builder` (office apps: an application window for each kind of work, with no product logo). The drawing keeps its proportions inside the box. `subtitle` is written on the drawing where it has room on `monitor` (screen), `pc-tower`, `laptop` and `laptop-slim` (screen), `smartphone`, `cpu` and `cpu-square` (lid), `gpu` and `gpu-dual`, `ram`, `motherboard` (socket), `ssd`, `nvme`, `router`, `satellite-dish`, `battery`, `router-enterprise` (front panel), the switches (left panel), `rj45` (boot), `wall-jack` (label), `error` (message), `person` and `support-agent` (chest) and every office app (title bar, for the app's name); the drawing's decoration there (grid, windows, app icons, cells) gives way to the text, `caption` puts the label under it, `accent` draws the outline in lime, and `draw: true` traces the lines when it appears (once; reduced motion shows the finished drawing). `live: true` keeps the moving parts going in a loop: fans and disks turn, lights and pixels blink, signals and accents pulse, the satellite floats, the battery charges, the virus and the settings gear turn, people blink, the bug wiggles and the antivirus scans. Loops stop under reduced motion, in the editor while you edit (they play with Play), and in a presentation with `presentation.animate: false` or the `A` key. `ports` lights chosen RJ45 ports on `switch-5`, `switch-8`, `switch-poe-8`, `switch-16`, `switch-24`, `router-enterprise`, `router-wedge` (the satellite router: 1 dish port, 2 and 3 LAN, 4 power), `poe-injector` and `wall-jack`, to show where to connect: a list of port numbers, for example `"ports": [1, 14]`. Two-row switches count like a rack switch, odd ports on top and even below. The chosen ports turn lime and blink with `live`; the other ports dim and stop blinking. There are no brand logos: write the make, model or app name as text, for example `"subtitle": "RTX 4090"` or `"subtitle": "Excel"` on `sheet-app`.
 
+### Sheet background
+
+`background` on a sheet (or a one-sheet specification) sets what is behind the drawing:
+
+| Value | Background |
+|---|---|
+| `"solid"` (default) | The palette's canvas colour. |
+| `"none"` | Transparent: SVG and PNG stay see-through, to place over other designs. Video, GIF and PDF have no transparency and fill the canvas colour. |
+| `"dots"` | A dot every 24 px. |
+| `"grid"` | Fine lines every 16 px and a stronger line every five. |
+| `"coordinates"` | The grid with its axes drawn and every fifth line numbered along the top and left edges, in sheet units (the same `x` and `y` the nodes use). |
+
+`{ "pattern": "dots", "size": 40 }` sets the spacing (8 to 200 px). Patterns use the palette's line colours, so they follow a custom `theme`. Inside an export `format` the pattern covers the sheet and the margins keep the canvas colour. In a document with `pages` each sheet has its own background.
+
 ### Motion sounds
 
 `"sound": true` on the document (or `"sound": { "volume": 0.5 }`, 0 to 1, default 0.7) adds short sounds, made in code with Web Audio (no audio files), when things appear. Off by default. `"enabled": false` keeps the volume and mutes.
+
+`"style"` gives the sounds a character; the moments stay the same: `{ "style": "cheerful", "volume": 0.6 }`.
+
+| `style` | Sounds like | Typing | Fits |
+|---|---|---|---|
+| `technical` (default) | Clean synthesized blips and sweeps | yes | Systems, networks, terminals, technical diagrams |
+| `serious` | Low, muted thuds, a dark air and a deep bell | yes | Reports, incidents, security, formal announcements |
+| `corporate` | Soft marimba notes and light chimes | yes | Company presentations, processes, onboarding |
+| `cheerful` | Bubbly pops, notes that climb, a glockenspiel | yes | Celebrations, launches, training, social posts |
+| `minimal` | Short, quiet sine taps, barely there | no | Clean layouts, dashboards, long presentations |
+| `calm` | Slow, airy notes and warm pads | no | Wellbeing, health, guides, reassuring messages |
+| `cinematic` | Impacts, risers and low booms, like a trailer | no | Openings, reveals, big launches |
+| `elegant` | Bells and soft piano-like notes | no | Institutional messages, awards, invitations |
+| `retro` | Square-wave blips like an old 8-bit console | yes | Games, nostalgia, playful technical posts |
+| `futuristic` | Chirps, laser glides and warbling drones | yes | Innovation, AI, data, science fiction |
+
+Typing is the `tick` of letters typed one by one and of terminal lines. Styles marked "no" leave it silent; `"typing": false` silences it in any style and `"typing": true` brings it back in any style: `{ "style": "elegant", "typing": true }`.
 
 | What appears | Sound |
 |---|---|
@@ -355,7 +386,7 @@ renderDiagram({ ...spec, theme });
 
 ### Documents with sheets
 
-A document can hold several independent sheets in `pages`. The document keeps `title`, `description`, `lang`, `fonts`, `theme`, `presentation` and `sound`; each sheet has its own `name`, `width`, `height`, `motion`, `nodes`, `edges`, `groups`, `annotations`, `legend` and `slides`.
+A document can hold several independent sheets in `pages`. The document keeps `title`, `description`, `lang`, `fonts`, `theme`, `presentation` and `sound`; each sheet has its own `name`, `width`, `height`, `background`, `motion`, `nodes`, `edges`, `groups`, `annotations`, `legend` and `slides`.
 
 ```js
 import { pageSpec, pageCount, mergePages } from "../src/generator/pages.js";

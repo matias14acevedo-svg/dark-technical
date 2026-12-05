@@ -3,6 +3,9 @@
   "title": "Service disruption",
   "description": "Announcement template in 9:16 (story) and 1:1 (post), animated. Replace the text in brackets with the real details.",
   "lang": "en",
+  "sound": {
+    "style": "serious"
+  },
   "pages": [
     {
       "name": "Story 9:16",

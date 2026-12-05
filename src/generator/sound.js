@@ -25,6 +25,26 @@ export const soundKinds = [
 ];
 export const soundKindIds = soundKinds.map((kind) => kind.id);
 
+/**
+ * The character of the sounds: the same moments, played another way.
+ * `typing: false` styles leave letters and terminal lines silent unless the
+ * document asks for typing (`"typing": true`).
+ */
+export const soundStyles = [
+  { id: "technical", typing: true, meaning: "Clean synthesized blips and sweeps (the default)", usage: "Systems, networks, terminals, technical diagrams." },
+  { id: "serious", typing: true, meaning: "Low, muted thuds, a dark air and a deep bell", usage: "Reports, incidents, security and formal announcements." },
+  { id: "corporate", typing: true, meaning: "Soft marimba notes and light chimes", usage: "Company presentations, processes, onboarding." },
+  { id: "cheerful", typing: true, meaning: "Bubbly pops, climbing notes and a glockenspiel", usage: "Celebrations, launches, training and social posts." },
+  { id: "minimal", typing: false, meaning: "Short, quiet sine taps, barely there", usage: "Clean layouts, dashboards, long presentations." },
+  { id: "calm", typing: false, meaning: "Slow, airy notes and warm pads", usage: "Wellbeing, health, guides and reassuring messages." },
+  { id: "cinematic", typing: false, meaning: "Impacts, risers and low booms, like a trailer", usage: "Openings, reveals, big launches." },
+  { id: "elegant", typing: false, meaning: "Bells and soft piano-like notes", usage: "Institutional messages, awards, invitations." },
+  { id: "retro", typing: true, meaning: "Square-wave blips like an old 8-bit console", usage: "Games, nostalgia, playful technical posts." },
+  { id: "futuristic", typing: true, meaning: "Chirps, laser glides and warbling drones", usage: "Innovation, AI, data and science fiction." },
+];
+export const soundStyleIds = soundStyles.map((style) => style.id);
+export const DEFAULT_STYLE = "technical";
+
 export const DEFAULT_VOLUME = 0.7;
 /** At most this many sounds in one timeline; the rest are dropped evenly. */
 export const MAX_CUES = 600;
@@ -37,10 +57,37 @@ const MIN_GAP = { tick: 0.035, soft: 0.06, pulse: 0.08, whoosh: 0.12, pop: 0.08,
  */
 export function soundOptions(spec) {
   const value = spec && spec.sound;
-  if (value === true) return { volume: DEFAULT_VOLUME };
-  // An object turns it on; `"enabled": false` keeps the volume but mutes.
+  if (value === true) return soundSettings(spec);
+  // An object turns it on; `"enabled": false` keeps the settings but mutes.
   if (!value || typeof value !== "object" || Array.isArray(value) || value.enabled === false) return null;
-  return { volume: clamp(toNumber(value.volume, DEFAULT_VOLUME), 0, 1) };
+  return soundSettings(spec);
+}
+
+/** Whether a style types (ticks for letters and terminal lines) unless told otherwise. */
+export const styleTypes = (style) => (soundStyles.find((entry) => entry.id === style) || soundStyles[0]).typing;
+
+/** The document's volume, style and typing, whether its sound is on or off. */
+export function soundSettings(spec) {
+  const value = spec && spec.sound;
+  const object = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  const style = soundStyleIds.includes(object.style) ? object.style : DEFAULT_STYLE;
+  return {
+    volume: clamp(toNumber(object.volume, DEFAULT_VOLUME), 0, 1),
+    style,
+    typing: typeof object.typing === "boolean" ? object.typing : styleTypes(style),
+  };
+}
+
+/** Every kind of sound once, in order, to hear a style (the editor's Listen). */
+export function soundSample(style = DEFAULT_STYLE, volume = DEFAULT_VOLUME, typing = styleTypes(style)) {
+  const extra = { tick: { d: 0.3, n: 5 }, whoosh: { d: 0.6 }, sweep: { d: 0.7 }, trace: { d: 0.9 } };
+  let t = 0;
+  const cues = soundKindIds.filter((k) => typing || k !== "tick").map((k) => {
+    const cue = { t: round(t), k, ...(extra[k] || {}) };
+    t += Math.max(0.42, (cue.d || 0) + 0.15);
+    return cue;
+  });
+  return { volume, style: soundStyleIds.includes(style) ? style : DEFAULT_STYLE, cues, length: round(t) };
 }
 
 const OPEN_TAG = /<([a-zA-Z][\w:-]*)\b([^>]*)>/g;
@@ -153,14 +200,14 @@ function thin(cues) {
 }
 
 /**
- * The sound timeline of a specification: `{ volume, cues, length }`, with
+ * The sound timeline of a specification: `{ volume, style, typing, cues, length }`, with
  * `cues` sorted by time as `{ t, k, d?, n?, g? }` (seconds, sound kind,
  * length, repeats over the length, gain). `null` when the document's sound is
  * off. A node or edge with `"sound": false` stays silent.
  * `force: true` builds the timeline even with sound off (for tests and editors).
  */
 export function soundTimeline(spec = {}, { force = false } = {}) {
-  const options = soundOptions(spec) || (force ? { volume: DEFAULT_VOLUME } : null);
+  const options = soundOptions(spec) || (force ? soundSettings(spec) : null);
   if (!options) return null;
   const entries = [];
   renderDiagram(spec, { cues: entries });
@@ -169,11 +216,13 @@ export function soundTimeline(spec = {}, { force = false } = {}) {
     if (entry.raw && entry.raw.sound === false) continue;
     cues.push(...elementCues(entry));
   }
+  // Styles without typing (or `"typing": false`) leave letters and terminal lines silent.
+  if (!options.typing) cues = cues.filter((cue) => cue.k !== "tick");
   cues.sort((a, b) => a.t - b.t || soundKindIds.indexOf(a.k) - soundKindIds.indexOf(b.k));
   if (cues.length > MAX_CUES) {
     const keep = cues.length / MAX_CUES;
     cues = cues.filter((_, index) => Math.floor(index % keep) === 0).slice(0, MAX_CUES);
   }
   const length = cues.reduce((end, cue) => Math.max(end, cue.t + (cue.d || 0.3)), 0);
-  return { volume: options.volume, cues, length: round(length) };
+  return { volume: options.volume, style: options.style, typing: options.typing, cues, length: round(length) };
 }

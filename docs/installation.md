@@ -58,7 +58,7 @@ Open <http://localhost:4173/gallery/>.
 
 The system self-hosts its display face and uses local fonts with system fallbacks for the rest:
 
-- **GreenSystems** — the system's own face, drawn from the logo's letters: solid (`--dt-font-brand`) and outline (`--dt-font-brand-outline`), MIT, bundled in `assets/fonts/greensystems/` as `.otf` to install and `.woff2` for pages. See [its README](../assets/fonts/greensystems/README.md).
+- **GreenSystems** — the system's own face, drawn from the logo's letters: solid (`--dt-font-brand`) and outline (`--dt-font-brand-outline`), PolyForm Noncommercial 1.0.0, bundled in `assets/fonts/greensystems/` as `.otf` to install and `.woff2` for pages. See [its README](../assets/fonts/greensystems/README.md).
 - **Chakra Petch** — display face, SIL Open Font License 1.1, bundled in `assets/fonts/chakra-petch/` at weights 500, 600 and 700. `assets/css/tokens.css` loads it with `@font-face`. See [typography](../.agents/skills/greensystems/references/typography.md).
 - **Lazenby Computer** — tech face for window titles, terminal banners and HUD labels, CC BY-SA 4.0, bundled in `assets/fonts/lazenby-computer/` in two cuts, Smooth and Liquid.
 - **Local-only faces** — fonts you own but may not redistribute go in `assets/fonts/local/`, which git ignores. See [its README](../assets/fonts/local/README.md) and run `npm run fonts:preview`.

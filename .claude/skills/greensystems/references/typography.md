@@ -15,7 +15,7 @@ Type carries the technical tone. Use a geometric display face for scale, a neutr
 
 ### GreenSystems
 
-GreenSystems is the system's own face: the letters of the logo, redrawn as a complete typeface. The logo holds eight letters (G R E N outlined, S Y T M solid); their measured geometry — capitals 89 high, bars 20–21, stems 22, corner chamfers 16–18, free bar ends cut on a `/` slant — draws the rest. Two cuts are self-hosted in `assets/fonts/greensystems/` as `.otf` (to install) and `.woff2` (for pages), **MIT** like the repository:
+GreenSystems is the system's own face: the letters of the logo, redrawn as a complete typeface. The logo holds eight letters (G R E N outlined, S Y T M solid); their measured geometry — capitals 89 high, bars 20–21, stems 22, corner chamfers 16–18, free bar ends cut on a `/` slant — draws the rest. Two cuts are self-hosted in `assets/fonts/greensystems/` as `.otf` (to install) and `.woff2` (for pages), **PolyForm Noncommercial 1.0.0** like the repository:
 
 - **GreenSystems** (`--dt-font-brand`, text `font: "brand"`): solid, like SYSTEMS.
 - **GreenSystems Outline** (`--dt-font-brand-outline`, text `font: "brandOutline"`): hollow, like GREEN.
@@ -70,8 +70,8 @@ windowFrame(60, 80, 520, 240, { title: "SERVICE SHEET", titleFace: "tech" });
 
 | Id | Role | Licence | Bundled | ñ á é |
 |---|---|---|---|---|
-| `greensystems` | brand | MIT | yes | yes |
-| `greensystems-outline` | brandOutline | MIT | yes | yes |
+| `greensystems` | brand | PolyForm-Noncommercial-1.0.0 | yes | yes |
+| `greensystems-outline` | brandOutline | PolyForm-Noncommercial-1.0.0 | yes | yes |
 | `chakra-petch` | display | OFL 1.1 | yes | yes |
 | `lazenby-computer-smooth` | tech | CC BY-SA 4.0 | yes | yes |
 | `lazenby-computer-liquid` | tech | CC BY-SA 4.0 | yes | yes |

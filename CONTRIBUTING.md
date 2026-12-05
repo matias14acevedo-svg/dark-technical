@@ -132,4 +132,4 @@ By participating, you agree to follow `CODE_OF_CONDUCT.md`.
 
 ## License
 
-By contributing, you agree that your contributions are licensed under the MIT License.
+GreenSystems is licensed under the PolyForm Noncommercial 1.0.0 (see `LICENSE`), and its name and logo are covered by `TRADEMARKS.md`. By contributing, you agree that your contributions are licensed under the same terms, and that the author may also offer them under other terms (for example, a commercial licence).

@@ -26,7 +26,7 @@ Files
 Scope
 -----
 This licence covers the two font files in this directory only. The rest of the
-GreenSystems repository is MIT licensed (see /LICENSE).
+GreenSystems repository is under the PolyForm Noncommercial 1.0.0 (see /LICENSE).
 
 If you redistribute these files, or an SVG or HTML document that embeds them:
   1. credit "Lazenby Computer by Andrew Young (disasterfonts.co.uk)",

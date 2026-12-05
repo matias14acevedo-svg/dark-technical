@@ -8,12 +8,15 @@ import { renderDiagram, buildSequence } from "../src/generator/render.js";
 import { renderInteractive, slugify } from "../src/generator/interactive.js";
 import { DEFAULT_STYLE, DEFAULT_VOLUME, soundOptions, soundSample, soundSettings, soundStyleIds, soundTimeline, styleTypes } from "../src/generator/sound.js";
 import { soundEngine } from "../src/interactive/sound.js";
+import { musicEngine } from "../src/interactive/music.js";
+import { DEFAULT_MUSIC_VOLUME, musicIds, musicOptions, musicSettings } from "../src/generator/music.js";
 import {
   validateSpec, nodeTypes, edgePorts, chartKinds, iconVariants, textFontNames, textColorIds, textWeights,
   textAligns, textValigns, textMotionUnits, textEffectIds,
 } from "../src/generator/validate.js";
 import { layoutTree } from "../src/generator/layout.js";
-import { exportFormats, fitToFormat, formatSlug, getFormat } from "../src/generator/formats.js";
+import { exportFormats, fitToFormat, formatSlug, getFormat, getSocialFormat, socialFormats } from "../src/generator/formats.js";
+import { createMp4 } from "../src/generator/mp4.js";
 import { createZip } from "../src/generator/zip.js";
 import { createGif, gifPalette } from "../src/generator/gif.js";
 import { createPdf, rgbFromRgba } from "../src/generator/pdf.js";
@@ -387,6 +390,14 @@ function motionLength(spec) {
 // Motion sounds (off by default; the document's "sound" turns them on) play
 // with the animations, made in code with Web Audio.
 const sounds = soundEngine();
+// Background music (off by default; the document's "music" picks a track),
+// composed in code too: it plays under Play, fading out at the end.
+const tunes = musicEngine();
+function stopTune() {
+  if (play.tune) play.tune.stop();
+  play.tune = null;
+  window.clearTimeout(stopTune.timer);
+}
 function play() {
   const spec = pageNow();
   const length = motionLength(spec);
@@ -394,14 +405,26 @@ function play() {
   ui.playing = true;
   renderCanvas();
   if (play.sound) play.sound.stop();
+  stopTune();
   const timeline = soundTimeline(spec);
   play.sound = timeline ? sounds.play(timeline, { volume: timeline.volume }) : null;
+  const tune = musicOptions(spec);
+  if (tune) play.tune = tunes.play(tune.track, { volume: tune.volume, length: length + 0.8 });
   window.clearTimeout(play.timer);
   play.timer = window.setTimeout(() => {
     ui.playing = false;
     play.sound = null;
     renderCanvas();
   }, (length + 0.8) * 1000);
+}
+/** Twelve seconds of the document's music track, to choose one by ear; again stops it. */
+function listenMusic() {
+  if (play.tune) return stopTune();
+  const choice = musicSettings(docNow());
+  if (!choice) return toast(t("toast.noMusic"));
+  play.tune = tunes.play(choice.track, { volume: choice.volume || DEFAULT_MUSIC_VOLUME, length: 12 });
+  stopTune.timer = window.setTimeout(() => { play.tune = null; }, 12500);
+  toast(t("toast.music", { track: t(`music.${choice.track}`) }));
 }
 /** Every kind of sound once, in the document's style: to choose one by ear. */
 function listen() {
@@ -634,6 +657,7 @@ function nodeFields(node) {
     fields.push([t("f.typing"), "typing", Boolean(node.typing), { type: "checkbox" }]);
   }
   if (type === "table") fields.push([t("f.rows"), "rows", M.formatDetails(node.rows), { type: "textarea", kind: "details" }]);
+  if (["chart", "data-table", "matrix", "raci", "roster", "table"].includes(type)) fields.push([t("f.grow"), "grow", Boolean(node.grow), { type: "checkbox" }]);
   if (TEXT_SCALED.includes(type)) fields.push([t("f.textScale"), "textScale", Math.round(number(node.textScale, 1) * 100), { type: "number", min: 50, step: 10 }]);
   if (type === "block-arrow" || type === "line-arrow") {
     fields.push([t("f.direction"), "direction", node.direction || "right", { type: "select", options: options(shapeDirections, (value) => (value === "both" ? t("opt.both") : t(`opt.${value}`))) }]);
@@ -746,12 +770,15 @@ function inspectorModel() {
       [t("f.soundStyle"), "soundStyle", soundSettings(spec).style, { type: "select", half: true, options: soundStyleIds.map((id) => [id, t(`snd.${id}`) + (styleTypes(id) ? "" : t("snd.noTyping"))]) }],
       [t("f.soundVolume"), "soundVolume", Math.round(soundVolumeOf(spec) * 100), { type: "number", half: true, min: 0, max: 100, step: 10 }],
       [t("f.soundTyping"), "soundTyping", soundSettings(spec).typing, { type: "checkbox" }],
+      [t("f.music"), "music", musicSettings(spec) ? musicSettings(spec).track : "", { type: "select", half: true, options: [["", t("music.none")], ...musicIds.map((id) => [id, t(`music.${id}`)])] }],
+      [t("f.musicVolume"), "musicVolume", Math.round((musicSettings(spec) ? musicSettings(spec).volume : DEFAULT_MUSIC_VOLUME) * 100), { type: "number", half: true, min: 0, max: 100, step: 10 }],
       ["rule"],
       ["custom", "palette"],
     ],
     actions: [
       ["play", "start", t("act.play")],
       ["listen", "waveform", t("act.listen")],
+      ["listen-music", "headset", t("act.listenMusic")],
       ["sheet-add", "plus", t("sheets.add")],
       ["sheet-duplicate", "copy", t("sheets.duplicate")],
       ...(paged ? [
@@ -1309,7 +1336,7 @@ inspector.addEventListener("change", (event) => {
     if (key === "textScale") value = value && Math.round(value) !== 100 ? clamp(value / 100, 0.5, 4) : undefined;
     if (key === "color" && value === "text") value = undefined;
     if (key === "tracking" && !value) value = undefined;
-    if (["accent", "typing", "uppercase", "caption", "legend", "border"].includes(key) && !value) value = undefined;
+    if (["accent", "typing", "uppercase", "caption", "legend", "border", "grow"].includes(key) && !value) value = undefined;
     if (key === "sound") value = value ? undefined : false;
     if (key === "fit" && value === "contain") value = undefined;
     return commit(M.updateNode(spec, id, { [key]: value }));
@@ -1367,6 +1394,15 @@ inspector.addEventListener("change", (event) => {
       if (pattern === "solid") delete next.background;
       else if (custom !== undefined && sized.size !== plain.size) next.background = { pattern, size: sized.size };
       else next.background = pattern;
+    } else if (key === "music" || key === "musicVolume") {
+      const current = musicSettings(next);
+      const track = key === "music" ? value : current ? current.track : "";
+      const volume = key === "musicVolume" ? clamp(value, 0, 100) / 100 : current ? current.volume : DEFAULT_MUSIC_VOLUME;
+      if (!track) delete next.music;
+      else next.music = Math.abs(volume - DEFAULT_MUSIC_VOLUME) > 0.001 ? { track, volume } : track;
+      // Choosing a track plays a sample of it; choosing none stops it.
+      stopTune();
+      if (key === "music" && track) window.setTimeout(listenMusic, 0);
     } else if (key === "sound" || key === "soundVolume" || key === "soundStyle" || key === "soundTyping") {
       const on = key === "sound" ? value : Boolean(soundOptions(next));
       const volume = key === "soundVolume" ? clamp(value, 0, 100) / 100 : soundVolumeOf(next);
@@ -1873,17 +1909,17 @@ const videoSeconds = (spec) => (number(spec.videoDuration, 0) >= 1
  * the encoders), and `drawAt(time)` paints it on `canvas` as it looks `time`
  * seconds into its animations. `dispose()` takes it away.
  */
-async function animatedSheet(spec, format, longSide, { read = false } = {}) {
+async function animatedSheet(spec, format, longSide, { read = false, inset = null } = {}) {
   const width = number(spec.width, 1100);
   const height = number(spec.height, 680);
-  const box = format ? fitToFormat(width, height, format) : { width, height };
+  const box = format ? fitToFormat(width, height, format, { inset }) : { width, height };
   const factor = Math.min(2, longSide / Math.max(box.width, box.height));
   const even = (value) => Math.max(2, Math.round((value * factor) / 2) * 2);
   const w = even(box.width);
   const h = even(box.height);
   const seconds = videoSeconds(spec);
   // Reduced motion is a reading preference; a video file always moves.
-  const markup = renderDiagram(spec, { fontFace: await fontCss(renderDiagram(spec)), format })
+  const markup = renderDiagram(spec, { fontFace: await fontCss(renderDiagram(spec)), format, inset })
     .replace(/\(prefers-reduced-motion: reduce\)/g, "(max-width: 0px)")
     .replace(/(<svg[^>]*?) width="[^"]*" height="[^"]*"/, `$1 width="${w}" height="${h}"`);
   const holder = el("div");
@@ -1940,19 +1976,25 @@ function soundTrack(stream) {
   for (const track of destination.stream.getAudioTracks()) stream.addTrack(track);
   return { context, destination };
 }
-async function videoBlob(spec, format, progress = () => {}) {
+async function videoBlob(spec, format, progress = () => {}, { inset = null, maxSeconds = 120 } = {}) {
+  // Frame by frame first: every frame exact and a real MP4, whatever the
+  // machine's speed. The browser's recorder (real time) is the fallback.
+  const encoded = await encodedVideo(spec, format, { inset, maxSeconds, progress }).catch(() => null);
+  if (encoded) return { blob: encoded, extension: "mp4" };
   // With sound on, the motion sounds go into the file as its audio track
   // (when the browser can record one; otherwise the video stays silent).
   const timeline = soundTimeline(spec);
-  const sounded = timeline ? videoType(true) : null;
+  const tune = musicOptions(spec);
+  const sounded = timeline || tune ? videoType(true) : null;
   const type = sounded || videoType();
   if (!type) throw new Error("video");
   // The long side at 1920 px (Full HD).
-  const sheet = await animatedSheet(spec, format, 1920);
-  const { seconds, canvas, drawAt } = sheet;
+  const sheet = await animatedSheet(spec, format, 1920, { inset });
+  const { canvas, drawAt } = sheet;
+  const seconds = Math.min(maxSeconds, sheet.seconds);
   const stream = canvas.captureStream(VIDEO_FPS);
   const audio = sounded ? soundTrack(stream) : null;
-  const recorder = new MediaRecorder(stream, { mimeType: type[0], videoBitsPerSecond: 12e6 });
+  const recorder = new MediaRecorder(stream, { mimeType: type[0], videoBitsPerSecond: VIDEO_BITRATE });
   const chunks = [];
   recorder.ondataavailable = (event) => { if (event.data && event.data.size) chunks.push(event.data); };
   const stopped = new Promise((resolve) => { recorder.onstop = resolve; });
@@ -1969,7 +2011,8 @@ async function videoBlob(spec, format, progress = () => {}) {
       await wait(1000 / VIDEO_FPS);
     }
     const start = performance.now();
-    if (audio) sounds.play(timeline, { volume: timeline.volume, context: audio.context, destination: audio.destination, at: audio.context.currentTime });
+    if (audio && timeline) sounds.play(timeline, { volume: timeline.volume, context: audio.context, destination: audio.destination, at: audio.context.currentTime });
+    if (audio && tune) tunes.play(tune.track, { volume: tune.volume, context: audio.context, destination: audio.destination, at: audio.context.currentTime, length: seconds });
     let second = -1;
     // Each frame shows the moment the recording has reached, so the video
     // keeps its real timing even when a slow machine draws fewer frames.
@@ -1993,6 +2036,167 @@ async function videoBlob(spec, format, progress = () => {}) {
   for (const track of stream.getTracks()) track.stop();
   if (audio) audio.context.close().catch(() => {});
   return { blob: new Blob(chunks, { type: type[0].split(";")[0] }), extension: type[1] };
+}
+
+// ── Video encoded frame by frame (WebCodecs) ──────────────────────────────
+// Each frame is drawn at its exact moment and handed to the browser's H.264
+// encoder, so the file never drops or repeats a frame, even on a slow
+// machine or a busy tab. The sound is rendered offline (the same engine) and
+// encoded as AAC. Both go into an MP4 written here (see mp4.js). Browsers
+// without H.264 encoding, or without AAC when the sheet has sound, use the
+// recorder above instead.
+const VIDEO_BITRATE = 16e6;
+const VIDEO_KEY_EVERY = VIDEO_FPS * 2;
+const AUDIO_RATE = 48000;
+const H264_PROFILES = ["avc1.64002A", "avc1.640028", "avc1.4D402A", "avc1.42E02A"];
+const byteCopy = (source) => (source instanceof ArrayBuffer ? new Uint8Array(source) : new Uint8Array(source.buffer, source.byteOffset, source.byteLength)).slice();
+
+async function h264Config(width, height) {
+  if (!window.VideoEncoder || !window.VideoFrame) return null;
+  for (const codec of H264_PROFILES) {
+    const config = { codec, width, height, bitrate: VIDEO_BITRATE, framerate: VIDEO_FPS, avc: { format: "avc" }, latencyMode: "quality" };
+    try {
+      if ((await VideoEncoder.isConfigSupported(config)).supported) return config;
+    } catch (error) {
+      // Try the next profile.
+    }
+  }
+  return null;
+}
+
+async function aacEncoderConfig() {
+  if (!window.AudioEncoder || !window.AudioData || !window.OfflineAudioContext) return null;
+  const config = { codec: "mp4a.40.2", sampleRate: AUDIO_RATE, numberOfChannels: 2, bitrate: 192000 };
+  try {
+    return (await AudioEncoder.isConfigSupported(config)).supported ? config : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+/** The motion sounds of `timeline` and the music `tune`, rendered offline: an AudioBuffer `seconds` long. */
+function renderedSound(timeline, tune, seconds) {
+  const offline = new OfflineAudioContext(2, Math.max(1, Math.ceil(seconds * AUDIO_RATE)), AUDIO_RATE);
+  if (timeline) sounds.play(timeline, { volume: timeline.volume, context: offline, destination: offline.destination, at: 0, ahead: Infinity });
+  if (tune) tunes.play(tune.track, { volume: tune.volume, context: offline, destination: offline.destination, at: 0, length: seconds, ahead: Infinity });
+  return offline.startRendering();
+}
+
+/** AAC frames of an AudioBuffer, for createMp4. */
+async function aacTrack(buffer, config) {
+  const samples = [];
+  let description = null;
+  let failure = null;
+  const encoder = new AudioEncoder({
+    output(chunk, meta) {
+      const data = new Uint8Array(chunk.byteLength);
+      chunk.copyTo(data);
+      samples.push({ data, duration: 1024 });
+      if (meta && meta.decoderConfig && meta.decoderConfig.description) description = byteCopy(meta.decoderConfig.description);
+    },
+    error(error) { failure = error; },
+  });
+  encoder.configure(config);
+  const block = 4096;
+  const left = buffer.getChannelData(0);
+  const right = buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : left;
+  for (let start = 0; start < buffer.length && !failure; start += block) {
+    const count = Math.min(block, buffer.length - start);
+    const planar = new Float32Array(count * 2);
+    planar.set(left.subarray(start, start + count), 0);
+    planar.set(right.subarray(start, start + count), count);
+    const data = new AudioData({ format: "f32-planar", sampleRate: AUDIO_RATE, numberOfFrames: count, numberOfChannels: 2, timestamp: Math.round((start / AUDIO_RATE) * 1e6), data: planar });
+    encoder.encode(data);
+    data.close();
+  }
+  await encoder.flush();
+  encoder.close();
+  if (failure) throw failure;
+  return { sampleRate: AUDIO_RATE, channels: 2, bitrate: config.bitrate, config: description, samples };
+}
+
+/** Waits until the encoder has room for another frame. */
+function encoderRoom(encoder) {
+  if (encoder.encodeQueueSize <= 4) return Promise.resolve();
+  return new Promise((resolve) => {
+    if (encoder.addEventListener) encoder.addEventListener("dequeue", resolve, { once: true });
+    window.setTimeout(resolve, 40);
+  }).then(() => encoderRoom(encoder));
+}
+
+/** The sheet as an MP4 Blob, encoded frame by frame; null where the browser cannot. */
+async function encodedVideo(spec, format, { inset = null, maxSeconds = 120, progress = () => {} } = {}) {
+  const timeline = soundTimeline(spec);
+  const tune = musicOptions(spec);
+  const audible = Boolean(timeline || tune);
+  const audioConfig = audible ? await aacEncoderConfig() : null;
+  // Sound or music on but no AAC encoder: the recorder keeps the sound instead.
+  if (audible && !audioConfig) return null;
+  const sheet = await animatedSheet(spec, format, 1920, { inset });
+  const { w, h, canvas, drawAt } = sheet;
+  const config = await h264Config(w, h);
+  if (!config) {
+    sheet.dispose();
+    return null;
+  }
+  const seconds = Math.min(maxSeconds, sheet.seconds);
+  const samples = [];
+  let description = null;
+  let failure = null;
+  const encoder = new VideoEncoder({
+    output(chunk, meta) {
+      const data = new Uint8Array(chunk.byteLength);
+      chunk.copyTo(data);
+      samples.push({ data, duration: 1000, key: chunk.type === "key" });
+      if (meta && meta.decoderConfig && meta.decoderConfig.description) description = byteCopy(meta.decoderConfig.description);
+    },
+    error(error) { failure = error; },
+  });
+  try {
+    encoder.configure(config);
+    const total = Math.max(1, Math.round(seconds * VIDEO_FPS));
+    let second = -1;
+    for (let index = 0; index < total; index += 1) {
+      if (failure) throw failure;
+      await drawAt(index / VIDEO_FPS);
+      const frame = new VideoFrame(canvas, { timestamp: Math.round((index * 1e6) / VIDEO_FPS), duration: Math.round(1e6 / VIDEO_FPS) });
+      encoder.encode(frame, { keyFrame: index % VIDEO_KEY_EVERY === 0 });
+      frame.close();
+      await encoderRoom(encoder);
+      if (Math.floor(index / VIDEO_FPS) !== second) {
+        second = Math.floor(index / VIDEO_FPS);
+        progress(second + 1, Math.ceil(seconds));
+      }
+    }
+    await encoder.flush();
+  } finally {
+    sheet.dispose();
+    if (encoder.state !== "closed") encoder.close();
+  }
+  if (failure) throw failure;
+  if (!description || !samples.length) return null;
+  const audio = audible ? await aacTrack(await renderedSound(timeline, tune, seconds), audioConfig) : null;
+  const file = createMp4({ video: { width: w, height: h, timescale: VIDEO_FPS * 1000, description, samples }, audio });
+  return new Blob([file], { type: "video/mp4" });
+}
+
+/** Instagram Reels or Story: the sheet as a 1080 × 1920 MP4 (see `socialFormats`). */
+async function socialVideo(id) {
+  const social = getSocialFormat(id);
+  if (!guard() || socialVideo.busy || !social) return;
+  if (!videoType() && !window.VideoEncoder) return toast(t("toast.videoBad"));
+  const spec = pageNow();
+  socialVideo.busy = true;
+  try {
+    const { blob, extension } = await videoBlob(spec, social.format, (n, total) => toast(t("toast.videoRecord", { n, total })), social);
+    const name = fileName(spec, null, extension).replace(/\.(\w+)$/, `-${social.id}.$1`);
+    download(name, blob);
+    toast(t(extension === "mp4" ? "toast.videoDone" : "toast.socialWebm", { name }));
+  } catch (error) {
+    toast(t("toast.videoBad"));
+  } finally {
+    socialVideo.busy = false;
+  }
 }
 
 // ── GIF: the same frames at exact moments, for mail, chat and intranets ───
@@ -2076,9 +2280,11 @@ const exporters = {
     }
     download(`${slugify(doc.title)}${count > 1 ? "-sheets" : "-formats"}.zip`, new Blob([createZip(files)], { type: "application/zip" }));
   },
+  reels: () => socialVideo("reels"),
+  story: () => socialVideo("story"),
   async video() {
     if (!guard() || exporters.video.busy) return;
-    if (!videoType()) return toast(t("toast.videoBad"));
+    if (!videoType() && !window.VideoEncoder) return toast(t("toast.videoBad"));
     const spec = pageNow();
     exporters.video.busy = true;
     try {
@@ -2291,6 +2497,7 @@ const actions = {
   fit,
   play,
   listen,
+  "listen-music": listenMusic,
   snap() {
     ui.snap = !ui.snap;
     renderStatus();
@@ -2325,6 +2532,7 @@ const actions = {
       item("PNG", t("menu.png"), { export: "png" }),
       item("PDF", t("menu.pdf", { n: M.pageCount(docNow()) }), { export: "pdf" }),
       item("VIDEO", t("menu.video", { s: Math.round(videoSeconds(pageNow())) }), { export: "video" }),
+      ...socialFormats.map((social) => item(social.id === "reels" ? "REELS" : "STORY", t(`menu.${social.id}`, { s: Math.round(Math.min(social.maxSeconds, videoSeconds(pageNow()))) }), { export: social.id })),
       item("GIF", t("menu.gif", { s: Math.round(videoSeconds(pageNow())) }), { export: "gif" }),
       item("ZIP", t("menu.zip"), { export: "zip" }),
       item("JSON", t("menu.jsonSpec"), { export: "json" }),

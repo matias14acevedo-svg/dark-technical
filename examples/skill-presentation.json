@@ -27,7 +27,7 @@
         {
           "id": "eyebrow",
           "type": "text",
-          "label": "Skills para agentes · v2.0.0 · MIT",
+          "label": "Skills para agentes · v2.0.0 · PolyForm NC",
           "x": 120,
           "y": 250,
           "width": 900,
@@ -209,7 +209,7 @@
         {
           "id": "v1",
           "type": "text",
-          "label": "141",
+          "label": "150",
           "x": 555,
           "y": 900,
           "width": 395,
@@ -338,7 +338,7 @@
         {
           "id": "eyebrow",
           "type": "text",
-          "label": "Skills para agentes · v2.0.0 · MIT",
+          "label": "Skills para agentes · v2.0.0 · PolyForm NC",
           "x": 100,
           "y": 330,
           "width": 880,
@@ -524,7 +524,7 @@
         {
           "id": "v1",
           "type": "text",
-          "label": "141",
+          "label": "150",
           "x": 324,
           "y": 1740,
           "width": 210,

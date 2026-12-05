@@ -1,7 +1,7 @@
 // Statistical and data-visualization primitives.
 // Charts are intentionally two-dimensional, zero-baseline where appropriate,
 // and preserve units, ranges and labels supplied by the caller.
-import { text, theme } from "./components.js";
+import { buildMotion, buildStep, text, theme } from "./components.js";
 import { attrs, clamp, escapeXml, toNumber } from "./utils.js";
 
 export const chartPalette = [
@@ -14,6 +14,25 @@ export const chartPalette = [
 ];
 
 const DEFAULT_PAD = { left: 40, right: 14, top: 16, bottom: 26 };
+
+/** Seconds a line takes to draw when a chart builds in. */
+const LINE_DRAW = 1.4;
+
+/**
+ * Share of the drawing time at which the line reaches `share` of its length,
+ * for the `dt-anim-draw` easing (cubic-bezier(0.4, 0, 0.2, 1)): a point
+ * appears when the line gets to it.
+ */
+function drawTime(share) {
+  const bezier = (s, a, b) => 3 * a * s * (1 - s) ** 2 + 3 * b * s * s * (1 - s) + s ** 3;
+  let low = 0;
+  let high = 1;
+  for (let i = 0; i < 24; i += 1) {
+    const mid = (low + high) / 2;
+    if (bezier(mid, 0, 1) < share) low = mid; else high = mid;
+  }
+  return bezier((low + high) / 2, 0.4, 0.2);
+}
 
 function isSeriesArray(series) {
   return Array.isArray(series) && series.every((item) => Array.isArray(item));
@@ -121,6 +140,7 @@ export function lineChart(x, y, w, h, series, {
   points = true,
   yFormat = formatNumber,
   title = null,
+  motion = null,
 } = {}) {
   const normalized = normalizeSeries(series);
   const values = flatten(normalized);
@@ -139,14 +159,16 @@ export function lineChart(x, y, w, h, series, {
       return [px, py];
     });
     const path = coordinates.map(([px, py], index) => `${index === 0 ? "M" : "L"}${px.toFixed(1)} ${py.toFixed(1)}`).join(" ");
+    const lead = seriesIndex * 0.3;
     if (area) {
-      parts.push(`<path d="${path} L${coordinates[coordinates.length - 1][0].toFixed(1)} ${plot.y + plot.height} L${coordinates[0][0].toFixed(1)} ${plot.y + plot.height} Z" fill="${color}" opacity=".08"/>`);
+      parts.push(`<path${buildMotion(motion, "fade", { at: lead + LINE_DRAW * 0.5, duration: 0.8 })} d="${path} L${coordinates[coordinates.length - 1][0].toFixed(1)} ${plot.y + plot.height} L${coordinates[0][0].toFixed(1)} ${plot.y + plot.height} Z" fill="${color}" opacity=".08"/>`);
     }
-    parts.push(`<path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`);
+    parts.push(`<path${buildMotion(motion, "draw", { at: lead, duration: LINE_DRAW })}${motion ? ' pathLength="100"' : ""} d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`);
     if (points) {
       coordinates.forEach(([px, py], index) => {
         const isLast = index === coordinates.length - 1;
-        parts.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${isLast ? 3 : 2}" fill="${isLast ? color : theme.canvas}" stroke="${color}" stroke-width="1.3"/>`);
+        const reach = lead + LINE_DRAW * drawTime(index / (coordinates.length - 1));
+        parts.push(`<circle${buildMotion(motion, "appear", { at: reach })} cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${isLast ? 3 : 2}" fill="${isLast ? color : theme.canvas}" stroke="${color}" stroke-width="1.3"/>`);
       });
     }
   });
@@ -184,6 +206,7 @@ export function barChart(x, y, values, {
   max = null,
   title = null,
   yFormat = formatNumber,
+  motion = null,
 } = {}) {
   if (!Array.isArray(values) || !values.length) return "";
   const data = values.map((value) => toNumber(value, 0));
@@ -194,19 +217,21 @@ export function barChart(x, y, values, {
   if (title) parts.push(chartTitle(x, y - 8, title));
   const gap = Math.min(8, plot.width / (data.length * 4));
   const barWidth = Math.max(3, (plot.width - gap * (data.length - 1)) / data.length);
+  const step = buildStep(motion, data.length);
   data.forEach((value, index) => {
     const barHeight = Math.max(1, (value / (bounds.max || 1)) * plot.height);
     const barX = plot.x + index * (barWidth + gap);
     const barY = plot.y + plot.height - barHeight;
     const barColor = colors?.[index % colors.length] || color;
-    parts.push(`<rect x="${barX.toFixed(1)}" y="${barY.toFixed(1)}" width="${barWidth.toFixed(1)}" height="${barHeight.toFixed(1)}" rx="2" fill="${barColor}" opacity="${index === data.length - 1 ? "1" : ".62"}"/>`);
+    parts.push(`<rect${buildMotion(motion, "grow", { at: index * step })} x="${barX.toFixed(1)}" y="${barY.toFixed(1)}" width="${barWidth.toFixed(1)}" height="${barHeight.toFixed(1)}" rx="2" fill="${barColor}" opacity="${index === data.length - 1 ? "1" : ".62"}"/>`);
     if (showValues) {
-      parts.push(text(barX + barWidth / 2, barY - 5, formatNumber(value), {
+      const label = text(barX + barWidth / 2, barY - 5, formatNumber(value), {
         size: 8,
         fill: theme.textMuted,
         family: "var(--dt-font-mono)",
         anchor: "middle",
-      }));
+      });
+      parts.push(motion ? `<g${buildMotion(motion, "fade", { at: index * step + 0.5 })}>${label}</g>` : label);
     }
     if (labels[index] !== undefined) {
       parts.push(text(barX + barWidth / 2, plot.y + plot.height + 14, labels[index], {
@@ -387,6 +412,8 @@ export function donutChart(cx, cy, radius, segments, {
   centerLabel = null,
   colors = chartPalette,
   trackColor = theme.surfaceRaised,
+  motion = null,
+  sweep = 1.2,
 } = {}) {
   const data = (Array.isArray(segments) ? segments : [])
     .map((segment) => (typeof segment === "number" ? { value: segment } : segment))
@@ -402,10 +429,19 @@ export function donutChart(cx, cy, radius, segments, {
   data.forEach((segment, index) => {
     const length = (segment.value / total) * circumference;
     const color = segment.color || colors[index % colors.length];
+    if (motion) {
+      // Measured in hundredths of the ring, so the sweep can start from nothing.
+      const share = (length / circumference) * 100;
+      const done = (offset / circumference) * 100;
+      parts.push(`<circle${buildMotion(motion, "arc", { at: (done / 100) * sweep, duration: Math.max(0.05, (share / 100) * sweep) })} cx="${cx}" cy="${cy}" r="${radius}" pathLength="100" fill="none" stroke="${color}" stroke-width="${thickness}" stroke-dasharray="${share.toFixed(3)} ${(100 - share).toFixed(3)}" stroke-dashoffset="${(-done).toFixed(3)}" transform="rotate(-90 ${cx} ${cy})" stroke-linecap="butt"/>`);
+      offset += length;
+      return;
+    }
     parts.push(`<circle cx="${cx}" cy="${cy}" r="${radius}" fill="none" stroke="${color}" stroke-width="${thickness}" stroke-dasharray="${length.toFixed(2)} ${(circumference - length).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})" stroke-linecap="butt"/>`);
     offset += length;
   });
   if (centerValue !== null || centerLabel !== null) {
+    const center = parts.length;
     if (centerValue !== null) {
       parts.push(text(cx, cy + (centerLabel ? -2 : 6), String(centerValue), {
         size: Math.max(14, radius * 0.34),
@@ -423,6 +459,7 @@ export function donutChart(cx, cy, radius, segments, {
         "letter-spacing": "0.1em",
       }));
     }
+    if (motion) parts.push(`<g${buildMotion(motion, "fade", { at: sweep * 0.6 })}>${parts.splice(center).join("")}</g>`);
   }
   return `<g>${parts.join("")}</g>`;
 }
@@ -433,6 +470,7 @@ export function progressBar(x, y, width, value, {
   color = theme.accent,
   thickness = 8,
   showValue = true,
+  motion = null,
 } = {}) {
   const ratio = clamp(toNumber(value, 0) / (toNumber(max, 100) || 1), 0, 1);
   const parts = [];
@@ -448,7 +486,7 @@ export function progressBar(x, y, width, value, {
     }));
   }
   parts.push(`<rect x="${x}" y="${y + 6}" width="${width}" height="${thickness}" rx="${thickness / 2}" fill="${theme.surfaceRaised}" stroke="${theme.line}" stroke-width="1"/>`);
-  parts.push(`<rect x="${x}" y="${y + 6}" width="${Math.max(thickness, width * ratio).toFixed(1)}" height="${thickness}" rx="${thickness / 2}" fill="${color}"/>`);
+  parts.push(`<rect${buildMotion(motion, "stretch")} x="${x}" y="${y + 6}" width="${Math.max(thickness, width * ratio).toFixed(1)}" height="${thickness}" rx="${thickness / 2}" fill="${color}"/>`);
   return `<g>${parts.join("")}</g>`;
 }
 
@@ -483,6 +521,7 @@ export function dataTable(x, y, headers, rows, {
   rowHeight = 26,
   headerHeight = 30,
   accentFirstColumn = true,
+  motion = null,
 } = {}) {
   if (!Array.isArray(headers) || !headers.length || !Array.isArray(rows)) return "";
   const columnWidth = width / headers.length;
@@ -498,8 +537,10 @@ export function dataTable(x, y, headers, rows, {
       "letter-spacing": "0.08em",
     }));
   });
+  const step = buildStep(motion, rows.length);
   rows.forEach((row, rowIndex) => {
     const rowY = y + headerHeight + rowIndex * rowHeight;
+    const start = parts.length;
     if (rowIndex > 0) {
       parts.push(`<line x1="${x}" y1="${rowY}" x2="${x + width}" y2="${rowY}" stroke="${theme.line}" stroke-width="1" opacity=".45"/>`);
     }
@@ -511,6 +552,7 @@ export function dataTable(x, y, headers, rows, {
         weight: cellIndex === 0 ? 600 : 400,
       }));
     });
+    if (motion) parts.push(`<g${buildMotion(motion, "row", { at: rowIndex * step })}>${parts.splice(start).join("")}</g>`);
   });
   return `<g>${parts.join("")}</g>`;
 }

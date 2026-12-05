@@ -19,15 +19,15 @@ export { artMotionStyles };
 import { clamp, escapeXml, toNumber } from "./utils.js";
 
 export const illustrationCategories = [
-  { id: "computers", label: "Computers", description: "Monitors, desktop towers, laptops, phones and peripherals." },
+  { id: "computers", label: "Computers", description: "Monitors, desktop towers, laptops, phones, tablets and peripherals." },
   { id: "components", label: "Components", description: "Processors, graphics cards, memory, boards, drives and power." },
   { id: "network", label: "Network and space", description: "Routers, switches, access points, PoE, network cables and jacks, server racks, satellite dishes and satellites." },
   { id: "data", label: "Servers, data and code", description: "Tower, blade and cloud servers, databases, replicas and backups, tables, code files, editors, terminals, branches and APIs. No language logos: write the language (PY, JS, SQL…) on the code file." },
-  { id: "energy", label: "Buildings and energy", description: "Buildings, sun, solar panels, plugs, batteries and power lines." },
-  { id: "security", label: "Security and errors", description: "Viruses, antivirus, bugs, errors, warnings, firewalls, phishing and lost connections." },
+  { id: "energy", label: "Buildings and energy", description: "Buildings, sun and moon, solar panels, light bulbs (lit and burnt out), plugs, phone chargers, batteries, UPS units and power lines." },
+  { id: "security", label: "Security and errors", description: "Viruses, antivirus, bugs, errors, warnings, fire, firewalls, phishing and lost connections." },
   { id: "people", label: "People", description: "A person, a team, a support agent, someone at a laptop and someone taking a photo; their eyes blink." },
   { id: "media", label: "Photos, video and music", description: "Pictures, photos, video, film, cameras, music, audio and video files, headphones, CDs and USB drives." },
-  { id: "tools", label: "Tools and vehicles", description: "Screwdrivers, a cordless drill, a toolbox, a wrench and hammer, a safety helmet, an electric car and an electric pickup. No brand marks: search by the make or model." },
+  { id: "tools", label: "Tools and vehicles", description: "Screwdrivers, a cordless drill, a toolbox, a ticked checklist, a wrench and hammer, a safety helmet, an electric car and an electric pickup. No brand marks: search by the make or model." },
   { id: "apps", label: "Office apps", description: "Application windows for documents, spreadsheets, slides, mail, meetings, cloud files and more. No product logos: write the app's name in the title bar." },
   { id: "tiles", label: "App icons", description: "Square app icons, each with an original drawing of what that kind of app does, and a moving part. No product logos: search by the app's name (Word, Excel, Teams…) and write it as the label." },
 ];
@@ -333,6 +333,25 @@ export const illustrationRegistry = {
     ${decor(`${[0, 1, 2].flatMap((row) => [0, 1, 2, 3].map((column) => `<circle class="g" cx="${32 + column * 22}" cy="${52 + row * 26}" r="7"/>`)).join("")}`)}
     <rect class="g" x="26" y="168" width="78" height="20" rx="10"/>
     <path class="g" d="M38 212l7-5v10ZM87 207h8v8h-8Z"/><circle class="g" cx="65" cy="212" r="4.5"/>`, { x: 22, y: 36, w: 86, h: 116 }),
+  "tablet-slim": art("computers", "Tablet with slim bezels", ["tablet", "tableta", "ipad", "apple", "ios", "ipados", "pad"], 280, 200, `
+    <rect x="6" y="10" width="268" height="180" rx="18"/>
+    <rect class="s" x="16" y="20" width="248" height="160" rx="9"/>
+    <circle class="g" cx="140" cy="15" r="2"/>
+    <path d="M208 7h26M277 44v22"/>
+    ${decor(`<path class="g" d="M28 30h18M232 30h20"/>
+    ${[0, 1].flatMap((row) => [0, 1, 2, 3, 4, 5].map((column) => row === 0 && column === 2
+      ? move("pulse", `<rect class="f" x="${46 + column * 32}" y="${48 + row * 36}" width="20" height="20" rx="5"/>`)
+      : `<rect class="g" x="${46 + column * 32}" y="${48 + row * 36}" width="20" height="20" rx="5"/>`)).join("")}
+    <rect class="g" x="74" y="146" width="132" height="22" rx="8"/>`)}
+    <path class="g" d="M112 174h56"/>`, { x: 30, y: 34, w: 220, h: 130 }),
+  "tablet-punch": art("computers", "Tablet with a punch-hole camera", ["tablet", "tableta", "android", "samsung", "galaxy tab", "lenovo", "xiaomi", "huawei", "pad"], 280, 200, `
+    <rect x="6" y="10" width="268" height="180" rx="12"/>
+    <rect class="s" x="13" y="17" width="254" height="166" rx="6"/>
+    <path d="M60 7h22M92 7h16"/>
+    ${move("blink", `<circle class="f" cx="140" cy="28" r="4"/>`)}
+    ${decor(`<rect class="g" x="40" y="44" width="200" height="16" rx="8"/>
+    ${[0, 1].flatMap((row) => [0, 1, 2, 3, 4].map((column) => `<circle class="g" cx="${64 + column * 38}" cy="${86 + row * 34}" r="10"/>`)).join("")}`)}
+    <path class="g" d="M106 170l8-6v12ZM164 164h10v10h-10Z"/><circle class="g" cx="140" cy="169" r="5.5"/>`, { x: 28, y: 40, w: 224, h: 112 }),
   "keyboard": art("computers", "Keyboard", ["keys", "typing", "teclado", "input"], 320, 120, `
     <rect x="6" y="6" width="308" height="108" rx="8"/>
     ${[18, 40, 62].flatMap((y, row) => Array.from({ length: row === 1 ? 11 : 13 }, (_, index) => {
@@ -668,6 +687,52 @@ export const illustrationRegistry = {
     ${decor([0, 1, 2, 3].map((index) => index < 3
       ? move("charge", `<rect class="f" x="${20 + index * 45}" y="28" width="37" height="64" rx="4"/>`, r1(index * 0.5))
       : `<rect class="g" x="${20 + index * 45}" y="28" width="37" height="64" rx="4"/>`).join(""))}`, { x: 14, y: 22, w: 180, h: 76 }),
+  "moon": art("energy", "Crescent moon", ["moon", "luna", "media luna", "night", "noche", "crescent", "sleep", "dark mode", "modo oscuro", "weather"], 200, 200, `
+    ${move("float", `<path d="M118 22A80 80 0 1 0 178 142A64 64 0 1 1 118 22Z"/>
+    <circle class="g" cx="62" cy="110" r="9"/><circle class="g" cx="84" cy="150" r="5"/><circle class="g" cx="54" cy="70" r="4"/>`)}
+    ${move("blink", `<path class="a" d="M156 36v16M148 44h16"/>`)}
+    ${move("blink", `<path class="s" d="M182 82v10M177 87h10"/>`, 0.6)}
+    ${move("blink", `<circle class="f" cx="150" cy="96" r="2.5"/>`, 1.2)}`),
+  "light-bulb": art("energy", "Light bulb, lit", ["bulb", "light bulb", "ampolleta", "ampolleta encendida", "foco", "bombilla", "idea", "light", "luz", "lamp"], 200, 230, `
+    <path d="M100 26C62 26 40 54 40 86C40 110 54 124 66 138C72 146 74 154 74 160H126C126 154 128 146 134 138C146 124 160 110 160 86C160 54 138 26 100 26Z"/>
+    <path class="g" d="M66 86A34 34 0 0 1 90 54"/>
+    <path class="s" d="M84 160V122M116 160V122"/>
+    ${move("pulse", `<path class="a" d="M84 122L88 104L94 116L100 100L106 116L112 104L116 122"/>`)}
+    <path d="M74 160H126V172H74ZM76 172V184H124V172M80 184V194H120V184"/>
+    <path class="s" d="M90 194Q100 206 110 194"/>
+    ${move("pulse", `<path class="a" d="${[200, 225, 250, 270, 290, 315, 340].map((deg) => { const a = (deg * Math.PI) / 180; return `M${r1(100 + 74 * Math.cos(a))} ${r1(86 + 74 * Math.sin(a))}L${r1(100 + 90 * Math.cos(a))} ${r1(86 + 90 * Math.sin(a))}`; }).join("")}"/>`, 0.3)}`),
+  "light-bulb-burnt": art("energy", "Light bulb, burnt out", ["bulb", "light bulb", "ampolleta", "ampolleta quemada", "quemada", "foco", "bombilla", "burnt", "burned out", "fundida", "falla", "failure", "broken"], 200, 230, `
+    <path d="M100 50C62 50 40 78 40 110C40 134 54 148 66 162C72 170 74 176 74 182H126C126 176 128 170 134 162C146 148 160 134 160 110C160 78 138 50 100 50Z"/>
+    <path class="g" d="M64 84L72 96L66 104M136 92L128 100L134 110"/>
+    <path class="g" d="M58 116q8-6 14 2t14-2M118 124q8-6 14 2"/>
+    <path class="s" d="M84 182V146M116 182V146"/>
+    <path class="g" d="M84 146L88 130L93 138M116 146L112 130L108 136"/>
+    ${move("blink", `<circle class="f" cx="100" cy="136" r="2.5"/>`)}
+    <path d="M74 182H126V192H74ZM76 192V202H124V192M80 202V212H120V202"/>
+    <path class="s" d="M90 212Q100 224 110 212"/>
+    ${move("float", `<path class="g" d="M92 44C82 34 100 28 90 16M110 40C102 30 118 26 110 12"/>`)}`),
+  "phone-charger": art("energy", "Phone charger", ["charger", "cargador", "cargador de telefono", "phone charger", "usb", "usb-c", "cable", "charging", "cargando", "power adapter", "adaptador"], 240, 220, `
+    <rect x="14" y="70" width="74" height="86" rx="12"/>
+    <path d="M4 92h10M4 134h10"/>
+    <rect class="g" x="38" y="148" width="26" height="8" rx="2"/>
+    ${move("blink", `<circle class="f" cx="51" cy="88" r="3"/>`)}
+    <path class="s" d="M51 156V178Q51 204 80 204H150Q176 204 176 186V196"/>
+    <rect x="136" y="12" width="90" height="184" rx="16"/>
+    <rect class="s" x="142" y="18" width="78" height="172" rx="11"/>
+    <rect x="160" y="78" width="38" height="58" rx="6"/><rect x="172" y="72" width="14" height="6" rx="2"/>
+    ${[0, 1, 2].map((index) => move("charge", `<rect class="f" x="166" y="${120 - index * 18}" width="26" height="12" rx="2"/>`, r1(index * 0.5))).join("")}
+    ${move("pulse", `<path class="a" d="M184 150L172 166H184L176 180"/>`)}`),
+  "ups": art("energy", "UPS backup battery", ["ups", "battery", "bateria", "respaldo", "backup", "power", "uninterruptible power supply", "sai", "corte de luz", "power outage", "energia"], 200, 240, `
+    <rect x="22" y="8" width="156" height="224" rx="10"/>
+    <rect class="s" x="40" y="26" width="120" height="56" rx="5"/>
+    ${decor(`<rect x="52" y="38" width="72" height="32" rx="4"/><path d="M124 48h6v12h-6"/>
+    ${[0, 1, 2].map((index) => move("charge", `<rect class="f" x="${57 + index * 22}" y="43" width="18" height="22" rx="2"/>`, r1(index * 0.5))).join("")}
+    ${move("pulse", `<path class="a" d="M148 36L140 54H148L142 72"/>`)}`)}
+    <circle cx="100" cy="114" r="12"/><path d="M100 106v8"/>
+    ${move("blink", `<circle class="f" cx="64" cy="114" r="3"/>`)}
+    <circle class="g" cx="136" cy="114" r="3"/>
+    <path class="g" d="${[148, 160, 172, 184, 196].map((y) => `M46 ${y}H154`).join("")}"/>
+    <path d="M40 232v-6M160 232v-6"/>`, { x: 44, y: 30, w: 112, h: 48 }),
   "power-tower": art("energy", "Power line tower", ["power", "transmission", "pylon", "torre", "electricity", "grid"], 200, 270, `
     <path d="M52 262 90 52M148 262 110 52M90 52 100 10 110 52"/>
     <path class="g" d="${line(Array.from({ length: 9 }, (_, index) => {
@@ -728,6 +793,12 @@ export const illustrationRegistry = {
     ${move("blink", `<path class="a" d="M138 46 150 54M136 60h16M138 74 150 66M184 46 172 54M186 60h-16M184 74 172 66"/>`)}
     <rect x="196" y="14" width="90" height="92" rx="8"/>
     ${socket(218, 44, 46, 32, "s")}`),
+  "fire": art("security", "Fire", ["fire", "fuego", "incendio", "llama", "flame", "hot", "caliente", "emergency", "emergencia", "burn", "quemar", "hot topic"], 180, 230, `
+    ${move("wiggle", `<path d="M90 12C100 48 142 66 142 124C142 172 120 204 90 210C60 204 38 172 38 124C38 96 56 78 64 56C68 76 76 86 84 90C86 62 82 36 90 12Z"/>`)}
+    ${move("pulse", `<path class="f" d="M92 110C98 130 116 140 116 164C116 186 104 198 90 200C76 198 64 186 64 166C64 150 74 142 78 130C82 142 86 146 90 148C90 134 88 122 92 110Z"/>`)}
+    ${move("float", `<circle class="s" cx="136" cy="46" r="3"/><circle class="g" cx="44" cy="40" r="2.5"/>`)}
+    ${move("float", `<circle class="a" cx="150" cy="80" r="2"/>`, 1.2)}
+    <path class="s" d="M30 222L150 204M30 204L150 222"/>`),
   "firewall": art("security", "Firewall", ["firewall", "cortafuegos", "security", "network security", "fortinet", "block", "seguridad"], 220, 176, `
     ${move("pulse", `<path class="a" d="M110 66C86 62 82 40 96 22C98 34 106 38 108 30C110 18 118 10 126 6C122 22 140 34 136 50C134 60 124 66 110 66Z"/>`)}
     ${move("pulse", `<path class="f" d="M110 60C100 58 100 48 106 40C108 46 112 46 114 42C120 48 120 58 110 60Z"/>`, 0.6)}
@@ -952,6 +1023,13 @@ export const illustrationRegistry = {
     <path d="M14 110H226"/>
     ${move("pulse", `<rect class="a" x="108" y="102" width="24" height="16" rx="3"/>`)}
     <path class="g" d="M30 180v4M210 180v4"/>`),
+  "checklist": art("tools", "Checklist, ticked", ["checklist", "lista", "lista de verificacion", "check", "tick", "tareas", "tasks", "done", "listo", "completado", "completed", "to do", "clipboard", "portapapeles", "revision"], 200, 250, `
+    <rect x="24" y="24" width="152" height="218" rx="10"/>
+    <rect class="s" x="68" y="10" width="64" height="28" rx="7"/>
+    <circle class="g" cx="100" cy="20" r="3"/>
+    ${[64, 108, 152, 196].map((y, index) => `<rect x="44" y="${y}" width="24" height="24" rx="5"/>
+    ${move("charge", `<path class="a" d="M49 ${y + 12}L55 ${y + 18}L64 ${y + 6}"/>`, r1(index * 0.6))}
+    <path class="g" d="M82 ${y + 8}h74M82 ${y + 17}h48"/>`).join("")}`),
   "tools": art("tools", "Wrench and hammer", ["tools", "herramientas", "wrench", "llave", "hammer", "martillo", "mantenimiento", "maintenance", "reparacion", "repair", "settings"], 200, 200, `
     <g transform="rotate(45 100 100)"><rect x="34" y="94" width="104" height="12" rx="6"/><path d="M138 88H156L166 78H182V92H172V108H182V122H166L156 112H138Z"/><rect class="a" x="40" y="94" width="34" height="12" rx="6"/></g>
     ${move("sweep", `<g transform="rotate(-45 100 100)"><rect x="34" y="95" width="112" height="10" rx="5"/><path d="M146 76H170V124H146Z"/><path class="s" d="M146 84H134V96"/><rect class="a" x="40" y="95" width="34" height="10" rx="5"/></g>`)}`),

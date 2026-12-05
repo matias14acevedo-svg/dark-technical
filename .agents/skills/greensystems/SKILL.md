@@ -77,7 +77,7 @@ Target roughly 65% dark background, 20% white and silver, 8% dark grey, 7% lime.
 
 ### Typography
 
-- Brand: **GreenSystems** (the logo's letters as a typeface, self-hosted, MIT), solid like SYSTEMS (`font: "brand"`) and outlined like GREEN (`font: "brandOutline"`). Lowercase are small capitals. For the product name, covers and short titles; the outline cut for one large word. See `references/typography.md`.
+- Brand: **GreenSystems** (the logo's letters as a typeface, self-hosted, PolyForm Noncommercial 1.0.0), solid like SYSTEMS (`font: "brand"`) and outlined like GREEN (`font: "brandOutline"`). Lowercase are small capitals. For the product name, covers and short titles; the outline cut for one large word. See `references/typography.md`.
 - Display: **Chakra Petch** (self-hosted, OFL 1.1), fallback **Space Grotesk**. Use for large titles, section numbers and KPI values, never body copy.
 - Tech: **Lazenby Computer** Smooth and Liquid (self-hosted, CC BY-SA 4.0). A caps-only computer face for window titles, terminal banners, HUD labels and numerals. Use it at 13 px or larger, for a few words, never for sentences. `heading(x, y, label, { face: "tech" })`.
 - Interface: **Space Grotesk** for section headings, card titles and controls.

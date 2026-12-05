@@ -95,7 +95,7 @@ const ART_BLINK = ["blink", "pulse", "charge", "wink"];
 const ART_SPIN = ["spin", "slow", "turn", "sweep", "float", "wiggle", "scan"];
 const LOOPS = ["flow", "dash", "travel", "pulse", "node"];
 /** Default durations of the motion classes (components.js), for tags without their own. */
-const DEFAULTS = { reveal: 0.6, draw: 4.6, type: 1, "text-fade": 0.5, "text-ink": 0.8, "text-type": 0.01, "text-rise": 0.6, "text-split": 0.7, "text-weight": 0.9 };
+const DEFAULTS = { reveal: 0.6, draw: 4.6, grow: 0.7, stretch: 0.9, arc: 1, fade: 0.6, row: 0.45, type: 1, "text-fade": 0.5, "text-ink": 0.8, "text-type": 0.01, "text-rise": 0.6, "text-split": 0.7, "text-weight": 0.9 };
 
 function seconds(style, property) {
   const match = new RegExp(`${property}\\s*:\\s*(-?[\\d.]+)(m?s)`).exec(style);
@@ -177,6 +177,16 @@ export function elementCues(entry) {
   } else {
     for (const tag of draws) add("sweep", tag.delay, { d: round(tag.duration) });
     for (const tag of appears) add("pop", tag.delay, { g: 0.6 });
+    // Charts and tables building in: bars pop one by one, a progress bar and
+    // a donut's ring sweep, table rows tap.
+    for (const tag of of("grow")) add("pop", tag.delay, { g: 0.5 });
+    for (const tag of of("stretch")) add("sweep", tag.delay, { d: round(tag.duration), g: 0.7 });
+    const arcs = of("arc");
+    if (arcs.length) {
+      const start = first(arcs);
+      add("sweep", start, { d: round(Math.max(...arcs.map((tag) => tag.delay + tag.duration)) - start) });
+    }
+    for (const tag of of("row")) add("soft", tag.delay);
   }
 
   // The element itself appears: a pop, unless its own sounds start right then.

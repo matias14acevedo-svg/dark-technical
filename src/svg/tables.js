@@ -1,6 +1,6 @@
 // Tables for diagrams and org charts: comparison matrix, RACI, key-value sheet
 // and a people roster. All of them draw only from the main palette.
-import { text, theme } from "./components.js";
+import { buildMotion, buildStep, text, theme } from "./components.js";
 import { toNumber } from "./utils.js";
 
 const round = (value) => Number(toNumber(value).toFixed(2));
@@ -23,6 +23,11 @@ function frame(x, y, width, height, headerHeight, { accent = false } = {}) {
     ? `<path d="M${x + 8} ${y} H${x + width - 8} Q${x + width} ${y} ${x + width} ${y + 8} V${y + headerHeight} H${x} V${y + 8} Q${x} ${y} ${x + 8} ${y} Z" fill="${theme.surfaceRaised}"/><line x1="${x}" y1="${y + headerHeight}" x2="${x + width}" y2="${y + headerHeight}" stroke="${color}" stroke-width="1"/>`
     : "";
   return `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="8" fill="${theme.surface}"/>${header}<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="8" fill="none" stroke="${color}" stroke-width="1.5"/>`;
+}
+
+/** Groups the parts drawn since `start` into one row that builds in (see `motion`). */
+function rowMotion(parts, start, motion, at) {
+  if (motion) parts.push(`<g${buildMotion(motion, "row", { at })}>${parts.splice(start).join("")}</g>`);
 }
 
 const divider = (x, y, width) => `<line x1="${x + 1}" y1="${round(y)}" x2="${x + width - 1}" y2="${round(y)}" stroke="${theme.surfaceRaised}" stroke-width="1"/>`;
@@ -69,6 +74,7 @@ export function matrixTable(x, y, {
   highlight = null,
   accent = false,
   textScale = 1,
+  motion = null,
 } = {}) {
   if (!Array.isArray(columns) || !columns.length || !Array.isArray(rows)) return "";
   const fitText = fitter(textScale);
@@ -85,7 +91,9 @@ export function matrixTable(x, y, {
   columns.forEach((column, index) => {
     parts.push(headerLabel(x + first + index * cell + cell / 2, y + headerHeight / 2 + 3.5, fitText(column, cell - 8, 9), "middle"));
   });
+  const step = buildStep(motion, rows.length);
   rows.forEach((row, rowIndex) => {
+    const begin = parts.length;
     const top = y + headerHeight + rowIndex * rowHeight;
     const middle = top + rowHeight / 2;
     if (rowIndex > 0) parts.push(divider(x, top, width));
@@ -93,6 +101,7 @@ export function matrixTable(x, y, {
     (row.cells || []).slice(0, columns.length).forEach((value, index) => {
       parts.push(matrixMark(x + first + index * cell + cell / 2, middle, value));
     });
+    rowMotion(parts, begin, motion, rowIndex * step);
   });
   return `<g>${parts.join("")}</g>`;
 }
@@ -134,6 +143,7 @@ export function raciMatrix(x, y, {
   legend = false,
   accent = false,
   textScale = 1,
+  motion = null,
 } = {}) {
   if (!Array.isArray(roles) || !roles.length || !Array.isArray(tasks)) return "";
   const fitText = fitter(textScale);
@@ -145,7 +155,9 @@ export function raciMatrix(x, y, {
   roles.forEach((role, index) => {
     parts.push(headerLabel(x + first + index * cell + cell / 2, y + headerHeight / 2 + 3.5, fitText(role, cell - 8, 9), "middle"));
   });
+  const step = buildStep(motion, tasks.length);
   tasks.forEach((task, rowIndex) => {
+    const begin = parts.length;
     const top = y + headerHeight + rowIndex * rowHeight;
     const middle = top + rowHeight / 2;
     if (rowIndex > 0) parts.push(divider(x, top, width));
@@ -153,14 +165,17 @@ export function raciMatrix(x, y, {
     roles.forEach((_, index) => {
       parts.push(raciChip(x + first + index * cell + cell / 2, middle, (task.assign || [])[index]));
     });
+    rowMotion(parts, begin, motion, rowIndex * step);
   });
   if (legend) {
+    const begin = parts.length;
     let cursor = x;
     raciRoles.forEach((role) => {
       parts.push(raciChip(cursor + 11, y + height + 20, role.id));
       parts.push(text(cursor + 28, y + height + 23.5, role.label.toUpperCase(), { size: 9, fill: theme.lineStrong, family: mono, "letter-spacing": "0.08em" }));
       cursor += 28 + role.label.length * 6.4 + 22;
     });
+    if (motion) parts.push(`<g${buildMotion(motion, "fade", { at: tasks.length * step + 0.2 })}>${parts.splice(begin).join("")}</g>`);
   }
   return `<g>${parts.join("")}</g>`;
 }
@@ -177,6 +192,7 @@ export function keyValueTable(x, y, rows = [], {
   headerHeight = 34,
   accent = false,
   textScale = 1,
+  motion = null,
 } = {}) {
   if (!Array.isArray(rows)) return "";
   const fitText = fitter(textScale);
@@ -188,12 +204,15 @@ export function keyValueTable(x, y, rows = [], {
     parts.push(`<circle cx="${x + 14}" cy="${y + header / 2}" r="3" fill="${accent ? theme.accent : theme.lineStrong}"/>`);
     parts.push(text(x + 24, round(y + header / 2 + 4), fitText(String(title).toUpperCase(), width - 40, 11), { size: 11, weight: 600, family: mono, "letter-spacing": "0.08em" }));
   }
+  const step = buildStep(motion, rows.length);
   rows.forEach((row, index) => {
+    const begin = parts.length;
     const item = Array.isArray(row) ? { key: row[0], value: row[1] } : row || {};
     const top = y + header + index * rowHeight;
     if (index > 0) parts.push(divider(x, top, width));
     parts.push(text(x + 14, round(top + rowHeight / 2 + 3.5), fitText(String(item.key ?? "").toUpperCase(), first - 20, 9), { size: 9, fill: theme.lineStrong, family: mono, "letter-spacing": "0.08em" }));
     parts.push(text(x + first, round(top + rowHeight / 2 + 4), fitText(item.value, width - first - 14, 11), { size: 11, weight: 600, fill: item.accent ? theme.accent : theme.text }));
+    rowMotion(parts, begin, motion, index * step);
   });
   return `<g>${parts.join("")}</g>`;
 }
@@ -217,6 +236,7 @@ export function rosterTable(x, y, people = [], {
   headerHeight = 34,
   accent = false,
   textScale = 1,
+  motion = null,
 } = {}) {
   if (!Array.isArray(people)) return "";
   const fitText = fitter(textScale);
@@ -231,7 +251,9 @@ export function rosterTable(x, y, people = [], {
   shown.forEach((column, index) => {
     parts.push(headerLabel(x + nameWidth + index * cell, y + headerHeight / 2 + 3.5, labels[column]));
   });
+  const step = buildStep(motion, people.length);
   people.forEach((person, index) => {
+    const begin = parts.length;
     const top = y + headerHeight + index * rowHeight;
     const middle = top + rowHeight / 2;
     if (index > 0) parts.push(divider(x, top, width));
@@ -245,6 +267,7 @@ export function rosterTable(x, y, people = [], {
     parts.push(person.status === "active"
       ? `<circle cx="${round(dotX)}" cy="${round(middle)}" r="4" fill="${theme.accent}"/>`
       : `<circle cx="${round(dotX)}" cy="${round(middle)}" r="3.5" fill="none" stroke="${theme.line}" stroke-width="1.4"/>`);
+    rowMotion(parts, begin, motion, index * step);
   });
   return `<g>${parts.join("")}</g>`;
 }

@@ -42,14 +42,14 @@ export function buildFont(styleName) {
   cmap.set(0xa0, cmap.get(0x20));
   const { family, postScript } = families[styleName];
   const names = {
-    0: "Copyright (c) 2026 GreenSystems contributors",
+    0: "Copyright (c) 2026 matias14acevedo-svg",
     1: family,
     2: "Regular",
     3: `2.000;NONE;${postScript}`,
     4: family,
     5: "Version 2.000",
     6: postScript,
-    13: "MIT License, the licence of the GreenSystems repository.",
+    13: "PolyForm Noncommercial License 1.0.0, the licence of the GreenSystems repository. The GreenSystems name is not licensed.",
     14: LICENSE_URL,
   };
   const metrics = { ascender: 900, descender: -220, lineGap: 0, capHeight: 700, xHeight: Math.round(styles[styleName].small.H * SCALE), weight: 400 };

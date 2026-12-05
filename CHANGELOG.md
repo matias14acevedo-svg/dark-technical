@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **Licence: PolyForm Noncommercial 1.0.0** (was MIT). GreenSystems stays public and free for any noncommercial use; commercial use needs a licence from the author, asked through an issue. `LICENSE` carries the full text, its required notice and its scope; the fonts by others keep their own licences (OFL 1.1, CC BY-SA 4.0). Everything published up to commit b09a799 (version 2.0.0 and before) stays under the MIT License for whoever obtained it.
+- **Name and logo**: `TRADEMARKS.md` says how the GreenSystems name and logo may be used; the software licence does not cover them, and a changed version must use another name and no logo.
+- The GreenSystems typeface follows the repository licence; its files carry the new copyright and licence in their name table.
+- **Video encoded frame by frame**: where the browser can encode H.264 (WebCodecs), video exports draw every frame at its exact moment and encode it, instead of filming the sheet in real time, so a slow machine or a busy tab no longer drops frames. About 16 Mbit/s, a key frame every 2 s; the motion sounds are rendered offline and encoded as AAC; `src/generator/mp4.js` writes the MP4 with its index first. Other browsers keep the real-time recorder.
+
+### Added
+
+- **Background music**: `music` on the document picks one of nine original tracks composed in code with Web Audio: `slow`, `retro` (8-bit), `cheerful`, `sad`, `tutorial`, `news`, `piano`, `electronic` and `techno` (`"music": "piano"` or `{ "track", "volume", "enabled" }`, volume 0.4 by default). No audio files, no recordings: chord progressions, tempos and synthesized instruments (pads, piano, bells, chiptune, plucks, bass, drums, a squelchy synth line), with variations from a fixed seed, levelled to the same loudness. It fades in and out and plays under the motion sounds in the editor's Play, in the video, Reels and Story exports (in the audio track) and in the interactive page and presentation when the reader turns sound on, looping across slides. The editor has “Background music”, “Music volume, %” and “Listen to the music” on the diagram. `musicEngine()` in `src/interactive/music.js` (self-contained, inlined only when used), `musicTracks` and `musicOptions()` in `src/generator/music.js`; schema and validator accept it.
+- **Instagram Reels and Story export**: two entries in the editor's Export menu give the open sheet as a vertical 1080 × 1920 MP4 at 30 frames per second, with its sound, fitted inside a safe margin so Instagram's bars, buttons and caption do not cover it (Reels: 220 px top, 420 px bottom, 140 px right, 60 px left; Story: 250 px top and bottom, 60 px sides; a Story lasts at most 60 s). `socialFormats` in `src/generator/formats.js`; `fitToFormat()` and `renderDiagram()` take an `inset` for uneven margins.
+- **Charts and tables that build in**: `grow: true` on chart, data-table, matrix, raci, roster and table nodes: bars grow one by one, lines draw with each point appearing as the line reaches it, a donut sweeps its ring, progress bars fill, rows enter one by one. It starts just after the node appears, plays once and holds, and stops under reduced motion; it plays in video and GIF and has its own sounds (pop per bar, sweep for lines, rings and progress bars, a soft tap per row). New motion classes `dt-anim-grow`, `dt-anim-stretch`, `dt-anim-arc`, `dt-anim-fade` and `dt-anim-row`; a `motion` option on `barChart`, `lineChart`, `donutChart`, `progressBar`, `dataTable` and the four tables. The editor has “Build in when it appears” on those nodes. Schema and validator accept it.
+- **Nine illustrations, animated with `live`**: `tablet-slim` (iPad-like, thin bezels) and `tablet-punch` (Android, punch-hole camera), `moon` (a crescent with twinkling stars), `light-bulb` (lit, glowing filament and rays), `light-bulb-burnt` (a spark and smoke), `phone-charger`, `ups` (a backup battery charging), `fire` and `checklist` (ticks that fill in one by one). 150 illustrations in all.
+
 ## 2.0.0
 
 ### Changed
@@ -11,7 +27,7 @@
 
 ### Added
 
-- **Skill presentation**: `examples/skill-presentation.json` presents the three skills with the GreenSystems logo in two sheets, 16:9 (grid) and 9:16 (dots), animated and with motion sounds, in Spanish; it is in the editor's Open menu. Its figures (163 icons, 141 illustrations, 5 sheet formats, no dependencies) come from the repository, and a test keeps the embedded logo equal to `assets/brand/logo.svg`.
+- **Skill presentation**: `examples/skill-presentation.json` presents the three skills with the GreenSystems logo in two sheets, 16:9 (grid) and 9:16 (dots), animated and with motion sounds, in Spanish; it is in the editor's Open menu. Its figures (163 icons, 150 illustrations, 5 sheet formats, no dependencies) come from the repository, and a test keeps the embedded logo equal to `assets/brand/logo.svg`.
 - **Text size on cards**: `textScale` now also grows the label, subtitle and icon of plain cards (`rect`), with the “Text size, %” field in the editor.
 - **Sheet backgrounds**: `background` on a sheet is `"solid"` (the default, unchanged), `"none"` (transparent: SVG and PNG stay see-through; video, GIF and PDF fill the canvas colour), `"dots"`, `"grid"` or `"coordinates"` (the grid with its axes numbered in sheet units), or `{ "pattern", "size" }` for the spacing (8 to 200 px). Patterns are SVG `<pattern>`s in the palette's line colours, scoped to each drawing, and each sheet of a document keeps its own (`backdrop()` and `backgroundOf()` in `src/svg/components.js`). The editor has “Sheet background” and “Spacing, px” on the diagram; a transparent sheet shows as a dashed outline. Schema and validator accept it.
 - **Fix: touch and resize errors in the editor.** Capturing a pointer that had already ended (a very quick tap, a touch the browser cancelled) threw an error, and so could a resize while the page was closing; both are now ignored. The interactive page's panning does the same.

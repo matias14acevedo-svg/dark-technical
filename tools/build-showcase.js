@@ -106,7 +106,7 @@ const page = (content, { width, height, title, description, background = theme.c
   const content = `
     ${posterHeader(`${C.iconCount} technical icons`, "A single outline family on a 24 × 24 grid. Every icon carries one restrained lime accent.", { eyebrow: "GREENSYSTEMS / ICONOGRAPHY" })}
     ${C.text(1528, 116, "24 × 24 / 1.6 PX", { size: 10, fill: theme.textMuted, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.1em" })}
-    ${C.text(1528, 134, "MIT LICENSED", { size: 10, fill: theme.accent, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.1em" })}
+    ${C.text(1528, 134, "NONCOMMERCIAL LICENCE", { size: 10, fill: theme.accent, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.1em" })}
     ${elements}
     ${posterFooter(width, height, "ICON SYSTEM")}
   `;
@@ -704,7 +704,7 @@ const page = (content, { width, height, title, description, background = theme.c
       ["Runtime", "Node 18 or newer"],
       ["Output", "SVG and HTML"],
       ["Dependencies", "None"],
-      ["Licence", "MIT"],
+      ["Licence", "PolyForm NC"],
       { key: "Status", value: "Active", accent: true },
     ], { width: 420, title: "Service sheet" })}
     ${C.eyebrow(572, 486, "04 / ROSTER")}
@@ -848,7 +848,7 @@ const page = (content, { width, height, title, description, background = theme.c
   const content = `
     ${posterHeader("Typography", "Five bundled faces with full Spanish coverage (the logo's own letters first), three system stacks, and a local slot for fonts that cannot be redistributed.", { eyebrow: "GREENSYSTEMS / TYPE" })}
     ${C.text(1528, 116, "BRAND / DISPLAY / TECH / SANS / BODY / MONO", { size: 10, fill: theme.lineStrong, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.1em" })}
-    ${C.text(1528, 134, "MIT + OFL 1.1 + CC BY-SA 4.0", { size: 10, fill: theme.accent, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.1em" })}
+    ${C.text(1528, 134, "POLYFORM NC + OFL 1.1 + CC BY-SA 4.0", { size: 10, fill: theme.accent, family: "var(--dt-font-mono)", anchor: "end", "letter-spacing": "0.1em" })}
     ${rows}
     <line x1="88" y1="${systemY}" x2="1512" y2="${systemY}" stroke="${theme.surfaceRaised}" stroke-width="1"/>
     ${system}

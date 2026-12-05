@@ -13,7 +13,7 @@
 import { toNumber } from "../svg/utils.js";
 
 /** Fields shared by every sheet; they live on the document, never on a sheet. */
-export const documentKeys = ["title", "description", "lang", "fonts", "theme", "presentation", "sound"];
+export const documentKeys = ["title", "description", "lang", "fonts", "theme", "presentation", "sound", "music"];
 /** Fields that belong to one sheet. */
 export const pageKeys = ["name", "width", "height", "background", "motion", "videoDuration", "nodes", "edges", "groups", "annotations", "legend", "slides"];
 

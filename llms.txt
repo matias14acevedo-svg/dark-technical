@@ -30,7 +30,7 @@ GreenSystems is a visual system for software architecture, workflows, organizati
 - `src/svg/charts.js` — chart primitives.
 - `src/svg/text.js` — `richText`: colour and weight per word or sentence, text that appears by word, sentence, line or letter.
 - `src/svg/geometry.js` — twelve plain geometric shapes: `geometry(id, x, y, w, h, label)`.
-- `src/svg/illustrations.js` — 141 line illustrations of hardware, networks, servers, data and code, energy, security, people, photos, video and music, tools and vehicles, office apps and app icons: `illustration(name, x, y, w, h, options)`; nodes use `"type": "illustration"` with `art`.
+- `src/svg/illustrations.js` — 150 line illustrations of hardware, networks, servers, data and code, energy, security, people, photos, video and music, tools and vehicles, office apps and app icons: `illustration(name, x, y, w, h, options)`; nodes use `"type": "illustration"` with `art`.
 - `src/generator/formats.js` — `exportFormats` and `fitToFormat` for 1:1, 16:9, 9:16, 3:4 and 4:5.
 - `src/generator/zip.js` — dependency-free ZIP writer for format bundles and skill uploads.
 - `src/generator/pages.js` — documents with several sheets (`pages`): `pageSpec`, `mergePages`.
@@ -112,4 +112,4 @@ Navigation (13), Actions (12), Files (11), Data (22), Infrastructure (11), Netwo
 
 ## License
 
-MIT for code and original icon geometry. Chakra Petch is distributed under the SIL Open Font License 1.1; see `assets/fonts/chakra-petch/OFL.txt`. Lazenby Computer is distributed under CC BY-SA 4.0; see `assets/fonts/lazenby-computer/LICENSE.txt`. Neurona is a separate commercial typeface and is not distributed.
+PolyForm Noncommercial 1.0.0 for code, original icon geometry and the GreenSystems typeface: noncommercial use only; commercial use needs a licence from the author. The GreenSystems name and logo are not licensed (TRADEMARKS.md). Chakra Petch is distributed under the SIL Open Font License 1.1; see `assets/fonts/chakra-petch/OFL.txt`. Lazenby Computer is distributed under CC BY-SA 4.0; see `assets/fonts/lazenby-computer/LICENSE.txt`. Neurona is a separate commercial typeface and is not distributed.

@@ -26,4 +26,4 @@ The design lives in `tools/font/glyphs.js` as convex pieces on a grid where capi
 
 ## Licence
 
-MIT, like the rest of the repository: see [`LICENSE`](../../../LICENSE). Copyright (c) 2026 GreenSystems contributors. The font files say so in their name table.
+PolyForm Noncommercial 1.0.0, like the rest of the repository: see [`LICENSE`](../../../LICENSE). Copyright (c) 2026 matias14acevedo-svg. The font files say so in their name table. Versions up to 2.0.0 were released under the MIT License. The GreenSystems name is not licensed with the font: see [`TRADEMARKS.md`](../../../TRADEMARKS.md).

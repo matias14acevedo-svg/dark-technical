@@ -185,8 +185,15 @@ function neonOf(edge) {
 
 const textScaleOf = (raw) => clamp(toNumber(raw && raw.textScale, 1) || 1, 0.5, 4);
 
-function chartCard(n) {
+/**
+ * Build-in timing for a chart or table node with `"grow": true`: its parts
+ * start just after the node itself appears. Null leaves it still.
+ */
+const growOf = (n, delay) => (n.raw && n.raw.grow === true ? { delay: toNumber(delay, 0) + 0.25, step: 0.12 } : null);
+
+function chartCard(n, delay = 0) {
   const { x, y, width: w, height: h, raw } = n;
+  const motion = growOf(n, delay);
   const kind = raw.chart || "bar";
   const k = textScaleOf(raw);
   const parts = [`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${C.theme.surface}" stroke="${n.accent ? C.theme.accent : C.theme.line}" stroke-width="1.5"/>`];
@@ -201,7 +208,7 @@ function chartCard(n) {
   switch (kind) {
     case "line":
     case "area":
-      parts.push(C.lineChart(area.x, area.y, area.w, area.h, numbers, { labels, colors: seriesColors, area: kind === "area" }));
+      parts.push(C.lineChart(area.x, area.y, area.w, area.h, numbers, { labels, colors: seriesColors, area: kind === "area", motion }));
       break;
     case "donut": {
       const flat = numbers.map((value) => (Array.isArray(value) ? value[0] || 0 : value));
@@ -212,15 +219,19 @@ function chartCard(n) {
       parts.push(C.donutChart(cx, cy, radius, flat.map((value, index) => ({ value, color: seriesColors[index % seriesColors.length] })), {
         thickness: Math.max(6, radius * 0.28),
         centerValue: raw.center !== undefined ? String(raw.center) : null,
+        motion,
       }));
       const legendX = cx + radius + 22;
       const rowHeight = Math.min(22, area.h / Math.max(1, labels.length));
+      const legendStep = C.buildStep(motion, labels.length);
       labels.forEach((item, index) => {
         const rowY = cy - (labels.length * rowHeight) / 2 + index * rowHeight + rowHeight / 2;
         const share = total ? Math.round((Math.max(0, flat[index] || 0) / total) * 100) : 0;
+        const begin = parts.length;
         parts.push(`<circle cx="${legendX}" cy="${rowY.toFixed(1)}" r="4" fill="${seriesColors[index % seriesColors.length]}"/>`);
         parts.push(C.text(legendX + 12, rowY + 3.5, item, { size: 10, fill: C.theme.text }));
         parts.push(C.text(x + w - 16, rowY + 3.5, `${share}%`, { size: 10, fill: C.theme.lineStrong, family: "var(--dt-font-mono)", anchor: "end" }));
+        if (motion) parts.push(`<g${C.buildMotion(motion, "row", { at: index * legendStep })}>${parts.splice(begin).join("")}</g>`);
       });
       break;
     }
@@ -228,14 +239,16 @@ function chartCard(n) {
       const max = toNumber(raw.max, 100) || 100;
       const flat = numbers.map((value) => (Array.isArray(value) ? value[0] || 0 : value));
       const rowHeight = Math.max(26, area.h / Math.max(1, flat.length));
+      const barStep = C.buildStep(motion, flat.length, { span: 1.2 });
       flat.forEach((value, index) => {
-        parts.push(C.progressBar(area.x + 4, area.y + 12 + index * rowHeight, area.w - 8, value, { max, label: labels[index] || null, color: index === 0 ? C.theme.accent : C.theme.lineStrong }));
+        const own = motion ? { ...motion, delay: motion.delay + index * barStep } : null;
+        parts.push(C.progressBar(area.x + 4, area.y + 12 + index * rowHeight, area.w - 8, value, { max, label: labels[index] || null, color: index === 0 ? C.theme.accent : C.theme.lineStrong, motion: own }));
       });
       break;
     }
     default: {
       const flat = numbers.map((value) => (Array.isArray(value) ? value[0] || 0 : value));
-      parts.push(C.barChart(area.x, area.y, flat, { width: area.w, height: area.h, labels, color: C.theme.accent }));
+      parts.push(C.barChart(area.x, area.y, flat, { width: area.w, height: area.h, labels, color: C.theme.accent, motion }));
     }
   }
   return `<g>${parts.slice(0, head).join("")}${scaleText(parts.slice(head).join(""), k)}</g>`;
@@ -296,8 +309,9 @@ function illustrationNode(n, delay) {
   return `<g>${hit}${drawing}${raw.caption ? caption(x + w / 2, y + h - 4, n.label) : ""}</g>`;
 }
 
-function tableNode(n) {
+function tableNode(n, delay = 0) {
   const { x, y, width: w, height: h, raw } = n;
+  const motion = growOf(n, delay);
   const columns = list(raw.columns).map(cell);
   const data = list(raw.data).map((row) => list(row));
   const textScale = textScaleOf(raw);
@@ -305,7 +319,7 @@ function tableNode(n) {
   const rowHeight = (count) => Math.max(20, (h - header) / Math.max(1, count));
   switch (n.type) {
     case "data-table":
-      return scaleText(C.dataTable(x, y, columns, data.map((row) => row.map(cell)), { width: w, headerHeight: header, rowHeight: rowHeight(data.length) }), textScale);
+      return scaleText(C.dataTable(x, y, columns, data.map((row) => row.map(cell)), { width: w, headerHeight: header, rowHeight: rowHeight(data.length), motion }), textScale);
     case "matrix":
       return scaleText(C.matrixTable(x, y, {
         columns: columns.slice(1),
@@ -317,6 +331,7 @@ function tableNode(n) {
         highlight: Number.isInteger(raw.highlight) ? raw.highlight : null,
         accent: n.accent,
         textScale,
+        motion,
       }), textScale);
     case "raci":
       return scaleText(C.raciMatrix(x, y, {
@@ -329,11 +344,12 @@ function tableNode(n) {
         legend: Boolean(raw.legend),
         accent: n.accent,
         textScale,
+        motion,
       }), textScale);
     default: {
       const people = list(raw.people).filter((person) => person && typeof person === "object");
       const shown = ["role", "team", "location"].filter((key) => people.some((person) => person[key]));
-      return scaleText(C.rosterTable(x, y, people, { width: w, headerHeight: header, rowHeight: rowHeight(people.length), columns: shown.length ? shown : ["role"], accent: n.accent, textScale }), textScale);
+      return scaleText(C.rosterTable(x, y, people, { width: w, headerHeight: header, rowHeight: rowHeight(people.length), columns: shown.length ? shown : ["role"], accent: n.accent, textScale, motion }), textScale);
     }
   }
 }
@@ -376,12 +392,12 @@ function nodeMarkup(n, { delay = 0 } = {}) {
     case "illustration":
       return illustrationNode(n, delay);
     case "chart":
-      return chartCard(n);
+      return chartCard(n, delay);
     case "data-table":
     case "matrix":
     case "raci":
     case "roster":
-      return tableNode(n);
+      return tableNode(n, delay);
     case "window": {
       const area = C.windowContentBox(x, y, w, h, { os: n.os });
       return C.windowFrame(x, y, w, h, {
@@ -418,6 +434,7 @@ function nodeMarkup(n, { delay = 0 } = {}) {
         headerHeight: header,
         textScale,
         rowHeight: n.rows.length ? Math.max(18, (h - header) / n.rows.length) : 28,
+        motion: growOf(n, delay),
       }), textScale);
     }
     case "decision":
@@ -550,10 +567,10 @@ function sheetMarkup(sheets) {
  * every sheet on one canvas (see pages.js); render one sheet with
  * `renderDiagram(pageSpec(doc, index))`.
  */
-export function renderDiagram(spec = {}, { fontFace = "", interactive = false, format = null, padding = null, sheets = null, cues = null } = {}) {
+export function renderDiagram(spec = {}, { fontFace = "", interactive = false, format = null, padding = null, inset = null, sheets = null, cues = null } = {}) {
   if (isPaged(spec)) {
     const merged = mergePages(spec, { buildSequence });
-    return renderDiagram(merged.spec, { fontFace, interactive, format, padding, sheets: merged.sheets, cues });
+    return renderDiagram(merged.spec, { fontFace, interactive, format, padding, inset, sheets: merged.sheets, cues });
   }
   // `cues` (an array) collects the markup of every node and edge, for the
   // sound timeline (see sound.js). It does not change the drawing.
@@ -644,7 +661,7 @@ export function renderDiagram(spec = {}, { fontFace = "", interactive = false, f
   // The sheet's background pattern, in sheet units (see `backdrop`).
   const backdrop = sheets ? "" : C.backdrop(0, 0, width, height, spec.background);
   const content = (sheets ? sheetMarkup(sheets) : backdrop) + groupMarkup + edgeMarkup + nodesMarkup + annotationMarkup + legend;
-  const frame = format ? fitToFormat(width, height, format, { padding }) : null;
+  const frame = format ? fitToFormat(width, height, format, { padding, inset }) : null;
   const body = frame ? `<g transform="translate(${frame.x} ${frame.y}) scale(${frame.scale})">${content}</g>` : content;
   return C.svg(body, {
     width: frame ? frame.width : width,

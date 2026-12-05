@@ -647,9 +647,11 @@ export function soundEngine() {
   /**
    * Plays a timeline (`{ cues }`). `from` skips that many seconds, `at` is the
    * context time of second 0 (default: now), `destination` another output (a
-   * MediaStreamDestination to record). Returns `{ stop }`.
+   * MediaStreamDestination to record). `ahead` is how far ahead sounds are
+   * scheduled (Infinity for an OfflineAudioContext, which renders in one go).
+   * Returns `{ stop }`.
    */
-  function play(timeline, { volume = 0.7, style = null, from = 0, at = null, context: ctx = null, destination = null } = {}) {
+  function play(timeline, { volume = 0.7, style = null, from = 0, at = null, context: ctx = null, destination = null, ahead = 1.5 } = {}) {
     const audio = ctx || context();
     if (!audio || !timeline || !timeline.cues || !timeline.cues.length || volume <= 0) return { stop() {} };
     // The timeline's style (or the one asked for); a missing sound falls back to the technical one.
@@ -673,7 +675,7 @@ export function soundEngine() {
     // Each kind counts its own sounds, so a style can walk up a scale (letter by letter).
     const steps = {};
     function pump() {
-      const horizon = audio.currentTime + 1.5;
+      const horizon = audio.currentTime + ahead;
       while (next < cues.length && zero + cues[next].t <= horizon) {
         const cue = cues[next];
         const count = Math.max(1, Math.min(64, cue.n || 1));

@@ -20,7 +20,7 @@ Any specification works. A diagram without hover text still gets names, types, c
 | `P` | Presentation: the camera frames each slide's nodes; a bar shows the title, notes and progress. |
 | `→` `↓` `Space`, `←` `↑`, `1`–`9`, `Home`, `End` | Move between slides. `F` toggles full screen. |
 | `R` | Replays the build animation. |
-| `S` | With `"sound"` on in the document: turns the motion sounds on or off. On, the animation plays again with its sounds. The button (a waveform) only appears in pages that have sound. |
+| `S` | With `"sound"` or `"music"` in the document: turns the motion sounds and the background music on or off. On, the animation plays again with its sounds and the music loops across slides. The button (a waveform) only appears in pages that have sound or music. |
 | `E` | Export menu. |
 | `?` | Keyboard shortcuts. |
 | `Esc` | Closes the open layer, then the panel, then the presentation. |
@@ -65,6 +65,7 @@ All optional, and ignored by the static outputs.
 | `presentation.loop` | diagram | Return to the first slide after the last. |
 | `presentation.autoplay` | diagram | Seconds per slide, 2 or more. |
 | `theme` | diagram | Custom palette. The page around the diagram — top bar, presentation bar, panels and menus — takes the same colours. |
+| `music` | diagram | A track name (`slow`, `retro`, `cheerful`, `sad`, `tutorial`, `news`, `piano`, `electronic`, `techno`) or `{ "track": "piano", "volume": 0.4 }`: background music composed in code (see [generator](generator.md#background-music)); off until the reader turns sound on. |
 | `sound` | diagram | `true` or `{ "volume": 0.5, "style": "corporate" }`: synthesized motion sounds (see [generator](generator.md#motion-sounds)); off until the reader turns them on. `"sound": false` on a node or edge keeps it silent. |
 | `presentation.animate` | diagram | `false`: slides change without camera moves and nothing in the diagram moves. The sparkles button in the presentation bar, or `A`, turns animations on or off. |
 | `lang` | diagram | `en` or `es` for the page controls. |

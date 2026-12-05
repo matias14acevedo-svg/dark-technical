@@ -20,7 +20,7 @@ This skill adds behaviour, not a new look. The page uses the GreenSystems tokens
 | `P` or the Present button | Slide-by-slide presentation: the camera frames the nodes of each slide, the rest dims or stays hidden, and a bar shows the title and notes. |
 | `→` `↓` `Space` / `←` `↑`, `1`–`9`, `Home`, `End` | Next, previous, jump to a slide. `F` toggles full screen. |
 | `R` | Replays the build animation. |
-| `S` or the sound button | Only when the document has `"sound"`: turns the synthesized motion sounds on (the animation plays again with them) or off. Pages start silent; browsers play sound only after a click. |
+| `S` or the sound button | Only when the document has `"sound"` or `"music"`: turns the synthesized motion sounds (the animation plays again with them) and the background music (looping across slides) on or off. Pages start silent; browsers play sound only after a click. |
 | `E` or the Export button | SVG with its animations, high-resolution PNG, image to the clipboard, the JSON specification, print or save as PDF, and a link to the current view. |
 | `Esc` | Closes the open layer, then the panel, then leaves the presentation. |
 

@@ -114,4 +114,4 @@ Use `class="a"` for a stroked lime detail and `class="af"` for a filled lime det
 
 ## Licensing
 
-The icon set is original geometry released under the project's MIT license. Do not import third-party icon sets into the registry without verifying and documenting their licenses.
+The icon set is original geometry released under the project's licence (PolyForm Noncommercial 1.0.0). Do not import third-party icon sets into the registry without verifying and documenting their licenses.

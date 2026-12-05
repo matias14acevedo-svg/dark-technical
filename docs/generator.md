@@ -121,6 +121,9 @@ The CLI validates the specification before rendering. An invalid spec prints one
 - **geometry** — `ellipse`, `circle`, `square`, `triangle`, `right-triangle`, `diamond`, `pentagon`, `star`, `cross`, `ring`, `semicircle` and `line-arrow` (with `direction`). Plain shapes without a catalogue meaning.
 - **icon** — one registry icon as a `tile`, `badge` or `plain` glyph; `caption: true` prints the label.
 - **chart** — `bar`, `line`, `area`, `donut` or `progress` from `values`, `labels`, `max` and `center`.
+
+`grow: true` (chart, data-table, matrix, raci, roster and table nodes) builds the node in when it appears: bars grow one by one from the baseline, lines draw from left to right with each point appearing as the line reaches it, a donut sweeps its ring segment after segment, progress bars fill, and table rows (and a donut's legend) enter one by one. It starts 0.25 s after the node's own entrance (its `delay`, or its turn in a `motion` build), plays once and holds; reduced motion shows the finished chart. It plays in the browser, the interactive page, video and GIF, and with sound on it has its own sounds: a soft pop per bar, a sweep for a line, a ring or a progress bar, a soft tap per row.
+
 - **data-table**, **matrix**, **raci** — grid tables from `columns` and `data`; `highlight` stresses a row; `legend` adds the RACI key.
 - **roster** — a team from `people` (`name`, `role`, `team`, `location`, `status`, `lead`).
 
@@ -376,6 +379,7 @@ Typing is the `tick` of letters typed one by one and of terminal lines. Styles m
 | Text that rises, splits or slides (`rise`, `mask`, `split`, `marquee`) | `whoosh` |
 | Text that swells (`weight`) | `pulse` |
 | A connector drawing its line / starting a loop / glowing (`neon`) | `sweep` / `zip` / `hum` |
+| A chart or table building in (`grow`): a bar / a line, ring or progress bar / a row | `pop` / `sweep` / `soft` |
 | An illustration tracing its lines (`draw`) / lighting its accent fills | `trace` / `spark` |
 | Lights and ports starting to blink / fans and parts starting to move (`live`) | `beep` / `whirr` |
 
@@ -383,6 +387,26 @@ Typing is the `tick` of letters typed one by one and of terminal lines. Styles m
 - The timing comes from the rendered animation itself (`soundTimeline(spec)` in `src/generator/sound.js`), so sound and picture stay together; static elements make no sound.
 - Sounds play in the editor's Play and in the video export (as the file's audio track), and in the interactive page and presentation after the reader turns them on (button or `S`; browsers only play sound after a click). SVG, PNG, GIF and PDF are silent.
 - `sound` is a document field: in a document with `pages` it lives at the top level.
+
+### Background music
+
+`"music": "piano"` on the document (or `"music": { "track": "piano", "volume": 0.4 }`, 0 to 1, default 0.4) plays a background track under the motion sounds. Off by default; `"enabled": false` keeps the choice and mutes. Every track is an original loop composed in code with Web Audio (`src/interactive/music.js`): a chord progression, a tempo and synthesized instruments, with variations from a fixed seed, so it sounds the same every time. No audio files and no recordings, so nothing to license.
+
+| Track | Tempo | Character | Fits |
+| --- | --- | --- | --- |
+| `slow` | 66 | warm pads, a soft bass and a few bells | guides, wellbeing, long presentations |
+| `retro` | 140 | 8-bit: square-wave arpeggios and a chiptune melody | games, nostalgia, playful posts |
+| `cheerful` | 118 | bouncy bass, offbeat plucks, claps, glockenspiel | launches, celebrations, good news |
+| `sad` | 68 | slow minor piano arpeggios over a string pad | farewells, remembrance, sensitive news |
+| `tutorial` | 96 | light electric piano and a soft beat, stays in the background | how-tos, onboarding, demos |
+| `news` | 112 | urgent pulses, timpani hits and brass stabs | announcements, bulletins, incidents |
+| `piano` | 80 | solo piano: broken chords and a simple melody | institutional messages, stories |
+| `electronic` | 112 | pumping synth pad, arpeggio, steady beat | technology, innovation, product videos |
+| `techno` | 128 | four-on-the-floor kick, open hats, a squelchy synth line | energetic reels, events, countdowns |
+
+- The tracks are levelled to the same loudness; it fades in, and fades out at the end of a video or of Play.
+- It plays in the editor's Play, in the video, Reels and Story exports (mixed with the motion sounds into the audio track), and in the interactive page and presentation after the reader turns sound on (button or `S`), looping across slides. SVG, PNG, GIF and PDF are silent.
+- `music` is a document field: in a document with `pages` it lives at the top level, and every sheet's video has it.
 
 ### Documents with sheets
 

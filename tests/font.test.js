@@ -91,8 +91,8 @@ test("the font files carry their family names and licence", () => {
   assert.equal(solid[1], "GreenSystems");
   assert.equal(outline[1], "GreenSystems Outline");
   for (const names of [solid, outline]) {
-    assert.match(names[0], /GreenSystems contributors/);
-    assert.match(names[13], /MIT/);
+    assert.match(names[0], /matias14acevedo-svg/);
+    assert.match(names[13], /PolyForm Noncommercial License 1\.0\.0/);
     assert.equal(names[2], "Regular");
   }
   assert.ok(fs.existsSync("assets/fonts/greensystems/README.md"));
@@ -149,7 +149,7 @@ test("text nodes use the brand faces and exports embed them", () => {
   // A document that picks the face for a role brings that file instead.
   assert.deepEqual(fontsFor(svg, { brand: "chakra-petch" }), ["chakra-petch", "greensystems-outline"]);
   assert.equal(validateSpec({ ...spec, fonts: { display: "greensystems" } }).ok, true);
-  assert.equal(getFont("greensystems").license, "MIT");
+  assert.equal(getFont("greensystems").license, "PolyForm-Noncommercial-1.0.0");
 });
 
 test("brand text wraps for its wide letters", () => {

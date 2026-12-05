@@ -14,6 +14,7 @@ import { hexPattern, themeKeys, themeModes } from "../svg/theme.js";
 import { imageSourcePattern } from "../svg/utils.js";
 import { illustrationNames } from "../svg/illustrations.js";
 import { soundStyleIds } from "./sound.js";
+import { musicIds } from "./music.js";
 
 export const nodeTypes = [
   "rect", "decision", "event", "database", "hexagon", "service", "person", "metric", "entity",
@@ -212,6 +213,7 @@ function checkContent(node, at, errors) {
   checkEnum(node.art, `${at}.art`, errors, illustrationNames);
   checkOptionalBoolean(node.draw, `${at}.draw`, errors);
   checkOptionalBoolean(node.live, `${at}.live`, errors);
+  checkOptionalBoolean(node.grow, `${at}.grow`, errors);
   if (node.ports !== undefined && (!Array.isArray(node.ports) || !node.ports.every((value) => Number.isInteger(value) && value >= 1 && value <= 96))) {
     fail(errors, `${at}.ports`, "must be a list of port numbers from 1 to 96");
   }
@@ -561,6 +563,20 @@ function validateSheet(spec) {
       if (spec.sound.style !== undefined && !soundStyleIds.includes(spec.sound.style)) fail(errors, "sound.style", `must be one of: ${soundStyleIds.join(", ")}`);
       checkOptionalBoolean(spec.sound.typing, "sound.typing", errors);
       for (const key of Object.keys(spec.sound)) if (!["enabled", "volume", "style", "typing"].includes(key)) fail(errors, `sound.${key}`, "unknown setting; use enabled, volume, style or typing");
+    }
+  }
+
+  if (spec.music !== undefined && spec.music !== null) {
+    const tracks = `must be one of: ${musicIds.join(", ")}`;
+    if (typeof spec.music === "string") {
+      if (!musicIds.includes(spec.music)) fail(errors, "music", tracks);
+    } else if (!isObject(spec.music)) {
+      fail(errors, "music", "must be a track name or an object");
+    } else {
+      if (!musicIds.includes(spec.music.track)) fail(errors, "music.track", tracks);
+      checkOptionalNumber(spec.music.volume, "music.volume", errors, { min: 0, max: 1 });
+      checkOptionalBoolean(spec.music.enabled, "music.enabled", errors);
+      for (const key of Object.keys(spec.music)) if (!["track", "volume", "enabled"].includes(key)) fail(errors, `music.${key}`, "unknown setting; use track, volume or enabled");
     }
   }
 

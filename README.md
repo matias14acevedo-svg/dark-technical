@@ -5,7 +5,7 @@
 [![Version](https://img.shields.io/badge/version-2.0.0-B9F21D?style=flat-square&labelColor=101214)](CHANGELOG.md)
 [![Icons](https://img.shields.io/badge/icons-163-B9F21D?style=flat-square&labelColor=101214)](docs/icons.md)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-C7CCCE?style=flat-square&labelColor=101214)](package.json)
-[![License](https://img.shields.io/badge/license-MIT-C7CCCE?style=flat-square&labelColor=101214)](LICENSE)
+[![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial-C7CCCE?style=flat-square&labelColor=101214)](LICENSE)
 
 ![GreenSystems social preview](assets/brand/social-preview.svg)
 
@@ -14,14 +14,15 @@ GreenSystems is a reusable visual system for software architecture, workflows, o
 ## What's included
 
 - **163 outline icons** on a 24 × 24 grid, each with one restrained lime detail. Accent and mono tones, inline fragments, tiles, badges, standalone SVGs, a sprite, and a JSON manifest.
-- **141 line illustrations**: computers and components; routers, switches from 5 to 24 ports, access points, PoE, RJ45 connectors, patch cables and wall jacks; a satellite internet kit (flat dish, self-aligning dish, router front and back, coiled dish cable, alignment and Wi-Fi screens on a phone, and the whole setup); buildings and energy; viruses, antivirus, bugs, errors and lost connections; people and teams that blink; office app windows (documents, spreadsheets, slides, mail, meetings, cloud files and more) an office suite with its apps floating around a hub, and 20 animated app icons (documents, spreadsheet, slides, mail, chat, cloud files, sites, notes, tasks, forms, reports, automation, security, AI assistant, bookings, to-do, whiteboard, video, devices, browser) with original drawings, no product logos; servers (tower, blade, cloud), databases (replicas, backup), a data table, a code file, code editor, terminal, code branches and an API; pictures, photos, video, film, a camera, a video camera, music, audio and video files, headphones, a CD and a USB drive; screwdrivers, a cordless drill, a toolbox, a wrench and hammer, a safety helmet, an electric car and an electric pickup; phones with a camera island and a punch-hole camera, and a person taking a photo (no language, car or phone logos: search by the name and write the language, as PY, JS or SQL, on the code file). They scale to any size, carry a model or app name as text, move, and can trace their lines when they appear.
+- **150 line illustrations**: computers and components; routers, switches from 5 to 24 ports, access points, PoE, RJ45 connectors, patch cables and wall jacks; a satellite internet kit (flat dish, self-aligning dish, router front and back, coiled dish cable, alignment and Wi-Fi screens on a phone, and the whole setup); buildings and energy; viruses, antivirus, bugs, errors and lost connections; people and teams that blink; office app windows (documents, spreadsheets, slides, mail, meetings, cloud files and more) an office suite with its apps floating around a hub, and 20 animated app icons (documents, spreadsheet, slides, mail, chat, cloud files, sites, notes, tasks, forms, reports, automation, security, AI assistant, bookings, to-do, whiteboard, video, devices, browser) with original drawings, no product logos; servers (tower, blade, cloud), databases (replicas, backup), a data table, a code file, code editor, terminal, code branches and an API; pictures, photos, video, film, a camera, a video camera, music, audio and video files, headphones, a CD and a USB drive; screwdrivers, a cordless drill, a toolbox, a wrench and hammer, a safety helmet, an electric car and an electric pickup; phones with a camera island and a punch-hole camera, tablets (iPad-like and Android), a crescent moon, a lit and a burnt-out light bulb, fire, a phone charger, a UPS and a ticked checklist, and a person taking a photo (no language, car or phone logos: search by the name and write the language, as PY, JS or SQL, on the code file). They scale to any size, carry a model or app name as text, move, and can trace their lines when they appear.
 - **SVG component library** for nodes, connectors, groups, org charts, flowcharts, architecture maps, entity relationship diagrams, and dashboards.
 - **Shape catalogue**: twenty shapes with fixed meanings — documents, manual steps, subprocesses, delays, queues, clouds, notes, callouts, block arrows, chevron steps and actors.
 - **Tables**: comparison matrix, RACI matrix, key-value sheet and people roster.
 - **Windows and terminals**: macOS and Windows frames, prompt lines, and commands that type themselves once.
 - **Connector grammar** with eighteen arrowheads in three families (direction, structure, cardinality), start/end/both placement, and six opt-in motion variants. Markers are generated on demand and stop under reduced motion.
 - **Animated diagrams**: one-shot node entrances, timed connectors, org-chart hierarchies that grow from the parent, and a one-switch `"motion": "build"` for JSON specs.
-- **Statistical charts**: line, area, bar, histogram, normal distribution, donut, progress, legends, and data tables.
+- **Background music**: nine original tracks composed in code with Web Audio (slow, 8-bit, cheerful, sad, tutorial, news, piano, electronic, techno), no audio files; they play in the editor, the interactive presentation and the video, Reels and Story exports.
+- **Statistical charts**: line, area, bar, histogram, normal distribution, donut, progress, legends, and data tables. Charts and tables can build in when they appear (`grow`): bars grow, lines draw, donuts sweep, rows enter one by one.
 - **JSON generator** with orthogonal edge routing, node icons, service/person/metric/entity nodes, text wrapping, and accessible output.
 - **Interactive HTML export**: one self-contained page with details on hover, a pinned panel, search, pan and zoom, slide-by-slide presentation with a framing camera, and export to SVG, PNG, JSON and PDF.
 - **Diagram editor**: a reference editor for diagrams and org charts — shape library, drag, resize and connect on an 8 px grid, properties, slides, undo, validation and export — built on the same renderer.
@@ -59,7 +60,7 @@ npm run gallery
 
 - `http://localhost:4173/gallery/` — overview, animated connectors, arrowhead catalog, showcases, type specimen, quick start.
 - `http://localhost:4173/gallery/icons.html` — search, filter, inspect, copy and download icons.
-- `http://localhost:4173/gallery/illustrations.html` — the 141 illustrations moving: search, filter by group, write text on them, trace their lines, copy the SVG or the diagram node, download.
+- `http://localhost:4173/gallery/illustrations.html` — the 150 illustrations moving: search, filter by group, write text on them, trace their lines, copy the SVG or the diagram node, download.
 
 ## Interactive diagrams
 
@@ -75,7 +76,7 @@ Writes `dist/org-chart-interactive.interactive.html`: hover a card for its detai
 npm run gallery
 ```
 
-- `http://localhost:4173/editor/` (also linked from the gallery navigation) — place shapes, geometry, icons, charts, tables and text, connect them with fourteen connector styles, colour single words or sentences and make text appear word by word, write hover text and slides, tidy an org chart, and export JSON, SVG, PNG, the interactive page, or 1:1, 16:9, 9:16, 3:4 and 4:5 formats (one ZIP with all of them). A document can hold several independent sheets, with tabs to switch, add, duplicate, move and delete them. Upload, drop or paste images; give the document its own palette, by hand or taken from an image; and present with or without animation. The interface is in English or Spanish. See [editor](docs/editor.md).
+- `http://localhost:4173/editor/` (also linked from the gallery navigation) — place shapes, geometry, icons, charts, tables and text, connect them with fourteen connector styles, colour single words or sentences and make text appear word by word, write hover text and slides, tidy an org chart, and export JSON, SVG, PNG, PDF, video, GIF, the interactive page, or 1:1, 16:9, 9:16, 3:4 and 4:5 formats (one ZIP with all of them), plus vertical MP4 for Instagram Reels and Stories encoded frame by frame. A document can hold several independent sheets, with tabs to switch, add, duplicate, move and delete them. Upload, drop or paste images; give the document its own palette, by hand or taken from an image; and present with or without animation. The interface is in English or Spanish. See [editor](docs/editor.md).
 
 ## Icons
 
@@ -284,6 +285,9 @@ src/generator/validate.js        Runtime spec validation
 src/generator/fonts.js           Font embedding for the CLI and builders
 src/generator/interactive.js     Interactive HTML export
 src/generator/layout.js          Tidy tree layout for hierarchies
+src/generator/mp4.js             MP4 writer for the frame-by-frame video export
+src/generator/music.js           Background music tracks and the document's choice
+src/interactive/music.js         Background music engine (composed in code, Web Audio)
 src/interactive/                 Page runtime and styles of the interactive export
 src/editor/model.js              Editing operations and undo history
 editor/                          Reference diagram editor
@@ -350,4 +354,4 @@ The repository includes CI, a GitHub Pages workflow, issue and PR templates, con
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Chakra Petch is distributed under the SIL Open Font License 1.1; see [its license](assets/fonts/chakra-petch/OFL.txt). Tektur (© 2023 The Tektur Project Authors) is distributed under the SIL Open Font License 1.1; see [its license](assets/fonts/tektur/OFL.txt). Lazenby Computer is distributed under Creative Commons Attribution-ShareAlike 4.0; see [its licence note](assets/fonts/lazenby-computer/LICENSE.txt). Neurona and the local-only faces are not distributed here.
+[PolyForm Noncommercial 1.0.0](LICENSE): free for any noncommercial use; commercial use needs a licence from the author (ask in an [issue](https://github.com/matias14acevedo-svg/greensystems/issues)). The GreenSystems name and logo are not licensed with the code: see [TRADEMARKS.md](TRADEMARKS.md). Versions up to 2.0.0 (commit b09a799) were released under the MIT License, and copies obtained under it keep those terms. Chakra Petch is distributed under the SIL Open Font License 1.1; see [its license](assets/fonts/chakra-petch/OFL.txt). Tektur (© 2023 The Tektur Project Authors) is distributed under the SIL Open Font License 1.1; see [its license](assets/fonts/tektur/OFL.txt). Lazenby Computer is distributed under Creative Commons Attribution-ShareAlike 4.0; see [its licence note](assets/fonts/lazenby-computer/LICENSE.txt). Neurona and the local-only faces are not distributed here.

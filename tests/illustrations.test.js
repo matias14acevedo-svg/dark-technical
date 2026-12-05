@@ -255,7 +255,7 @@ test("servers, data and code, media, and tools and vehicles: each drawing moves 
   const groups = {
     data: ["server-tower", "server-blade", "server-cloud", "database", "database-cluster", "database-backup", "data-table", "code-file", "code-editor", "terminal", "code-branch", "api"],
     media: ["picture", "photo-stack", "video-player", "film-strip", "camera", "video-camera", "music", "mp3-file", "mp4-file", "headphones", "cd-disc", "usb-drive"],
-    tools: ["screwdriver", "electric-screwdriver", "toolbox", "tools", "safety-helmet", "electric-car", "electric-pickup"],
+    tools: ["screwdriver", "electric-screwdriver", "toolbox", "checklist", "tools", "safety-helmet", "electric-car", "electric-pickup"],
   };
   for (const [category, names] of Object.entries(groups)) {
     assert.deepEqual(illustrationsIn(category), names, category);
@@ -287,6 +287,23 @@ test("satellite internet kit: dish, router, cable, phone screens and setup, foun
   assert.match(illustration("phone-wifi", 0, 0, 160, 260, { text: "OFICINA" }), />OFICINA</);
   assert.deepEqual(illustrationPorts("router-wedge"), { count: 4, rows: 1, columns: 4 });
   assert.equal((illustration("router-wedge", 0, 0, 300, 180, { live: true, ports: [1] }).match(/class="dt-anim-art-blink"/g) || []).length, 1, "the dish port blinks");
+});
+
+test("tablets, moon, light bulbs, charger, UPS, fire and checklist move and are found by name", () => {
+  const expected = { "tablet-slim": "computers", "tablet-punch": "computers", moon: "energy", "light-bulb": "energy", "light-bulb-burnt": "energy", "phone-charger": "energy", ups: "energy", fire: "security", checklist: "tools" };
+  for (const [name, category] of Object.entries(expected)) {
+    assert.equal(illustrationRegistry[name]?.category, category, name);
+    const drawn = illustration(name, 0, 0, 240, 200, { live: true, draw: true });
+    assert.match(drawn, /class="dt-anim-art-/, `${name} moves`);
+    assert.match(drawn, /dt-anim-draw/, `${name} traces its lines`);
+    assert.doesNotMatch(drawn, /NaN|undefined/, name);
+  }
+  for (const [query, name] of [["ipad", "tablet-slim"], ["tableta", "tablet-punch"], ["android", "tablet-punch"], ["media luna", "moon"], ["ampolleta", "light-bulb"], ["ampolleta quemada", "light-bulb-burnt"], ["fuego", "fire"], ["incendio", "fire"], ["cargador", "phone-charger"], ["ups", "ups"], ["respaldo", "ups"], ["checklist", "checklist"], ["tareas", "checklist"]]) {
+    assert.ok(findIllustrations(query).includes(name), `${query} finds ${name}`);
+  }
+  // Text on the screens and the UPS display.
+  assert.match(illustration("tablet-slim", 0, 0, 280, 200, { text: "INTRANET" }), />INTRANET</);
+  assert.match(illustration("ups", 0, 0, 200, 240, { text: "85%" }), />85%</);
 });
 
 test("the skill's generator reference names every illustration", () => {

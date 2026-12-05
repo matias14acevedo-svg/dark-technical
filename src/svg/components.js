@@ -100,6 +100,23 @@ export function motionTiming({ duration = null, delay = null, offset = 0 } = {})
 }
 
 /**
+ * Class and timing for one part of a chart or table that builds in.
+ * `motion` is `{ delay, step }` (or null for a still drawing); `at` is the
+ * part's start after `delay`. Returns ` class="dt-anim-NAME" style="…"` or "".
+ */
+export function buildMotion(motion, name, { at = 0, duration = null } = {}) {
+  if (!motion) return "";
+  const style = motionTiming({ duration, delay: motion.delay ?? 0, offset: at });
+  return ` class="dt-anim-${name}"${style ? ` style="${style}"` : ""}`;
+}
+
+/** Gap between parts that build in one after another, so a long list still ends in time. */
+export function buildStep(motion, count, { span = 1.6 } = {}) {
+  if (!motion) return 0;
+  return Math.min(toNumber(motion.step, 0.12), span / Math.max(1, toNumber(count, 1)));
+}
+
+/**
  * Entrance motion for a node, card or group. It plays once and holds.
  * `order` multiplies `step` so siblings can enter in sequence.
  */
@@ -782,6 +799,10 @@ export const motionStyles = `
     to { opacity: 1; transform: none; }
   }
   @keyframes dt-appear { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes dt-grow { from { transform: scaleY(0); } to { transform: none; } }
+  @keyframes dt-stretch { from { transform: scaleX(0); } to { transform: none; } }
+  @keyframes dt-arc { from { stroke-dasharray: 0 100; } }
+  @keyframes dt-fade { from { opacity: 0; } }
   @keyframes dt-type {
     from { opacity: 1; transform: scaleX(1); }
     to { opacity: 1; transform: scaleX(0); }
@@ -794,6 +815,11 @@ export const motionStyles = `
   @keyframes dt-caret-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
   .dt-anim-reveal { animation: dt-reveal 0.6s cubic-bezier(0.2, 0, 0, 1) both; }
   .dt-anim-appear { animation: dt-appear 0.01s linear both; }
+  .dt-anim-grow { transform-box: fill-box; transform-origin: 50% 100%; animation: dt-grow 0.7s cubic-bezier(0.2, 0, 0, 1) both; }
+  .dt-anim-stretch { transform-box: fill-box; transform-origin: 0 50%; animation: dt-stretch 0.9s cubic-bezier(0.2, 0, 0, 1) both; }
+  .dt-anim-arc { animation: dt-arc 1s linear both; }
+  .dt-anim-fade { animation: dt-fade 0.6s ease-out both; }
+  .dt-anim-row { animation: dt-reveal 0.45s cubic-bezier(0.2, 0, 0, 1) both; }
   .dt-anim-type {
     transform-box: fill-box;
     transform-origin: right center;
@@ -822,7 +848,7 @@ export const motionStyles = `
   .dt-anim-travel { animation: dt-travel 3.4s linear infinite; }
   @media (prefers-reduced-motion: reduce) {
     .dt-anim-flow, .dt-anim-travel, .dt-anim-type, .dt-anim-caret, .dt-anim-caret-rest { display: none; }
-    .dt-anim-draw, .dt-anim-draw-head, .dt-anim-dash, .dt-anim-node, .dt-anim-pulse, .dt-anim-reveal, .dt-anim-appear, .dt-anim-caret-blink { animation: none !important; }
+    .dt-anim-draw, .dt-anim-draw-head, .dt-anim-dash, .dt-anim-node, .dt-anim-pulse, .dt-anim-grow, .dt-anim-stretch, .dt-anim-arc, .dt-anim-fade, .dt-anim-row, .dt-anim-reveal, .dt-anim-appear, .dt-anim-caret-blink { animation: none !important; }
     .dt-anim-draw { stroke-dasharray: none; stroke-dashoffset: 0; opacity: 1; }
     .dt-anim-draw-head { opacity: 1; }
     .dt-anim-pulse { stroke-opacity: 1; }
